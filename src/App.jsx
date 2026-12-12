@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import MentorshipChatbot from './components/MentorshipChatbot';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -4761,6 +4762,7 @@ export default function App() {
             {currentPage === 'profile' && selectedSoluper && <SoluperProfile soluper={selectedSoluper} theme={theme} onBack={() => handleNavigate('team')} />}
           </main>
           <DevBot theme={theme} />
+          <MentorshipChatbot theme={theme} />
           <Footer theme={theme} />
         </>
       )}
