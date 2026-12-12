@@ -151,7 +151,7 @@ const SOLUPERS_DATA = [
       { name: "Operations", level: 88 },
       { name: "Growth", level: 92 }
     ],
-    social: { github: "#", linkedin: "#", twitter: "#" },
+    social: { github: "https://github.com/hariomsandve", linkedin: "https://www.linkedin.com/in/hariomsandve", twitter: "#" },
     gradient: "from-amber-500 to-orange-600",
     featured: true,
     personalAchievements: [
@@ -204,7 +204,7 @@ const SOLUPERS_DATA = [
       { name: "Swift", level: 70 },
       { name: "Firebase", level: 90 }
     ],
-    social: { github: "#", linkedin: "#", twitter: "#" },
+    social: { github: "https://github.com/Sammed3012", linkedin: "https://www.linkedin.com/in/chougulesammed", twitter: "#" },
     gradient: "from-pink-500 to-rose-500",
     featured: false,
     personalAchievements: []
@@ -250,7 +250,7 @@ const SOLUPERS_DATA = [
       { name: "Node.js", level: 88 },
       { name: "System Design", level: 85 }
     ],
-    social: { github: "#", linkedin: "#", twitter: "#" },
+    social: { github: "https://github.com/parth-dev55", linkedin: "https://www.linkedin.com/in/parthkishorchaudhari", twitter: "#" },
     gradient: "from-amber-500 to-yellow-500",
     featured: false,
     personalAchievements: []
@@ -274,7 +274,7 @@ const SOLUPERS_DATA = [
       { name: "Cryptography", level: 85 },
       { name: "Auditing", level: 88 }
     ],
-    social: { github: "#", linkedin: "#", twitter: "#" },
+    social: { github: "#", linkedin: "https://www.linkedin.com/in/avi3719/", twitter: "#" },
     gradient: "from-yellow-400 to-orange-500",
     featured: false,
     personalAchievements: []
@@ -298,7 +298,7 @@ const SOLUPERS_DATA = [
       { name: "WebGL", level: 75 },
       { name: "GSAP", level: 80 }
     ],
-    social: { github: "#", linkedin: "#", twitter: "#" },
+    social: { github: "#", linkedin: "https://www.linkedin.com/in/riddhi-chaudhari-0726533bb/", twitter: "#" },
     gradient: "from-cyan-400 to-blue-600",
     featured: false,
     personalAchievements: []
@@ -344,7 +344,7 @@ const SOLUPERS_DATA = [
       { name: "Management", level: 85 },
       { name: "Tracking", level: 88 }
     ],
-    social: { github: "#", linkedin: "#", twitter: "#" },
+    social: { github: "#", linkedin: "https://www.linkedin.com/in/omkar-bhagepalle-0613021b2/", twitter: "#" },
     gradient: "from-amber-600 to-yellow-500",
     featured: false,
     personalAchievements: []
