@@ -139,7 +139,7 @@ const SOLUPERS_DATA = [
     category: "Business & Strategy",
     status: "Active",
     roleGroup: "Chief Lead",
-    image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=400&auto=format&fit=crop",
+    image: "/images/hariom-sandve.jpg",
     bio: "Driving the strategic vision and operational excellence of the collective. Focusing on sustainable growth and partnerships.",
     location: "Pune, India",
     joined: "March 2021",
@@ -165,7 +165,7 @@ const SOLUPERS_DATA = [
     category: "Backend",
     status: "Active",
     roleGroup: "Chief Lead",
-    image: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=400&auto=format&fit=crop",
+    image: "/images/prem-gosawi.jpg",
     bio: "Designing robust APIs that can handle millions of requests. Optimizing queries and ensuring 99.99% uptime.",
     location: "Google, Bangalore",
     joined: "July, 2024",
@@ -192,7 +192,7 @@ const SOLUPERS_DATA = [
     category: "Mobile",
     status: "Active",
     roleGroup: "Lead",
-    image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400&auto=format&fit=crop",
+    image: "/images/sammed-chaugule.jpg",
     bio: "Bringing the desktop experience to your pocket. Expert in cross-platform development for iOS and Android.",
     location: "Meta, Bangalore",
     joined: "July 2025",
@@ -210,36 +210,13 @@ const SOLUPERS_DATA = [
     personalAchievements: []
   },
   {
-    id: 12,
-    name: "Sneha Jadhav",
-    role: "President",
-    category: "Full Stack",
-    status: "Active",
-    roleGroup: "Lead",
-    image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=400&auto=format&fit=crop",
-    bio: "Coordinating operations and leading strategic community initiatives globally.",
-    location: "Mumbai, India",
-    joined: "August 2025",
-    commits: 450,
-    projects: 12,
-    skills: [
-      { name: "Leadership", level: 95 },
-      { name: "Management", level: 90 },
-      { name: "Operations", level: 85 }
-    ],
-    social: { github: "#", linkedin: "#", twitter: "#" },
-    gradient: "from-amber-400 to-yellow-500",
-    featured: false,
-    personalAchievements: []
-  },
-  {
     id: 13,
     name: "Pritee Badave",
     role: "Operational Lead",
     category: "DevOps",
     status: "Active",
     roleGroup: "Lead",
-    image: "https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?q=80&w=400&auto=format&fit=crop",
+    image: "/images/pritee-badave.jpg",
     bio: "Streamlining workflows and optimizing internal operational pipelines.",
     location: "Pune, India",
     joined: "September 2025",
@@ -262,7 +239,7 @@ const SOLUPERS_DATA = [
     category: "Full Stack",
     status: "Active",
     roleGroup: "Lead",
-    image: "https://images.unsplash.com/photo-1500048993953-d23a436266cf?q=80&w=400&auto=format&fit=crop",
+    image: "/images/parth-chaudhari.jpg",
     bio: "Spearheading engineering efforts, writing clean code, and shipping scalable products.",
     location: "Bangalore, India",
     joined: "July 2025",
@@ -285,7 +262,7 @@ const SOLUPERS_DATA = [
     category: "Security",
     status: "Active",
     roleGroup: "Lead",
-    image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&auto=format&fit=crop",
+    image: "/images/avinash-ailwad.jpg",
     bio: "White hat hacker ensuring our solutions are bulletproof. Security first, always. Finding vulnerabilities before they do.",
     location: "Google, Singapore",
     joined: "June 2025",
@@ -309,7 +286,7 @@ const SOLUPERS_DATA = [
     category: "Frontend",
     status: "Active",
     roleGroup: "Lead",
-    image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop",
+    image: "/images/riddhi-chaudhari.jpg",
     bio: "Pixel perfectionist. Building smooth, accessible web interfaces. Making the web look good on any device.",
     location: "Cognizant, Kolkata",
     joined: "July 2025",
@@ -333,7 +310,7 @@ const SOLUPERS_DATA = [
     category: "Security",
     status: "Active",
     roleGroup: "Lead",
-    image: "https://images.unsplash.com/photo-1580894732444-8fecef2271ff?q=80&w=400&auto=format&fit=crop",
+    image: "/images/dipali-gundgal.jpg",
     bio: "Overseeing compliance, legal frameworks, and community governance guidelines.",
     location: "Delhi, India",
     joined: "October 2025",
@@ -356,7 +333,7 @@ const SOLUPERS_DATA = [
     category: "Backend",
     status: "Active",
     roleGroup: "Lead",
-    image: "https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?q=80&w=400&auto=format&fit=crop",
+    image: "/images/omkar-bhagepalle.jpg",
     bio: "Tracking community contributions, project quality control, and ensuring operational transparency.",
     location: "Hyderabad, India",
     joined: "September 2025",
@@ -379,7 +356,7 @@ const SOLUPERS_DATA = [
     category: "Design",
     status: "Active",
     roleGroup: "Lead",
-    image: "https://images.unsplash.com/photo-1501196354995-cbb51c65aaea?q=80&w=400&auto=format&fit=crop",
+    image: "/images/rohan-vyavhare.jpg",
     bio: "Managing public relations, content creation, brand design, and community marketing.",
     location: "Mumbai, India",
     joined: "October 2025",
@@ -402,7 +379,7 @@ const SOLUPERS_DATA = [
     category: "AI & Data",
     status: "Active",
     roleGroup: "Lead",
-    image: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?q=80&w=400&auto=format&fit=crop",
+    image: "/images/kaveri-jadhav.jpg",
     bio: "Coordinating technical research papers and managing community development projects.",
     location: "Pune, India",
     joined: "August 2025",
@@ -419,14 +396,153 @@ const SOLUPERS_DATA = [
     personalAchievements: []
   },
 
+  // Jr. Solupers
+  {
+    id: 19,
+    name: "Madhura Uplanchi",
+    role: "Jr. Soluper",
+    category: "Frontend",
+    status: "Active",
+    roleGroup: "Jr.",
+    image: "/images/soluperslogo.png",
+    bio: "Contributing to frontend interfaces, collaborative builds, and community initiatives as part of the Jr. Soluper cohort.",
+    location: "Pune, India",
+    joined: "2026",
+    commits: 85,
+    projects: 3,
+    skills: [
+      { name: "React", level: 80 },
+      { name: "Tailwind CSS", level: 85 },
+      { name: "JavaScript", level: 82 }
+    ],
+    social: { github: "#", linkedin: "#", twitter: "#" },
+    gradient: "from-amber-500 to-yellow-500",
+    featured: false,
+    personalAchievements: []
+  },
+  {
+    id: 20,
+    name: "Rutuja Rohokale",
+    role: "Jr. Soluper",
+    category: "Full Stack",
+    status: "Active",
+    roleGroup: "Jr.",
+    image: "/images/soluperslogo.png",
+    bio: "Building full-stack web features and learning scalable engineering practices with the Solution Developers collective.",
+    location: "Pune, India",
+    joined: "2026",
+    commits: 90,
+    projects: 3,
+    skills: [
+      { name: "React", level: 80 },
+      { name: "Node.js", level: 78 },
+      { name: "MongoDB", level: 75 }
+    ],
+    social: { github: "#", linkedin: "#", twitter: "#" },
+    gradient: "from-amber-500 to-yellow-500",
+    featured: false,
+    personalAchievements: []
+  },
+  {
+    id: 21,
+    name: "Soham Khose",
+    role: "Jr. Soluper",
+    category: "Backend",
+    status: "Active",
+    roleGroup: "Jr.",
+    image: "/images/soluperslogo.png",
+    bio: "Developing backend services, APIs, and problem-solving modules within the Jr. Soluper team.",
+    location: "Pune, India",
+    joined: "2026",
+    commits: 95,
+    projects: 4,
+    skills: [
+      { name: "Node.js", level: 82 },
+      { name: "Python", level: 84 },
+      { name: "REST APIs", level: 80 }
+    ],
+    social: { github: "#", linkedin: "#", twitter: "#" },
+    gradient: "from-amber-500 to-yellow-500",
+    featured: false,
+    personalAchievements: []
+  },
+  {
+    id: 22,
+    name: "Vedant Gaikwad",
+    role: "Jr. Soluper",
+    category: "AI & Data",
+    status: "Active",
+    roleGroup: "Jr.",
+    image: "/images/soluperslogo.png",
+    bio: "Exploring AI/ML workflows, data pipelines, and applied engineering projects as a Jr. Soluper.",
+    location: "Pune, India",
+    joined: "2026",
+    commits: 88,
+    projects: 3,
+    skills: [
+      { name: "Python", level: 85 },
+      { name: "Machine Learning", level: 78 },
+      { name: "Data Analysis", level: 80 }
+    ],
+    social: { github: "#", linkedin: "#", twitter: "#" },
+    gradient: "from-amber-500 to-yellow-500",
+    featured: false,
+    personalAchievements: []
+  },
+  {
+    id: 23,
+    name: "Vaishnavi Gavali",
+    role: "Jr. Soluper",
+    category: "Design",
+    status: "Active",
+    roleGroup: "Jr.",
+    image: "/images/soluperslogo.png",
+    bio: "Crafting clean UI/UX flows and collaborating on community design and web experiences.",
+    location: "Pune, India",
+    joined: "2026",
+    commits: 80,
+    projects: 3,
+    skills: [
+      { name: "UI/UX", level: 85 },
+      { name: "Figma", level: 84 },
+      { name: "CSS", level: 80 }
+    ],
+    social: { github: "#", linkedin: "#", twitter: "#" },
+    gradient: "from-amber-500 to-yellow-500",
+    featured: false,
+    personalAchievements: []
+  },
+
   // Past Solupers Directory
+  {
+    id: 12,
+    name: "Sneha Jadhav",
+    role: "President",
+    category: "Full Stack",
+    status: "Past",
+    image: "/images/sneha-jadhav.jpg",
+    bio: "Coordinating operations and leading strategic community initiatives globally.",
+    location: "Mumbai, India",
+    joined: "August 2025",
+    commits: 450,
+    projects: 12,
+    skills: [
+      { name: "Leadership", level: 95 },
+      { name: "Management", level: 90 },
+      { name: "Operations", level: 85 }
+    ],
+    social: { github: "#", linkedin: "#", twitter: "#" },
+    gradient: "from-amber-400 to-yellow-500",
+    featured: false,
+    personalAchievements: []
+  },
   {
     id: 1,
     name: "Tasnim Chaugule",
     role: "Operational Lead",
     category: "Full Stack & AI/ML",
     status: "Past",
-    image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=400&auto=format&fit=crop",
+    image: "/images/tasnim-chaugule.jpg",
     bio: "Architecting scalable solutions and mentoring the next generation of devs. Obsessed with clean code and distributed systems.",
     location: "Microsoft, Bangalore",
     joined: "March 2021",
@@ -503,7 +619,7 @@ const SOLUPERS_DATA = [
     role: "Full Stack Developer",
     category: "Design",
     status: "Past",
-    image: "https://images.unsplash.com/photo-1598550874175-4d7112ee7f64?q=80&w=400&auto=format&fit=crop",
+    image: "/images/laxmi-doke.jpg",
     bio: "Believes that good design is invisible. Master of Figma and Motion. Crafting experiences that delight users.",
     location: "Infosys, Mysuru",
     joined: "July 2025",
@@ -571,49 +687,49 @@ const FOUNDERS_NOTES = [
     name: "Hariom Sandve",
     role: "Founder & Chief Executive Lead",
     quote: "Strategy is not about being different. It's about being better. We define the path, then we pave it.",
-    image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=400&auto=format&fit=crop"
+    image: "/images/hariom-sandve.jpg"
   },
   {
     name: "Prem Gosawi",
     role: "Chief Technical Architect",
     quote: "Reliability is our currency. We build systems that stand the test of time and scale.",
-    image: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=400&auto=format&fit=crop"
+    image: "/images/prem-gosawi.jpg"
   },
   {
     name: "Sammed Chaugule",
     role: "President",
     quote: "Bringing clean architecture to mobile devices. High performance, native execution, and fluid user experiences drive our mobile vision.",
-    image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400&auto=format&fit=crop"
+    image: "/images/sammed-chaugule.jpg"
   },
   {
     name: "Sneha Jadhav",
     role: "President",
     quote: "Operations and leadership are about enabling others. We synchronize our talents to build something greater than ourselves.",
-    image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=400&auto=format&fit=crop"
+    image: "/images/sneha-jadhav.jpg"
   },
   {
     name: "Riddhi Chaudhari",
     role: "Event Lead",
     quote: "Events build communities. We bring developers together to share knowledge, collaborate, and push the limits of technology.",
-    image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop"
+    image: "/images/riddhi-chaudhari.jpg"
   },
   {
     name: "Parth Chaudhari",
     role: "Technical Lead",
     quote: "Writing clean, scalable code is an art. We craft engineering solutions that solve complex real-world problems.",
-    image: "https://images.unsplash.com/photo-1500048993953-d23a436266cf?q=80&w=400&auto=format&fit=crop"
+    image: "/images/parth-chaudhari.jpg"
   },
   {
     name: "Avinash Ailwad",
     role: "Documentation Lead",
     quote: "Excellent engineering requires impeccable documentation. We capture knowledge to enable seamless collaboration and growth.",
-    image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&auto=format&fit=crop"
+    image: "/images/avinash-ailwad.jpg"
   },
   {
     name: "Pritee Badave",
     role: "Operational Lead",
     quote: "Operations keep the collective synchronized and running smoothly. We streamline workflows to build efficiently.",
-    image: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?q=80&w=400&auto=format&fit=crop"
+    image: "/images/pritee-badave.jpg"
   }
 ];
 
@@ -1447,8 +1563,8 @@ const NoticeSection = ({ theme }) => {
         <Radio className={`w-4 h-4 ${theme === 'bot' ? 'animate-pulse' : ''}`} /> {theme === 'bot' ? "SYSTEM_BROADCAST" : "Broadcast Feed"}
       </h3>
       <div className={`rounded-2xl sm:rounded-3xl overflow-hidden border flex flex-col transition-all duration-500 min-h-[300px] sm:h-[280px] relative ${theme === 'bot'
-          ? 'bg-black border-green-900 rounded-none shadow-[0_0_15px_rgba(34,197,94,0.1)]'
-          : (theme === 'light' ? 'bg-white border-slate-200 shadow-xl' : 'bg-slate-900/60 border-slate-800 shadow-2xl')
+        ? 'bg-black border-green-900 rounded-none shadow-[0_0_15px_rgba(34,197,94,0.1)]'
+        : (theme === 'light' ? 'bg-white border-slate-200 shadow-xl' : 'bg-slate-900/60 border-slate-800 shadow-2xl')
         }`}>
         <div className="relative flex-1 flex flex-col md:flex-row overflow-hidden">
           {/* Card Image */}
@@ -1491,8 +1607,8 @@ const NoticeSection = ({ theme }) => {
                     key={idx}
                     onClick={() => setActiveIndex(idx)}
                     className={`h-1.5 transition-all duration-300 rounded-full ${idx === activeIndex
-                        ? (theme === 'bot' ? 'w-4 bg-green-500' : 'w-4 bg-amber-500')
-                        : (theme === 'bot' ? 'w-1.5 bg-green-900' : 'w-1.5 bg-slate-600')
+                      ? (theme === 'bot' ? 'w-4 bg-green-500' : 'w-4 bg-amber-500')
+                      : (theme === 'bot' ? 'w-1.5 bg-green-900' : 'w-1.5 bg-slate-600')
                       }`}
                   />
                 ))}
@@ -1503,8 +1619,8 @@ const NoticeSection = ({ theme }) => {
                 <button
                   onClick={handlePrev}
                   className={`p-1.5 rounded-full border transition-all ${theme === 'bot'
-                      ? 'border-green-800 text-green-500 hover:border-green-500 hover:bg-green-950/30 rounded-none'
-                      : 'border-slate-700 text-slate-400 hover:text-amber-500 hover:border-amber-500 hover:bg-slate-800/40'
+                    ? 'border-green-800 text-green-500 hover:border-green-500 hover:bg-green-950/30 rounded-none'
+                    : 'border-slate-700 text-slate-400 hover:text-amber-500 hover:border-amber-500 hover:bg-slate-800/40'
                     }`}
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
@@ -1512,8 +1628,8 @@ const NoticeSection = ({ theme }) => {
                 <button
                   onClick={handleNext}
                   className={`p-1.5 rounded-full border transition-all ${theme === 'bot'
-                      ? 'border-green-800 text-green-500 hover:border-green-500 hover:bg-green-950/30 rounded-none'
-                      : 'border-slate-700 text-slate-400 hover:text-amber-500 hover:border-amber-500 hover:bg-slate-800/40'
+                    ? 'border-green-800 text-green-500 hover:border-green-500 hover:bg-green-950/30 rounded-none'
+                    : 'border-slate-700 text-slate-400 hover:text-amber-500 hover:border-amber-500 hover:bg-slate-800/40'
                     }`}
                 >
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -1607,8 +1723,8 @@ const FoundersCarousel = ({ theme }) => {
                   key={idx}
                   onClick={() => setActiveIndex(idx)}
                   className={`h-1.5 transition-all duration-300 rounded-full ${idx === activeIndex
-                      ? (theme === 'bot' ? 'w-4 bg-green-500' : 'w-4 bg-amber-500')
-                      : (theme === 'bot' ? 'w-1.5 bg-green-900' : 'w-1.5 bg-slate-600')
+                    ? (theme === 'bot' ? 'w-4 bg-green-500' : 'w-4 bg-amber-500')
+                    : (theme === 'bot' ? 'w-1.5 bg-green-900' : 'w-1.5 bg-slate-600')
                     }`}
                 />
               ))}
@@ -2161,6 +2277,20 @@ const DirectoryCard = ({ soluper, theme, onClick }) => {
       };
     }
 
+    if (soluper.roleGroup === 'Jr.' || role.includes('jr')) {
+      return {
+        bg: theme === 'bot'
+          ? 'bg-black border-emerald-500 text-emerald-400 font-mono shadow-[0_0_20px_rgba(16,185,129,0.2)]'
+          : 'bg-gradient-to-b from-slate-900 via-zinc-900 to-stone-950 text-white shadow-[0_15px_30px_rgba(0,0,0,0.5)]',
+        border: 'border-amber-500/40',
+        glow: 'shadow-[inset_0_0_25px_rgba(245,158,11,0.12)]',
+        badge: '🌱 Jr. Soluper',
+        badgeColor: 'bg-amber-500/20 border-amber-500/40 text-amber-300',
+        accentColor: 'border-amber-400/60',
+        innerBorder: 'border-amber-500/20'
+      };
+    }
+
     return {
       bg: theme === 'bot'
         ? 'bg-black border-green-900 text-green-700 font-mono'
@@ -2211,8 +2341,8 @@ const DirectoryCard = ({ soluper, theme, onClick }) => {
         <div className="relative w-44 h-44 transition-transform duration-500 group-hover:scale-105">
           {/* Profile Image with Gold/Silver border frame */}
           <div className={`w-full h-full overflow-hidden relative flex-shrink-0 flex items-center justify-center transition-all duration-500 ${theme === 'bot'
-              ? 'rounded-none border-2 border-green-500 grayscale group-hover:grayscale-0'
-              : `rounded-full p-[5px] bg-gradient-to-b from-white/15 via-transparent to-black/40 border-[2px] ${design.accentColor} shadow-[0_8px_25px_rgba(0,0,0,0.5),0_0_25px_rgba(255,255,255,0.03)] group-hover:shadow-[0_10px_35px_rgba(255,255,255,0.12)]`
+            ? 'rounded-none border-2 border-green-500 grayscale group-hover:grayscale-0'
+            : `rounded-full p-[5px] bg-gradient-to-b from-white/15 via-transparent to-black/40 border-[2px] ${design.accentColor} shadow-[0_8px_25px_rgba(0,0,0,0.5),0_0_25px_rgba(255,255,255,0.03)] group-hover:shadow-[0_10px_35px_rgba(255,255,255,0.12)]`
             }`}>
             {/* Inner secondary border frame */}
             <div className="w-full h-full rounded-full overflow-hidden border-[2px] border-black/40 flex items-center justify-center bg-slate-800">
@@ -2242,8 +2372,8 @@ const DirectoryCard = ({ soluper, theme, onClick }) => {
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
             className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-300 hover:scale-110 active:scale-95 ${theme === 'bot'
-                ? 'bg-black border-green-700 text-green-400 hover:bg-green-950 hover:border-green-400'
-                : 'bg-white/10 border-white/25 text-white/90 hover:bg-white/20 hover:text-white hover:border-amber-400 hover:shadow-[0_0_14px_rgba(245,158,11,0.4)]'
+              ? 'bg-black border-green-700 text-green-400 hover:bg-green-950 hover:border-green-400'
+              : 'bg-white/10 border-white/25 text-white/90 hover:bg-white/20 hover:text-white hover:border-amber-400 hover:shadow-[0_0_14px_rgba(245,158,11,0.4)]'
               }`}
             aria-label={`${soluper.name}'s LinkedIn`}
             title="LinkedIn Profile"
@@ -2256,8 +2386,8 @@ const DirectoryCard = ({ soluper, theme, onClick }) => {
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
             className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-300 hover:scale-110 active:scale-95 ${theme === 'bot'
-                ? 'bg-black border-green-700 text-green-400 hover:bg-green-950 hover:border-green-400'
-                : 'bg-white/10 border-white/25 text-white/90 hover:bg-white/20 hover:text-white hover:border-amber-400 hover:shadow-[0_0_14px_rgba(245,158,11,0.4)]'
+              ? 'bg-black border-green-700 text-green-400 hover:bg-green-950 hover:border-green-400'
+              : 'bg-white/10 border-white/25 text-white/90 hover:bg-white/20 hover:text-white hover:border-amber-400 hover:shadow-[0_0_14px_rgba(245,158,11,0.4)]'
               }`}
             aria-label={`${soluper.name}'s GitHub`}
             title="GitHub Profile"
@@ -2371,8 +2501,8 @@ const Navbar = ({ theme, toggleTheme, activePage, onNavigate }) => {
             <button
               onClick={() => onNavigate('auth')}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[11px] font-bold border transition-all shadow-sm ${theme === 'bot'
-                  ? 'border-green-500 text-green-500 bg-black hover:border-green-400 hover:bg-green-950/30 rounded-none font-mono shadow-[0_0_10px_rgba(34,197,94,0.2)]'
-                  : (theme === 'light' ? 'bg-amber-600 border-amber-600 text-white hover:bg-amber-500 hover:shadow-md' : 'bg-amber-600 border-amber-600 text-white hover:bg-amber-500 hover:shadow-lg hover:shadow-amber-500/15')
+                ? 'border-green-500 text-green-500 bg-black hover:border-green-400 hover:bg-green-950/30 rounded-none font-mono shadow-[0_0_10px_rgba(34,197,94,0.2)]'
+                : (theme === 'light' ? 'bg-amber-600 border-amber-600 text-white hover:bg-amber-500 hover:shadow-md' : 'bg-amber-600 border-amber-600 text-white hover:bg-amber-500 hover:shadow-lg hover:shadow-amber-500/15')
                 }`}
             >
               <User className="w-3.5 h-3.5" /> Portal
@@ -2401,8 +2531,8 @@ const Navbar = ({ theme, toggleTheme, activePage, onNavigate }) => {
         {/* Mobile Navigation Drawer Overlay */}
         {mobileMenuOpen && (
           <div className={`md:hidden mt-3 p-4 rounded-2xl border backdrop-blur-2xl shadow-2xl transition-all animate-fadeIn ${theme === 'bot'
-              ? 'bg-black/95 border-green-900 text-green-500'
-              : (theme === 'light' ? 'bg-white/95 border-slate-200 text-slate-900 shadow-slate-300/50' : 'bg-slate-900/95 border-slate-800 text-white shadow-black/80')
+            ? 'bg-black/95 border-green-900 text-green-500'
+            : (theme === 'light' ? 'bg-white/95 border-slate-200 text-slate-900 shadow-slate-300/50' : 'bg-slate-900/95 border-slate-800 text-white shadow-black/80')
             }`}>
             <div className="flex flex-col gap-1.5">
               {navLinks.map(link => {
@@ -2423,8 +2553,8 @@ const Navbar = ({ theme, toggleTheme, activePage, onNavigate }) => {
                 <button
                   onClick={() => handleMobileNav('auth')}
                   className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold border transition-all ${theme === 'bot'
-                      ? 'border-green-500 text-green-500 bg-black font-mono'
-                      : (theme === 'light' ? 'bg-amber-600 border-amber-600 text-white' : 'bg-amber-600 border-amber-600 text-white')
+                    ? 'border-green-500 text-green-500 bg-black font-mono'
+                    : (theme === 'light' ? 'bg-amber-600 border-amber-600 text-white' : 'bg-amber-600 border-amber-600 text-white')
                     }`}
                 >
                   <User className="w-4 h-4" /> Member Portal
@@ -2528,8 +2658,8 @@ const InitiativesSection = ({ theme }) => {
               onClick={() => handleScroll('left')}
               disabled={!canScrollLeft}
               className={`p-2.5 rounded-full border transition-all ${!canScrollLeft
-                  ? 'opacity-40 cursor-not-allowed border-slate-800 text-slate-500'
-                  : (theme === 'bot' ? 'border-green-800 text-green-500 hover:border-green-500 hover:bg-green-950/30' : (theme === 'light' ? 'border-slate-200 text-slate-700 hover:bg-slate-100' : 'border-slate-700 text-slate-300 hover:bg-slate-800'))
+                ? 'opacity-40 cursor-not-allowed border-slate-800 text-slate-500'
+                : (theme === 'bot' ? 'border-green-800 text-green-500 hover:border-green-500 hover:bg-green-950/30' : (theme === 'light' ? 'border-slate-200 text-slate-700 hover:bg-slate-100' : 'border-slate-700 text-slate-300 hover:bg-slate-800'))
                 }`}
             >
               <ChevronLeft className="w-5 h-5" />
@@ -2538,8 +2668,8 @@ const InitiativesSection = ({ theme }) => {
               onClick={() => handleScroll('right')}
               disabled={!canScrollRight}
               className={`p-2.5 rounded-full border transition-all ${!canScrollRight
-                  ? 'opacity-40 cursor-not-allowed border-slate-800 text-slate-500'
-                  : (theme === 'bot' ? 'border-green-800 text-green-500 hover:border-green-500 hover:bg-green-950/30' : (theme === 'light' ? 'border-slate-200 text-slate-700 hover:bg-slate-100' : 'border-slate-700 text-slate-300 hover:bg-slate-800'))
+                ? 'opacity-40 cursor-not-allowed border-slate-800 text-slate-500'
+                : (theme === 'bot' ? 'border-green-800 text-green-500 hover:border-green-500 hover:bg-green-950/30' : (theme === 'light' ? 'border-slate-200 text-slate-700 hover:bg-slate-100' : 'border-slate-700 text-slate-300 hover:bg-slate-800'))
                 }`}
             >
               <ChevronRight className="w-5 h-5" />
@@ -2557,8 +2687,8 @@ const InitiativesSection = ({ theme }) => {
             <div
               key={item.id}
               className={`w-[290px] sm:w-[350px] flex-shrink-0 snap-start border backdrop-blur-md rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:scale-[1.01] ${theme === 'bot'
-                  ? 'bg-black/90 border-green-900 rounded-none shadow-[0_0_15px_rgba(34,197,94,0.1)]'
-                  : (theme === 'light' ? 'bg-white/90 border-slate-200 shadow-xl' : 'bg-slate-900/90 border-slate-850 shadow-2xl')
+                ? 'bg-black/90 border-green-900 rounded-none shadow-[0_0_15px_rgba(34,197,94,0.1)]'
+                : (theme === 'light' ? 'bg-white/90 border-slate-200 shadow-xl' : 'bg-slate-900/90 border-slate-850 shadow-2xl')
                 }`}
             >
               <div>
@@ -2810,10 +2940,10 @@ const JourneyTimeline = ({ theme }) => {
               {/* Timeline dot */}
               <div
                 className={`absolute left-4 md:left-1/2 top-1.5 w-6 h-6 rounded-full border-2 -translate-x-1/2 flex items-center justify-center z-10 transition-all duration-300 group-hover:scale-115 ${theme === 'bot'
-                    ? 'border-green-500 bg-black text-green-500 shadow-[0_0_10px_rgba(34,197,94,0.5)]'
-                    : (theme === 'light'
-                      ? 'border-amber-600 bg-white text-amber-600 shadow-md'
-                      : 'border-amber-500 bg-slate-900 text-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.35)]')
+                  ? 'border-green-500 bg-black text-green-500 shadow-[0_0_10px_rgba(34,197,94,0.5)]'
+                  : (theme === 'light'
+                    ? 'border-amber-600 bg-white text-amber-600 shadow-md'
+                    : 'border-amber-500 bg-slate-900 text-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.35)]')
                   }`}
                 style={{ boxShadow: `0 0 12px ${glowColor}` }}
               >
@@ -2823,10 +2953,10 @@ const JourneyTimeline = ({ theme }) => {
               {/* Grid content columns */}
               <div className={`w-full sm:w-[45%] pl-12 sm:pl-0 ${isEven ? 'sm:text-right' : 'sm:order-2 sm:text-left'}`}>
                 <span className={`inline-block px-3 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider mb-2 ${theme === 'bot'
-                    ? 'bg-green-950/40 text-green-400 border border-green-800 font-mono'
-                    : (theme === 'light'
-                      ? 'bg-amber-50 text-amber-800 border-amber-200'
-                      : 'bg-amber-500/10 text-amber-400 border border-amber-500/20')
+                  ? 'bg-green-950/40 text-green-400 border border-green-800 font-mono'
+                  : (theme === 'light'
+                    ? 'bg-amber-50 text-amber-800 border-amber-200'
+                    : 'bg-amber-500/10 text-amber-400 border border-amber-500/20')
                   }`}>
                   {evt.date} &bull; {evt.tag}
                 </span>
@@ -3116,8 +3246,8 @@ const Cube3DGallery = ({ theme }) => {
       {/* Header Badge */}
       <div className="relative z-10 flex justify-center items-center gap-2 mb-8">
         <span className={`px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest border backdrop-blur-md flex items-center gap-2 shadow-lg ${theme === 'bot'
-            ? 'bg-black/80 border-green-500/40 text-green-400 font-mono'
-            : (theme === 'light' ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-slate-900/80 border-amber-500/30 text-amber-400')
+          ? 'bg-black/80 border-green-500/40 text-green-400 font-mono'
+          : (theme === 'light' ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-slate-900/80 border-amber-500/30 text-amber-400')
           }`}>
           <RotateCw className={`w-3.5 h-3.5 ${autoRotate ? 'animate-spin' : ''}`} style={{ animationDuration: '6s' }} />
           3D Interactive Achievement Cube Gallery
@@ -3163,8 +3293,8 @@ const Cube3DGallery = ({ theme }) => {
                     key={face.id}
                     onClick={() => handleSnapToFace(index)}
                     className={`absolute inset-0 w-full h-full rounded-2xl border-2 backdrop-blur-md overflow-hidden flex flex-col justify-between p-3 sm:p-4 shadow-2xl transition-all cursor-pointer group ${isSelected
-                        ? (theme === 'bot' ? 'border-green-400 ring-2 ring-green-400/50' : 'border-amber-400 ring-2 ring-amber-400/50')
-                        : ''
+                      ? (theme === 'bot' ? 'border-green-400 ring-2 ring-green-400/50' : 'border-amber-400 ring-2 ring-amber-400/50')
+                      : ''
                       } ${theme === 'bot'
                         ? 'bg-black/90 border-green-500/50 text-green-400 font-mono shadow-[0_0_20px_rgba(34,197,94,0.2)]'
                         : (theme === 'light'
@@ -3185,8 +3315,8 @@ const Cube3DGallery = ({ theme }) => {
                         className="w-full h-full object-cover opacity-30 group-hover:scale-110 transition-transform duration-700"
                       />
                       <div className={`absolute inset-0 bg-gradient-to-t ${theme === 'bot'
-                          ? 'from-black via-black/80 to-transparent'
-                          : (theme === 'light' ? 'from-white via-white/80 to-transparent' : 'from-slate-950 via-slate-950/80 to-transparent')
+                        ? 'from-black via-black/80 to-transparent'
+                        : (theme === 'light' ? 'from-white via-white/80 to-transparent' : 'from-slate-950 via-slate-950/80 to-transparent')
                         }`} />
                     </div>
 
@@ -3196,8 +3326,8 @@ const Cube3DGallery = ({ theme }) => {
                     {/* Header Badge & Date */}
                     <div className="relative z-10 flex justify-between items-center pointer-events-none">
                       <span className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider ${theme === 'bot'
-                          ? 'bg-green-950/90 text-green-400 border border-green-500/40'
-                          : 'bg-amber-500/20 text-amber-500 border border-amber-500/30'
+                        ? 'bg-green-950/90 text-green-400 border border-green-500/40'
+                        : 'bg-amber-500/20 text-amber-500 border border-amber-500/30'
                         }`}>
                         {face.badge}
                       </span>
@@ -3208,8 +3338,8 @@ const Cube3DGallery = ({ theme }) => {
                     <div className="relative z-10 my-auto text-left space-y-1 pointer-events-none">
                       <div className="flex items-center gap-1.5">
                         <div className={`p-1.5 rounded-lg ${theme === 'bot'
-                            ? 'bg-green-500/20 text-green-400'
-                            : 'bg-amber-500/20 text-amber-500'
+                          ? 'bg-green-500/20 text-green-400'
+                          : 'bg-amber-500/20 text-amber-500'
                           }`}>
                           <Icon className="w-3.5 h-3.5" />
                         </div>
@@ -3244,8 +3374,8 @@ const Cube3DGallery = ({ theme }) => {
             <button
               onClick={() => setAutoRotate(!autoRotate)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border shadow-sm ${autoRotate
-                  ? (theme === 'bot' ? 'bg-green-950 border-green-500 text-green-400' : 'bg-amber-600 text-white border-amber-400')
-                  : (theme === 'bot' ? 'bg-black border-green-900 text-green-700' : 'bg-slate-800/80 border-slate-700 text-slate-300')
+                ? (theme === 'bot' ? 'bg-green-950 border-green-500 text-green-400' : 'bg-amber-600 text-white border-amber-400')
+                : (theme === 'bot' ? 'bg-black border-green-900 text-green-700' : 'bg-slate-800/80 border-slate-700 text-slate-300')
                 }`}
             >
               <RotateCw className={`w-3.5 h-3.5 ${autoRotate ? 'animate-spin' : ''}`} />
@@ -3258,8 +3388,8 @@ const Cube3DGallery = ({ theme }) => {
                 setRotation({ x: -15, y: 25 });
               }}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${theme === 'bot'
-                  ? 'bg-black/60 border-green-900 text-green-600 hover:text-green-400'
-                  : (theme === 'light' ? 'bg-white border-slate-200 text-slate-600 hover:bg-amber-50' : 'bg-slate-900/80 border-slate-800 text-slate-400 hover:text-white')
+                ? 'bg-black/60 border-green-900 text-green-600 hover:text-green-400'
+                : (theme === 'light' ? 'bg-white border-slate-200 text-slate-600 hover:bg-amber-50' : 'bg-slate-900/80 border-slate-800 text-slate-400 hover:text-white')
                 }`}
             >
               Reset View
@@ -3274,10 +3404,10 @@ const Cube3DGallery = ({ theme }) => {
         {/* RIGHT COLUMN: HIGH-TECH HUD SIDE DETAILS PANEL (lg:col-span-7) */}
         <div className="lg:col-span-7 w-full">
           <div className={`relative rounded-3xl border p-4 sm:p-6 md:p-8 backdrop-blur-xl transition-all duration-500 overflow-hidden shadow-2xl ${theme === 'bot'
-              ? 'bg-black/90 border-green-500/40 font-mono text-green-400 shadow-[0_0_30px_rgba(34,197,94,0.15)]'
-              : (theme === 'light'
-                ? 'bg-white/95 border-amber-200/80 text-slate-900 shadow-[0_20px_50px_rgba(212,175,55,0.15)]'
-                : 'bg-slate-900/90 border-amber-500/30 text-white shadow-[0_20px_50px_rgba(0,0,0,0.5)]')
+            ? 'bg-black/90 border-green-500/40 font-mono text-green-400 shadow-[0_0_30px_rgba(34,197,94,0.15)]'
+            : (theme === 'light'
+              ? 'bg-white/95 border-amber-200/80 text-slate-900 shadow-[0_20px_50px_rgba(212,175,55,0.15)]'
+              : 'bg-slate-900/90 border-amber-500/30 text-white shadow-[0_20px_50px_rgba(0,0,0,0.5)]')
             }`}>
             {/* Cyber HUD Corner Elements */}
             <div className="absolute top-0 left-0 w-8 h-8 sm:w-12 sm:h-12 border-t-2 border-l-2 border-amber-500/50 rounded-tl-3xl pointer-events-none" />
@@ -3332,8 +3462,8 @@ const Cube3DGallery = ({ theme }) => {
                 <div>
                   <div className="flex items-center gap-2 mb-2">
                     <span className={`px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider ${theme === 'bot'
-                        ? 'bg-green-950 text-green-400 border border-green-500/40'
-                        : 'bg-amber-500/20 text-amber-500 border border-amber-500/30'
+                      ? 'bg-green-950 text-green-400 border border-green-500/40'
+                      : 'bg-amber-500/20 text-amber-500 border border-amber-500/30'
                       }`}>
                       {activeFace.badge}
                     </span>
@@ -3360,8 +3490,8 @@ const Cube3DGallery = ({ theme }) => {
                     <div
                       key={idx}
                       className={`p-1.5 sm:p-2.5 rounded-xl border text-center ${theme === 'bot'
-                          ? 'bg-green-950/40 border-green-800'
-                          : (theme === 'light' ? 'bg-amber-50/80 border-amber-200' : 'bg-slate-800/60 border-slate-700')
+                        ? 'bg-green-950/40 border-green-800'
+                        : (theme === 'light' ? 'bg-amber-50/80 border-amber-200' : 'bg-slate-800/60 border-slate-700')
                         }`}
                     >
                       <div className={`text-[10px] sm:text-xs md:text-sm font-black truncate ${theme === 'bot' ? 'text-green-400' : (theme === 'light' ? 'text-amber-800' : 'text-amber-400')
@@ -3381,8 +3511,8 @@ const Cube3DGallery = ({ theme }) => {
                     <span
                       key={idx}
                       className={`text-[10px] font-mono px-2 py-0.5 rounded-md border ${theme === 'bot'
-                          ? 'bg-black border-green-800 text-green-500'
-                          : (theme === 'light' ? 'bg-slate-100 border-slate-200 text-slate-700' : 'bg-slate-800 border-slate-700 text-slate-300')
+                        ? 'bg-black border-green-800 text-green-500'
+                        : (theme === 'light' ? 'bg-slate-100 border-slate-200 text-slate-700' : 'bg-slate-800 border-slate-700 text-slate-300')
                         }`}
                     >
                       #{tag}
@@ -3456,8 +3586,8 @@ const StatsModal = ({ isOpen, onClose, theme }) => {
               <div
                 key={i}
                 className={`p-5 rounded-2xl border ${theme === 'bot'
-                    ? 'border-green-950 bg-black/40'
-                    : (theme === 'light' ? 'bg-slate-50 border-slate-100' : 'bg-slate-900/40 border-slate-800/40')
+                  ? 'border-green-950 bg-black/40'
+                  : (theme === 'light' ? 'bg-slate-50 border-slate-100' : 'bg-slate-900/40 border-slate-800/40')
                   }`}
               >
                 <div className="flex justify-between items-start mb-3">
@@ -3473,8 +3603,8 @@ const StatsModal = ({ isOpen, onClose, theme }) => {
 
         {/* Short Timeline summary */}
         <div className={`p-6 rounded-2xl border mb-6 ${theme === 'bot'
-            ? 'border-green-950 bg-black/40'
-            : (theme === 'light' ? 'bg-slate-50 border-slate-100' : 'bg-slate-900/40 border-slate-800/40')
+          ? 'border-green-950 bg-black/40'
+          : (theme === 'light' ? 'bg-slate-50 border-slate-100' : 'bg-slate-900/40 border-slate-800/40')
           }`}>
           <h3 className="font-extrabold mb-4 text-sm uppercase tracking-wider flex items-center gap-2">
             <Milestone className="w-4 h-4 text-amber-500" /> Historic Landmark Eras
@@ -3529,14 +3659,14 @@ const GalleryPage = ({ theme }) => {
         {/* Segmented Control / Tabs */}
         <div className="flex justify-center mb-12">
           <div className={`p-1.5 rounded-full flex gap-1 border backdrop-blur-md ${theme === 'bot'
-              ? 'bg-black border-green-900'
-              : (theme === 'light' ? 'bg-slate-100/80 border-slate-200' : 'bg-slate-900/80 border-slate-800')
+            ? 'bg-black border-green-900'
+            : (theme === 'light' ? 'bg-slate-100/80 border-slate-200' : 'bg-slate-900/80 border-slate-800')
             }`}>
             <button
               onClick={() => setActiveTab('achievements')}
               className={`px-6 py-2.5 rounded-full font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center gap-2 ${activeTab === 'achievements'
-                  ? (theme === 'bot' ? 'bg-green-950/40 text-green-500 border border-green-500' : 'bg-amber-600 text-white shadow-md')
-                  : (theme === 'bot' ? 'text-green-700' : 'text-slate-500 hover:text-slate-400')
+                ? (theme === 'bot' ? 'bg-green-950/40 text-green-500 border border-green-500' : 'bg-amber-600 text-white shadow-md')
+                : (theme === 'bot' ? 'text-green-700' : 'text-slate-500 hover:text-slate-400')
                 }`}
             >
               <Trophy className="w-4 h-4" /> Achievements & Celebrations
@@ -3544,8 +3674,8 @@ const GalleryPage = ({ theme }) => {
             <button
               onClick={() => setActiveTab('surveys')}
               className={`px-6 py-2.5 rounded-full font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center gap-2 ${activeTab === 'surveys'
-                  ? (theme === 'bot' ? 'bg-green-950/40 text-green-500 border border-green-500' : 'bg-amber-600 text-white shadow-md')
-                  : (theme === 'bot' ? 'text-green-700' : 'text-slate-500 hover:text-slate-400')
+                ? (theme === 'bot' ? 'bg-green-950/40 text-green-500 border border-green-500' : 'bg-amber-600 text-white shadow-md')
+                : (theme === 'bot' ? 'text-green-700' : 'text-slate-500 hover:text-slate-400')
                 }`}
             >
               <Images className="w-4 h-4" /> Surveys
@@ -3629,8 +3759,8 @@ const GalleryPage = ({ theme }) => {
         {/* Featured Hero Section */}
         <div className="mb-16 animate-[fade-in_0.6s_ease-out]">
           <div className={`relative overflow-hidden rounded-[24px] border transition-all duration-350 ${theme === 'bot'
-              ? 'bg-black/90 border-green-900'
-              : (theme === 'light' ? 'bg-white border-slate-200 shadow-xl' : 'bg-slate-900/90 border-slate-850')
+            ? 'bg-black/90 border-green-900'
+            : (theme === 'light' ? 'bg-white border-slate-200 shadow-xl' : 'bg-slate-900/90 border-slate-850')
             }`}>
             <div className="grid grid-cols-1 lg:grid-cols-12">
               {/* Image banner */}
@@ -3647,8 +3777,8 @@ const GalleryPage = ({ theme }) => {
               <div className="lg:col-span-5 p-8 sm:p-10 flex flex-col justify-center">
                 <div className="mb-4">
                   <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider ${theme === 'bot'
-                      ? 'bg-green-950/40 text-green-400 border border-green-800 font-mono'
-                      : (theme === 'light' ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-amber-500/10 text-amber-400 border border-amber-500/20')
+                    ? 'bg-green-950/40 text-green-400 border border-green-800 font-mono'
+                    : (theme === 'light' ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-amber-500/10 text-amber-400 border border-amber-500/20')
                     }`}>
                     <Trophy className="w-3.5 h-3.5 text-amber-500" /> Featured Memory
                   </span>
@@ -3683,10 +3813,10 @@ const GalleryPage = ({ theme }) => {
                     setIsLightboxOpen(true);
                   }}
                   className={`inline-flex items-center justify-center gap-2 self-start px-6 py-3 rounded-full font-black text-xs uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 ${theme === 'bot'
-                      ? 'bg-black border border-green-500 text-green-400 font-mono rounded-none'
-                      : (theme === 'light'
-                        ? 'bg-[#8a6500] hover:bg-[#705200] text-white hover:shadow-[0_0_15px_rgba(138,101,0,0.3)]'
-                        : 'bg-[#D4AF37] hover:bg-[#c59f2e] text-black hover:shadow-[0_0_15px_rgba(212,175,55,0.35)]')
+                    ? 'bg-black border border-green-500 text-green-400 font-mono rounded-none'
+                    : (theme === 'light'
+                      ? 'bg-[#8a6500] hover:bg-[#705200] text-white hover:shadow-[0_0_15px_rgba(138,101,0,0.3)]'
+                      : 'bg-[#D4AF37] hover:bg-[#c59f2e] text-black hover:shadow-[0_0_15px_rgba(212,175,55,0.35)]')
                     }`}
                 >
                   <Eye className="w-4 h-4" /> View Full Album
@@ -3787,8 +3917,8 @@ const EventsPage = ({ theme }) => {
           {EVENTS_DATA.map((evt) => (
             <RevealOnScroll key={evt.id}>
               <div className={`group h-full flex flex-col overflow-hidden transition-all duration-300 backdrop-blur-md border ${theme === 'bot'
-                  ? 'bg-black/80 border-green-900 hover:border-green-500 rounded-none hover:shadow-[0_0_20px_rgba(34,197,94,0.1)]'
-                  : (theme === 'light' ? 'bg-white/80 rounded-2xl border-slate-200 hover:border-amber-300 hover:shadow-xl hover:shadow-amber-500/10' : 'bg-slate-900/80 rounded-2xl border-slate-800 hover:border-amber-500/50 hover:shadow-2xl hover:shadow-amber-900/20')
+                ? 'bg-black/80 border-green-900 hover:border-green-500 rounded-none hover:shadow-[0_0_20px_rgba(34,197,94,0.1)]'
+                : (theme === 'light' ? 'bg-white/80 rounded-2xl border-slate-200 hover:border-amber-300 hover:shadow-xl hover:shadow-amber-500/10' : 'bg-slate-900/80 rounded-2xl border-slate-800 hover:border-amber-500/50 hover:shadow-2xl hover:shadow-amber-900/20')
                 }`}>
                 <div className="h-48 relative overflow-hidden bg-slate-800">
                   <img src={evt.image} alt={evt.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
@@ -3830,8 +3960,8 @@ const AuthPage = ({ theme }) => {
   return (
     <section className="min-h-screen pt-32 pb-24 flex items-center justify-center bg-transparent relative z-10 px-6">
       <div className={`w-full max-w-md p-8 backdrop-blur-md border transition-all duration-500 ${theme === 'bot'
-          ? 'bg-black/90 border-green-900 rounded-none shadow-[0_0_30px_rgba(34,197,94,0.15)]'
-          : (theme === 'light' ? 'bg-white/95 rounded-3xl border-slate-200 shadow-2xl' : 'bg-slate-900/95 rounded-3xl border-slate-800 shadow-2xl')
+        ? 'bg-black/90 border-green-900 rounded-none shadow-[0_0_30px_rgba(34,197,94,0.15)]'
+        : (theme === 'light' ? 'bg-white/95 rounded-3xl border-slate-200 shadow-2xl' : 'bg-slate-900/95 rounded-3xl border-slate-800 shadow-2xl')
         }`}>
         <div className="text-center mb-8">
           <img
@@ -3855,8 +3985,8 @@ const AuthPage = ({ theme }) => {
                 type="text"
                 required
                 className={`w-full px-4 py-3 text-sm focus:outline-none transition-colors bg-transparent border ${theme === 'bot'
-                    ? 'border-green-800 text-green-400 rounded-none focus:border-green-500 font-mono'
-                    : (theme === 'light' ? 'border-slate-200 text-slate-900 rounded-xl focus:border-amber-500' : 'border-slate-800 text-white rounded-xl focus:border-amber-500')
+                  ? 'border-green-800 text-green-400 rounded-none focus:border-green-500 font-mono'
+                  : (theme === 'light' ? 'border-slate-200 text-slate-900 rounded-xl focus:border-amber-500' : 'border-slate-800 text-white rounded-xl focus:border-amber-500')
                   }`}
                 placeholder="Enter full name..."
                 value={formData.name}
@@ -3871,8 +4001,8 @@ const AuthPage = ({ theme }) => {
               type="email"
               required
               className={`w-full px-4 py-3 text-sm focus:outline-none transition-colors bg-transparent border ${theme === 'bot'
-                  ? 'border-green-800 text-green-400 rounded-none focus:border-green-500 font-mono'
-                  : (theme === 'light' ? 'border-slate-200 text-slate-900 rounded-xl focus:border-amber-500' : 'border-slate-800 text-white rounded-xl focus:border-amber-500')
+                ? 'border-green-800 text-green-400 rounded-none focus:border-green-500 font-mono'
+                : (theme === 'light' ? 'border-slate-200 text-slate-900 rounded-xl focus:border-amber-500' : 'border-slate-800 text-white rounded-xl focus:border-amber-500')
                 }`}
               placeholder="name@solutiondevelopers.org"
               value={formData.email}
@@ -3886,8 +4016,8 @@ const AuthPage = ({ theme }) => {
               type="password"
               required
               className={`w-full px-4 py-3 text-sm focus:outline-none transition-colors bg-transparent border ${theme === 'bot'
-                  ? 'border-green-800 text-green-400 rounded-none focus:border-green-500 font-mono'
-                  : (theme === 'light' ? 'border-slate-200 text-slate-900 rounded-xl focus:border-amber-500' : 'border-slate-800 text-white rounded-xl focus:border-amber-500')
+                ? 'border-green-800 text-green-400 rounded-none focus:border-green-500 font-mono'
+                : (theme === 'light' ? 'border-slate-200 text-slate-900 rounded-xl focus:border-amber-500' : 'border-slate-800 text-white rounded-xl focus:border-amber-500')
                 }`}
               placeholder="••••••••"
               value={formData.password}
@@ -3901,8 +4031,8 @@ const AuthPage = ({ theme }) => {
               <input
                 type="text"
                 className={`w-full px-4 py-3 text-sm focus:outline-none transition-colors bg-transparent border ${theme === 'bot'
-                    ? 'border-green-800 text-green-400 rounded-none focus:border-green-500 font-mono'
-                    : (theme === 'light' ? 'border-slate-200 text-slate-900 rounded-xl focus:border-amber-500' : 'border-slate-800 text-white rounded-xl focus:border-amber-500')
+                  ? 'border-green-800 text-green-400 rounded-none focus:border-green-500 font-mono'
+                  : (theme === 'light' ? 'border-slate-200 text-slate-900 rounded-xl focus:border-amber-500' : 'border-slate-800 text-white rounded-xl focus:border-amber-500')
                   }`}
                 placeholder="INV-XXXX-2025"
                 value={formData.roleCode}
@@ -3914,8 +4044,8 @@ const AuthPage = ({ theme }) => {
           <button
             type="submit"
             className={`w-full py-3.5 mt-2 text-xs font-bold uppercase tracking-wider transition-all duration-300 hover:scale-[1.02] active:scale-95 ${theme === 'bot'
-                ? 'bg-green-500 text-black font-mono border-none hover:shadow-[0_0_15px_rgba(34,197,94,0.4)]'
-                : 'bg-amber-600 hover:bg-amber-500 text-white rounded-xl shadow-lg shadow-amber-500/20'
+              ? 'bg-green-500 text-black font-mono border-none hover:shadow-[0_0_15px_rgba(34,197,94,0.4)]'
+              : 'bg-amber-600 hover:bg-amber-500 text-white rounded-xl shadow-lg shadow-amber-500/20'
               }`}
           >
             {isLogin ? "Execute Protocol" : "Initialize Registry"}
@@ -4398,6 +4528,24 @@ const SoluperProfile = ({ soluper, theme, onBack }) => {
       };
     }
 
+    if (soluper.roleGroup === 'Jr.' || role.includes('jr')) {
+      return {
+        headerGradient: 'from-slate-900 via-zinc-900 to-stone-950',
+        accentBorder: 'border-amber-500/40',
+        textAccent: 'text-[#D4AF37]',
+        bgAccent: 'bg-amber-500/10',
+        badgeColor: 'bg-[#D4AF37]/10 border-[#D4AF37]/45 text-[#D4AF37]',
+        badgeText: '🌱 Jr. Soluper',
+        accentColor: 'border-amber-400/60',
+        innerBorder: 'border-amber-500/20',
+        glowColor: 'rgba(245, 158, 11, 0.2)',
+        cardClass: 'bg-slate-900/60 border border-amber-900/30 backdrop-blur-md shadow-2xl',
+        chipClass: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/20',
+        competencyClass: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/25',
+        roleColor: isLight ? 'text-amber-800' : 'text-amber-300'
+      };
+    }
+
     // Default Charcoal Theme
     return {
       headerGradient: 'from-zinc-900 via-stone-900 to-neutral-950',
@@ -4454,8 +4602,8 @@ const SoluperProfile = ({ soluper, theme, onBack }) => {
             <div className="flex flex-col md:flex-row gap-8 -mt-20 md:-mt-24 relative z-10 items-center md:items-end text-center md:text-left">
               {/* Profile image with matching frame */}
               <div className={`w-36 h-36 overflow-hidden relative flex-shrink-0 flex items-center justify-center ${theme === 'bot'
-                  ? 'border-2 border-green-500 rounded-none grayscale'
-                  : `rounded-full border-[4px] ${profDesign.accentColor} shadow-[0_0_25px_rgba(255,255,255,0.15)] bg-slate-800`
+                ? 'border-2 border-green-500 rounded-none grayscale'
+                : `rounded-full border-[4px] ${profDesign.accentColor} shadow-[0_0_25px_rgba(255,255,255,0.15)] bg-slate-800`
                 } ${soluper.status === 'Past' || soluper.status === 'Alumni' ? 'grayscale' : ''}`}>
                 <img src={soluper.image} alt={soluper.name} className="w-full h-full object-cover" />
               </div>
@@ -4475,16 +4623,16 @@ const SoluperProfile = ({ soluper, theme, onBack }) => {
 
                     {/* Name */}
                     <h1 className={`text-3xl md:text-4xl font-black tracking-tight mt-1.5 transition-colors ${theme === 'bot'
-                        ? 'text-green-400 font-mono'
-                        : 'text-[#D4AF37] drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] drop-shadow-[0_4px_12px_rgba(0,0,0,0.95)]'
+                      ? 'text-green-400 font-mono'
+                      : 'text-[#D4AF37] drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] drop-shadow-[0_4px_12px_rgba(0,0,0,0.95)]'
                       }`}>
                       {soluper.name}
                     </h1>
 
                     {/* Role */}
                     <p className={`text-md md:text-lg font-bold tracking-wider mt-2.5 transition-colors ${theme === 'bot'
-                        ? 'text-green-700 font-mono'
-                        : `${profDesign.roleColor} drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.35)]`
+                      ? 'text-green-700 font-mono'
+                      : `${profDesign.roleColor} drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.35)]`
                       }`}>{soluper.role}</p>
                   </div>
 
@@ -4492,10 +4640,10 @@ const SoluperProfile = ({ soluper, theme, onBack }) => {
                   <div className="flex gap-3 flex-shrink-0">
                     <button
                       className={`px-5 py-2.5 rounded-full font-black text-xs uppercase tracking-wider transition-all duration-355 hover:scale-105 active:scale-95 flex items-center gap-2 shadow-md ${theme === 'bot'
-                          ? 'bg-black border border-green-500 text-green-400 font-mono rounded-none'
-                          : (theme === 'light'
-                            ? 'bg-[#8a6500] hover:bg-[#705200] text-white border-[#8a6500] hover:shadow-[0_0_15px_rgba(138,101,0,0.4)]'
-                            : 'bg-[#D4AF37] hover:bg-[#c59f2e] text-black border-[#D4AF37] hover:shadow-[0_0_15px_rgba(212,175,55,0.4)]')
+                        ? 'bg-black border border-green-500 text-green-400 font-mono rounded-none'
+                        : (theme === 'light'
+                          ? 'bg-[#8a6500] hover:bg-[#705200] text-white border-[#8a6500] hover:shadow-[0_0_15px_rgba(138,101,0,0.4)]'
+                          : 'bg-[#D4AF37] hover:bg-[#c59f2e] text-black border-[#D4AF37] hover:shadow-[0_0_15px_rgba(212,175,55,0.4)]')
                         }`}
                     >
                       <Mail className="w-4 h-4" />
@@ -4505,10 +4653,10 @@ const SoluperProfile = ({ soluper, theme, onBack }) => {
                     <button
                       onClick={() => setView(view === 'overview' ? 'achievements' : 'overview')}
                       className={`px-5 py-2.5 rounded-full font-black text-xs uppercase tracking-wider transition-all duration-355 hover:scale-105 active:scale-95 flex items-center gap-2 border shadow-sm ${theme === 'bot'
-                          ? 'bg-black border border-green-500 text-green-400 font-mono rounded-none'
-                          : (view === 'achievements'
-                            ? (theme === 'light' ? 'bg-[#8a6500] hover:bg-[#705200] text-white border-[#8a6500] hover:shadow-[0_0_15px_rgba(138,101,0,0.25)]' : 'bg-[#D4AF37] hover:bg-[#c59f2e] text-black border-[#D4AF37] hover:shadow-[0_0_15px_rgba(212,175,55,0.25)]')
-                            : (theme === 'light' ? 'bg-transparent hover:bg-[#8a6500]/10 text-[#8a6500] border-[#8a6500]/50' : 'bg-transparent hover:bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/50'))
+                        ? 'bg-black border border-green-500 text-green-400 font-mono rounded-none'
+                        : (view === 'achievements'
+                          ? (theme === 'light' ? 'bg-[#8a6500] hover:bg-[#705200] text-white border-[#8a6500] hover:shadow-[0_0_15px_rgba(138,101,0,0.25)]' : 'bg-[#D4AF37] hover:bg-[#c59f2e] text-black border-[#D4AF37] hover:shadow-[0_0_15px_rgba(212,175,55,0.25)]')
+                          : (theme === 'light' ? 'bg-transparent hover:bg-[#8a6500]/10 text-[#8a6500] border-[#8a6500]/50' : 'bg-transparent hover:bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/50'))
                         }`}
                     >
                       <Trophy className="w-4 h-4" />
@@ -4559,8 +4707,8 @@ const SoluperProfile = ({ soluper, theme, onBack }) => {
                           <User className={`w-5 h-5 ${theme === 'light' ? 'text-[#8a6500]' : 'text-[#D4AF37]'}`} /> About
                         </h3>
                         <span className={`px-3 py-1 rounded-full text-xs font-bold border flex items-center gap-2 ${soluper.status === 'Active'
-                            ? (theme === 'bot' ? 'border-green-500 text-green-500' : (theme === 'light' ? 'bg-green-50 text-green-700 border-green-200' : 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/30'))
-                            : (theme === 'bot' ? 'border-gray-500 text-gray-500' : (theme === 'light' ? 'bg-gray-50 text-gray-700 border-gray-200' : 'bg-gray-100/10 text-gray-400 border-gray-500/20'))
+                          ? (theme === 'bot' ? 'border-green-500 text-green-500' : (theme === 'light' ? 'bg-green-50 text-green-700 border-green-200' : 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/30'))
+                          : (theme === 'bot' ? 'border-gray-500 text-gray-500' : (theme === 'light' ? 'bg-gray-50 text-gray-700 border-gray-200' : 'bg-gray-100/10 text-gray-400 border-gray-500/20'))
                           }`}>
                           <div className={`w-2 h-2 rounded-full ${soluper.status === 'Active' ? 'bg-green-500' : 'bg-gray-400'}`}></div>
                           {soluper.status}
@@ -4607,8 +4755,8 @@ const SoluperProfile = ({ soluper, theme, onBack }) => {
                             target="_blank"
                             rel="noopener noreferrer"
                             className={`px-4 py-2 rounded-xl border text-xs font-bold flex items-center gap-2.5 transition-all duration-300 hover:scale-105 active:scale-95 ${theme === 'bot'
-                                ? 'border-green-700 bg-green-900/20 text-green-400 hover:bg-green-900/40'
-                                : (theme === 'light' ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800 hover:border-blue-400' : 'bg-slate-800/60 hover:bg-slate-700/80 border-slate-700 text-white hover:border-blue-400')
+                              ? 'border-green-700 bg-green-900/20 text-green-400 hover:bg-green-900/40'
+                              : (theme === 'light' ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800 hover:border-blue-400' : 'bg-slate-800/60 hover:bg-slate-700/80 border-slate-700 text-white hover:border-blue-400')
                               }`}
                           >
                             <Linkedin className="w-4 h-4 text-blue-500" />
@@ -4621,8 +4769,8 @@ const SoluperProfile = ({ soluper, theme, onBack }) => {
                             target="_blank"
                             rel="noopener noreferrer"
                             className={`px-4 py-2 rounded-xl border text-xs font-bold flex items-center gap-2.5 transition-all duration-300 hover:scale-105 active:scale-95 ${theme === 'bot'
-                                ? 'border-green-700 bg-green-900/20 text-green-400 hover:bg-green-900/40'
-                                : (theme === 'light' ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800 hover:border-amber-400' : 'bg-slate-800/60 hover:bg-slate-700/80 border-slate-700 text-white hover:border-amber-400')
+                              ? 'border-green-700 bg-green-900/20 text-green-400 hover:bg-green-900/40'
+                              : (theme === 'light' ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800 hover:border-amber-400' : 'bg-slate-800/60 hover:bg-slate-700/80 border-slate-700 text-white hover:border-amber-400')
                               }`}
                           >
                             <Github className={`w-4 h-4 ${theme === 'light' ? 'text-slate-900' : 'text-white'}`} />
@@ -4636,8 +4784,8 @@ const SoluperProfile = ({ soluper, theme, onBack }) => {
                               target="_blank"
                               rel="noopener noreferrer"
                               className={`px-4 py-2 rounded-xl border text-xs font-bold flex items-center gap-2.5 transition-all duration-300 hover:scale-105 active:scale-95 ${theme === 'bot'
-                                  ? 'border-green-700 bg-green-900/20 text-green-400 hover:bg-green-900/40'
-                                  : (theme === 'light' ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800 hover:border-sky-400' : 'bg-slate-800/60 hover:bg-slate-700/80 border-slate-700 text-white hover:border-sky-400')
+                                ? 'border-green-700 bg-green-900/20 text-green-400 hover:bg-green-900/40'
+                                : (theme === 'light' ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800 hover:border-sky-400' : 'bg-slate-800/60 hover:bg-slate-700/80 border-slate-700 text-white hover:border-sky-400')
                                 }`}
                             >
                               <Twitter className="w-4 h-4 text-sky-400" />
