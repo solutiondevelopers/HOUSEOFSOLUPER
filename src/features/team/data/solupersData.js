@@ -143,7 +143,7 @@ export const SOLUPERS_DATA = [
       { name: "Cryptography", level: 85 },
       { name: "Auditing", level: 88 }
     ],
-    social: { github: "#", linkedin: "https://www.linkedin.com/in/avi3719/", twitter: "#" },
+    social: { github: "https://github.com/avinashailwad3893-dev", linkedin: "https://www.linkedin.com/in/avi3719/", twitter: "#" },
     gradient: "from-yellow-400 to-orange-500",
     featured: false,
     personalAchievements: []
@@ -167,7 +167,7 @@ export const SOLUPERS_DATA = [
       { name: "WebGL", level: 75 },
       { name: "GSAP", level: 80 }
     ],
-    social: { github: "#", linkedin: "https://www.linkedin.com/in/riddhi-chaudhari-0726533bb/", twitter: "#" },
+    social: { github: "https://github.com/Riddhichaudhari08", linkedin: "https://www.linkedin.com/in/riddhi-chaudhari-0726533bb/", twitter: "#" },
     gradient: "from-cyan-400 to-blue-600",
     featured: false,
     personalAchievements: []
@@ -190,7 +190,7 @@ export const SOLUPERS_DATA = [
       { name: "Compliance", level: 90 },
       { name: "Drafting", level: 88 }
     ],
-    social: { github: "#", linkedin: "#", twitter: "#" },
+    social: { github: "https://github.com/dipaligundgal", linkedin: "https://www.linkedin.com/in/dipali-gundgal-820a71330", twitter: "#" },
     gradient: "from-yellow-500 to-amber-500",
     featured: false,
     personalAchievements: []
@@ -213,7 +213,7 @@ export const SOLUPERS_DATA = [
       { name: "Management", level: 85 },
       { name: "Tracking", level: 88 }
     ],
-    social: { github: "#", linkedin: "https://www.linkedin.com/in/omkar-bhagepalle-0613021b2/", twitter: "#" },
+    social: { github: "https://github.com/omkarbhagepalle45-boop", linkedin: "https://www.linkedin.com/in/omkar-bhagepalle-0613021b2/", twitter: "#" },
     gradient: "from-amber-600 to-yellow-500",
     featured: false,
     personalAchievements: []
@@ -236,7 +236,7 @@ export const SOLUPERS_DATA = [
       { name: "Design", level: 90 },
       { name: "PR", level: 85 }
     ],
-    social: { github: "#", linkedin: "#", twitter: "#" },
+    social: { github: "https://github.com/rohanvyavhare", linkedin: "https://www.linkedin.com/in/rohan-vyavhare-555295397", twitter: "#" },
     gradient: "from-amber-500 to-yellow-500",
     featured: false,
     personalAchievements: []
@@ -259,7 +259,7 @@ export const SOLUPERS_DATA = [
       { name: "Data Science", level: 85 },
       { name: "Python", level: 88 }
     ],
-    social: { github: "#", linkedin: "#", twitter: "#" },
+    social: { github: "https://github.com/kaverijadhav231-collab", linkedin: "https://www.linkedin.com/in/kaveri-jadhav-128aab400", twitter: "#" },
     gradient: "from-amber-500 to-yellow-400",
     featured: false,
     personalAchievements: []
@@ -284,7 +284,7 @@ export const SOLUPERS_DATA = [
       { name: "Tailwind CSS", level: 85 },
       { name: "JavaScript", level: 82 }
     ],
-    social: { github: "#", linkedin: "#", twitter: "#" },
+    social: { github: "https://github.com/madhurauplanchi03-beep/Practice-2.git", linkedin: "https://www.linkedin.com/in/madhura-uplanchi-50116a424", twitter: "#" },
     gradient: "from-amber-500 to-yellow-500",
     featured: false,
     personalAchievements: []
@@ -307,7 +307,7 @@ export const SOLUPERS_DATA = [
       { name: "Node.js", level: 78 },
       { name: "MongoDB", level: 75 }
     ],
-    social: { github: "#", linkedin: "#", twitter: "#" },
+    social: { github: "https://github.com/rutujarohokale082-byte", linkedin: "https://www.linkedin.com/in/rutuja-rohokale-9399bb3a9", twitter: "#" },
     gradient: "from-amber-500 to-yellow-500",
     featured: false,
     personalAchievements: []
@@ -330,7 +330,7 @@ export const SOLUPERS_DATA = [
       { name: "Python", level: 84 },
       { name: "REST APIs", level: 80 }
     ],
-    social: { github: "#", linkedin: "#", twitter: "#" },
+    social: { github: "https://github.com/squidcheesecake-a11y", linkedin: "https://www.linkedin.com/in/soham-khose-829235317/", twitter: "#" },
     gradient: "from-amber-500 to-yellow-500",
     featured: false,
     personalAchievements: []
@@ -353,7 +353,7 @@ export const SOLUPERS_DATA = [
       { name: "Machine Learning", level: 78 },
       { name: "Data Analysis", level: 80 }
     ],
-    social: { github: "#", linkedin: "#", twitter: "#" },
+    social: { github: "https://github.com/1vedu1go", linkedin: "https://www.linkedin.com/in/vedant-gaikwad-999a22381", twitter: "#" },
     gradient: "from-amber-500 to-yellow-500",
     featured: false,
     personalAchievements: []
@@ -376,7 +376,7 @@ export const SOLUPERS_DATA = [
       { name: "Figma", level: 84 },
       { name: "CSS", level: 80 }
     ],
-    social: { github: "#", linkedin: "#", twitter: "#" },
+    social: { github: "https://github.com/gavalivaishnavi12-code", linkedin: "https://www.linkedin.com/in/vaishnavi-gavali-a418a4385", twitter: "#" },
     gradient: "from-amber-500 to-yellow-500",
     featured: false,
     personalAchievements: []
