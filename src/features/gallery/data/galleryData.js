@@ -1,6 +1,3 @@
-import React from 'react';
-import { Rocket, Trophy, Code2, Globe } from 'lucide-react';
-
 export const GALLERY_DATA = {
   achievements: [
     {
@@ -164,10 +161,3 @@ export const GALLERY_DATA = {
     }
   ]
 };
-
-export const ACHIEVEMENTS = [
-  { label: "Projects Shipped", value: "50+", icon: <Rocket className="w-6 h-6" /> },
-  { label: "Hackathons Won", value: "12", icon: <Trophy className="w-6 h-6" /> },
-  { label: "Lines of Code", value: "1.2M", icon: <Code2 className="w-6 h-6" /> },
-  { label: "Contributors", value: "85", icon: <Globe className="w-6 h-6" /> },
-];

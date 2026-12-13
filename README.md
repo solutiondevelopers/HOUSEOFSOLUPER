@@ -1,16 +1,35 @@
-# React + Vite
+# House of Solupers — Solution Developers Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Official web platform for **Solution Developers (House of Solupers)**, built with React, Vite, Tailwind CSS, GSAP, and an integrated Node.js Domain Mentorship API.
 
-Currently, two official plugins are available:
+## Project Structure
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```text
+portfolio/
+├── public/                 # Static assets and member portraits (/images)
+├── server/                 # Domain Mentorship API server & matching engine
+└── src/
+    ├── App.jsx             # Root application shell, theme & page routing
+    ├── main.jsx            # React DOM entry point
+    ├── index.css           # Tailwind CSS entry
+    ├── shared/             # Shared hooks, global styles, and reusable UI components
+    └── features/           # Feature-based modules
+        ├── auth/           # Member Portal & Syndicate registration
+        ├── collaborations/ # Strategic Alliances page & data
+        ├── devbot/         # DevBot assistant widget
+        ├── events/         # Events Protocol page & data
+        ├── gallery/        # 3D Cube Gallery, Lightbox, StatsModal & gallery data
+        ├── home/           # Hero, FoundersCarousel, NoticeSection, TechTicker, Initiatives, Mission
+        ├── layout/         # Navbar, Footer, ContactSection
+        ├── legacy/         # Presidential Map & Journey Timeline
+        ├── mentorship/     # Fullstack Domain Mentorship Chatbot UI
+        ├── projects/       # The Arsenal projects showcase
+        └── team/           # Soluper Directory, TeamPage, and SoluperProfile
+```
 
-## React Compiler
+## Scripts
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- `npm run dev` — Start Vite dev server (includes Mentorship API middleware)
+- `npm run server` — Run standalone Mentorship API server (`node server/index.js`)
+- `npm run build` — Build production bundle to `dist/`
+- `npm run lint` — Run ESLint across the codebase
