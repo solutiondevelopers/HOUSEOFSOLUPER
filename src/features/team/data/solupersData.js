@@ -381,6 +381,29 @@ export const SOLUPERS_DATA = [
     featured: false,
     personalAchievements: []
   },
+  {
+    id: 24,
+    name: "Manish Mahajan",
+    role: "Jr. Soluper",
+    category: "Full Stack",
+    status: "Active",
+    roleGroup: "Jr.",
+    image: "/images/soluperslogo.png",
+    bio: "Contributing to full-stack web features, collaborative builds, and community initiatives as a Jr. Soluper.",
+    location: "Pune, India",
+    joined: "2026",
+    commits: 85,
+    projects: 3,
+    skills: [
+      { name: "React", level: 80 },
+      { name: "Node.js", level: 78 },
+      { name: "JavaScript", level: 82 }
+    ],
+    social: { github: "https://github.com/mahajanmanish2007-bot", linkedin: "https://www.linkedin.com/in/manish-mahajan-a1138a331", twitter: "#" },
+    gradient: "from-amber-500 to-yellow-500",
+    featured: false,
+    personalAchievements: []
+  },
 
   // Past Solupers Directory
   {
