@@ -46,7 +46,7 @@ export const SOLUPERS_DATA = [
       { name: "Redis", level: 85 },
       { name: "Kafka", level: 80 }
     ],
-    social: { github: "#", linkedin: "#", twitter: "#" },
+    social: { github: "https://github.com/Prem-gosavi45", linkedin: "https://www.linkedin.com/in/prem-gosavi-12b40b365/", twitter: "#" },
     gradient: "from-indigo-500 to-purple-600",
     featured: true,
     personalAchievements: [
@@ -96,7 +96,7 @@ export const SOLUPERS_DATA = [
       { name: "Agile", level: 88 },
       { name: "Communication", level: 90 }
     ],
-    social: { github: "#", linkedin: "#", twitter: "#" },
+    social: { github: "https://github.com/Prita1412", linkedin: "https://www.linkedin.com/in/pritee-badave-665064400", twitter: "#" },
     gradient: "from-yellow-500 to-amber-600",
     featured: false,
     personalAchievements: []
