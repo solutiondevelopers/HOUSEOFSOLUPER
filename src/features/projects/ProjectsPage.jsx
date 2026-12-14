@@ -13,8 +13,19 @@ export const ProjectsPage = ({ theme }) => (
         {PROJECTS.map((proj, idx) => (
           <RevealOnScroll key={idx} className={`delay-[${idx * 200}ms]`}>
             <div className={`group h-full flex flex-col overflow-hidden transition-all duration-300 backdrop-blur-md ${theme === 'bot' ? 'bg-black/80 border border-green-900 hover:border-green-500 rounded-none hover:shadow-[0_0_20px_rgba(34,197,94,0.1)]' : (theme === 'light' ? 'bg-white/80 rounded-2xl border border-slate-200 hover:border-amber-300 hover:shadow-xl hover:shadow-amber-500/10' : 'bg-slate-900/80 rounded-2xl border border-slate-800 hover:border-amber-500/50 hover:shadow-2xl hover:shadow-amber-900/20')}`}>
-              <div className={`h-48 relative overflow-hidden flex items-center justify-center ${theme === 'bot' ? 'bg-green-900/10' : (theme === 'light' ? 'bg-slate-50/50' : 'bg-slate-800/50')}`}>
-                <div className={`p-4 rounded-xl ${theme === 'bot' ? 'bg-black border border-green-700 text-green-500' : (theme === 'light' ? 'bg-white border border-slate-200 text-amber-500 shadow-sm' : 'bg-slate-950 border border-slate-700 text-white')}`}>{React.cloneElement(proj.icon, { className: "w-8 h-8" })}</div>
+              <div className={`h-48 relative overflow-hidden flex items-center justify-center ${proj.image ? (proj.imageBg || 'bg-transparent') : (theme === 'bot' ? 'bg-green-900/10' : (theme === 'light' ? 'bg-slate-50/50' : 'bg-slate-800/50'))}`}>
+                {proj.image ? (
+                  <img
+                    src={proj.image}
+                    alt={proj.title}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    style={proj.imageStyle}
+                    className={proj.imageClass || 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-500'}
+                  />
+                ) : (
+                  <div className={`p-4 rounded-xl ${theme === 'bot' ? 'bg-black border border-green-700 text-green-500' : (theme === 'light' ? 'bg-white border border-slate-200 text-amber-500 shadow-sm' : 'bg-slate-950 border border-slate-700 text-white')}`}>{React.cloneElement(proj.icon, { className: "w-8 h-8" })}</div>
+                )}
               </div>
               <div className="p-6 flex-1 flex flex-col">
                 <div className="flex justify-between items-start mb-4">
