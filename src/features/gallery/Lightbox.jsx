@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { X, ChevronLeft, ChevronRight, Calendar, MapPin } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Calendar, MapPin, Play, ExternalLink } from 'lucide-react';
+
+const toThumbUrl = (url) => {
+  if (typeof url === 'string' && url.includes('drive.google.com/thumbnail')) {
+    return url.replace(/sz=w\d+/i, 'sz=w200');
+  }
+  return url;
+};
 
 export const Lightbox = ({ album, isOpen, onClose }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -12,14 +19,38 @@ export const Lightbox = ({ album, isOpen, onClose }) => {
 
   if (!isOpen || !album) return null;
 
+  const photoCount = (album.photos || []).length;
+  const videoCount = (album.videos || []).length;
+
+  const mediaItems = [
+    ...(album.photos || []).map((url) => ({ type: 'image', url, thumbnail: toThumbUrl(url) })),
+    ...(album.videos || []).map((vid) => ({
+      type: 'video',
+      url: vid.embedUrl,
+      thumbnail: toThumbUrl(vid.thumbnail),
+      title: vid.title,
+    })),
+  ];
+
+  const currentItem = mediaItems[currentIndex];
+
+  const maxVisibleThumbs = 14;
+  let thumbStart = 0;
+  let thumbEnd = mediaItems.length;
+  if (mediaItems.length > maxVisibleThumbs) {
+    thumbStart = Math.max(0, Math.min(currentIndex - Math.floor(maxVisibleThumbs / 2), mediaItems.length - maxVisibleThumbs));
+    thumbEnd = thumbStart + maxVisibleThumbs;
+  }
+  const visibleThumbs = mediaItems.slice(thumbStart, thumbEnd);
+
   const handleNext = (e) => {
     e.stopPropagation();
-    setCurrentIndex((prev) => (prev + 1) % album.photos.length);
+    setCurrentIndex((prev) => (prev + 1) % mediaItems.length);
   };
 
   const handlePrev = (e) => {
     e.stopPropagation();
-    setCurrentIndex((prev) => (prev - 1 + album.photos.length) % album.photos.length);
+    setCurrentIndex((prev) => (prev - 1 + mediaItems.length) % mediaItems.length);
   };
 
   return (
@@ -29,17 +60,29 @@ export const Lightbox = ({ album, isOpen, onClose }) => {
         <X className="w-6 h-6" />
       </button>
 
-      {/* Main Image Slider */}
+      {/* Main Media Slider */}
       <div className="relative max-w-5xl w-full px-6 flex flex-col items-center">
         <div className="relative aspect-[16/10] w-full max-h-[70vh] flex items-center justify-center overflow-hidden rounded-2xl bg-black/60 shadow-2xl border border-white/10">
-          <img
-            src={album.photos[currentIndex]}
-            alt={`${album.title} - ${currentIndex + 1}`}
-            className="max-w-full max-h-full object-contain animate-[scale-up_0.3s_ease-out]"
-          />
+          {currentItem.type === 'video' ? (
+            <iframe
+              key={currentItem.url}
+              src={currentItem.url}
+              title={currentItem.title || `${album.title} - Video`}
+              className="w-full h-full border-0"
+              allow="autoplay; fullscreen"
+              allowFullScreen
+            />
+          ) : (
+            <img
+              src={currentItem.url}
+              alt={`${album.title} - ${currentIndex + 1}`}
+              referrerPolicy="no-referrer"
+              className="max-w-full max-h-full object-contain animate-[scale-up_0.3s_ease-out]"
+            />
+          )}
 
           {/* Prev/Next buttons */}
-          {album.photos.length > 1 && (
+          {mediaItems.length > 1 && (
             <>
               <button
                 onClick={handlePrev}
@@ -56,38 +99,83 @@ export const Lightbox = ({ album, isOpen, onClose }) => {
             </>
           )}
 
-          {/* Badge & Title overlay at bottom */}
-          <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/95 via-black/60 to-transparent p-6 pt-16 text-left">
-            <span className="px-3 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-400 border border-amber-500/30 mb-2 inline-block">
-              {album.badge}
-            </span>
-            <h3 className="text-xl font-bold text-white">{album.title}</h3>
-            <p className="text-xs text-slate-300 mt-1.5 flex items-center gap-2">
-              <Calendar className="w-3.5 h-3.5 text-amber-500" /> {album.date} &bull; <MapPin className="w-3.5 h-3.5 text-amber-500" /> {album.location}
-            </p>
-          </div>
+          {/* Badge & Title overlay at bottom for photos */}
+          {currentItem.type === 'image' && (
+            <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/95 via-black/60 to-transparent p-6 pt-16 text-left pointer-events-none">
+              <span className="px-3 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-400 border border-amber-500/30 mb-2 inline-block">
+                {album.badge}
+              </span>
+              <h3 className="text-xl font-bold text-white">{album.title}</h3>
+              <p className="text-xs text-slate-300 mt-1.5 flex items-center gap-2">
+                <Calendar className="w-3.5 h-3.5 text-amber-500" /> {album.date} &bull; <MapPin className="w-3.5 h-3.5 text-amber-500" /> {album.location}
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Thumbnail strip */}
-        {album.photos.length > 1 && (
+        {mediaItems.length > 1 && (
           <div className="flex gap-2.5 mt-6 overflow-x-auto max-w-full py-2 no-scrollbar justify-center">
-            {album.photos.map((photo, i) => (
-              <button
-                key={i}
-                onClick={() => setCurrentIndex(i)}
-                className={`w-16 h-12 rounded-lg overflow-hidden border-2 transition-all relative flex-shrink-0 ${currentIndex === i ? 'border-amber-500 scale-105 shadow-lg shadow-amber-500/10' : 'border-white/10 hover:border-white/40 opacity-60 hover:opacity-90'
-                  }`}
-              >
-                <img src={photo} alt="" className="w-full h-full object-cover" />
-              </button>
-            ))}
+            {visibleThumbs.map((item, offset) => {
+              const i = thumbStart + offset;
+              return (
+                <button
+                  key={i}
+                  onClick={() => setCurrentIndex(i)}
+                  className={`w-16 h-12 rounded-lg overflow-hidden border-2 transition-all relative flex-shrink-0 ${currentIndex === i ? 'border-amber-500 scale-105 shadow-lg shadow-amber-500/10' : 'border-white/10 hover:border-white/40 opacity-60 hover:opacity-90'
+                    }`}
+                >
+                  <img
+                    src={item.thumbnail}
+                    alt=""
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                  {item.type === 'video' && (
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/40">
+                      <Play className="w-4 h-4 text-white fill-white" />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         )}
 
-        {/* Info Counter */}
-        <p className="text-sm font-semibold font-mono text-slate-400 mt-4">
-          Photo {currentIndex + 1} of {album.photos.length}
-        </p>
+        {/* Info Counter & Quick Jump */}
+        <div className="flex flex-wrap items-center justify-center gap-4 text-sm font-semibold font-mono text-slate-400 mt-4">
+          <span>
+            {currentItem.type === 'video' ? 'Video' : 'Photo'} {currentIndex + 1} of {mediaItems.length}
+          </span>
+          {videoCount > 0 && photoCount > 0 && (
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setCurrentIndex(0)}
+                className={`px-2.5 py-0.5 rounded-full text-xs border transition-colors ${currentItem.type === 'image' ? 'border-amber-500 text-amber-400 bg-amber-500/10' : 'border-white/15 text-slate-300 hover:border-white/40'}`}
+              >
+                Photos ({photoCount})
+              </button>
+              <button
+                onClick={() => setCurrentIndex(photoCount)}
+                className={`px-2.5 py-0.5 rounded-full text-xs border transition-colors ${currentItem.type === 'video' ? 'border-amber-500 text-amber-400 bg-amber-500/10' : 'border-white/15 text-slate-300 hover:border-white/40'}`}
+              >
+                Videos ({videoCount})
+              </button>
+            </div>
+          )}
+          {album.driveFolderUrl && (
+            <a
+              href={album.driveFolderUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex items-center gap-1.5 text-xs text-amber-400 hover:text-amber-300 transition-colors"
+            >
+              Open Drive Folder <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          )}
+        </div>
       </div>
     </div>
   );

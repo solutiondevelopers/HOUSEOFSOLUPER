@@ -83,6 +83,7 @@ export const GalleryPage = ({ theme }) => {
                     src={item.cover}
                     alt={item.title}
                     loading="lazy"
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-500"
                   />
                   {/* Gradient overlay */}
@@ -99,7 +100,7 @@ export const GalleryPage = ({ theme }) => {
                 {/* Photo count indicator */}
                 <div className="absolute top-4 right-4 z-20 flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-black/60 text-slate-300 border border-white/10">
                   <Images className="w-3 h-3 text-amber-500" />
-                  {item.photos.length} Photos
+                  {item.photos.length} Photos{item.videos?.length ? ` • ${item.videos.length} Videos` : ''}
                 </div>
 
                 {/* Content overlay */}
