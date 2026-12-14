@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowLeft } from 'lucide-react';
 
 import { useTheme } from './shared/hooks/useTheme';
 import { GlobalStyles } from './shared/styles/GlobalStyles';
@@ -27,10 +28,11 @@ gsap.registerPlugin(ScrollTrigger);
 export default function App() {
   const { theme, toggleTheme } = useTheme();
   const [currentPage, setCurrentPage] = useState('home');
+  const [pageHistory, setPageHistory] = useState([]);
   const [selectedSoluper, setSelectedSoluper] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const handleNavigate = (page) => {
+  const transitionToPage = (page, nextSoluper) => {
     // 1. Clean up and revert GSAP ScrollTriggers BEFORE unmounting to restore DOM hierarchy
     try {
       if (typeof window !== 'undefined' && typeof ScrollTrigger !== 'undefined' && typeof ScrollTrigger.getAll === 'function') {
@@ -45,6 +47,9 @@ export default function App() {
     }
 
     // 2. Change the route state
+    if (nextSoluper !== undefined) {
+      setSelectedSoluper(nextSoluper);
+    }
     setCurrentPage(page);
 
     // 3. Reset body lock styles immediately to restore scrollability
@@ -73,9 +78,28 @@ export default function App() {
     }, 50);
   };
 
+  const handleNavigate = (page) => {
+    if (page !== currentPage) {
+      setPageHistory((prev) => [...prev, { page: currentPage, soluper: selectedSoluper }]);
+    }
+    transitionToPage(page);
+  };
+
+  const handleBack = () => {
+    if (pageHistory.length === 0) {
+      if (currentPage !== 'home') {
+        transitionToPage('home');
+      }
+      return;
+    }
+    const prevEntry = pageHistory[pageHistory.length - 1];
+    setPageHistory((prev) => prev.slice(0, -1));
+    transitionToPage(prevEntry.page, prevEntry.soluper);
+  };
+
   const handleSoluperClick = (soluper) => {
-    setSelectedSoluper(soluper);
-    handleNavigate('profile');
+    setPageHistory((prev) => [...prev, { page: currentPage, soluper: selectedSoluper }]);
+    transitionToPage('profile', soluper);
   };
 
   return (
@@ -87,6 +111,25 @@ export default function App() {
         <>
           <Navbar theme={theme} toggleTheme={toggleTheme} activePage={currentPage} onNavigate={handleNavigate} />
           <main className="relative z-10 animate-fade-in">
+            {currentPage !== 'profile' && pageHistory.length > 0 && (
+              <div className="max-w-7xl mx-auto px-6 pt-24 -mb-12 lg:-mb-20 relative z-30">
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  aria-label="Go back to previous page"
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs font-bold uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 backdrop-blur-md ${
+                    theme === 'bot'
+                      ? 'rounded-none border-green-700 bg-black/80 text-green-400 hover:border-green-400 hover:bg-green-950/60 font-mono'
+                      : theme === 'light'
+                        ? 'border-slate-200 bg-white/90 text-slate-700 hover:border-amber-400 hover:text-amber-700 shadow-sm'
+                        : 'border-slate-800 bg-slate-900/85 text-slate-300 hover:border-amber-500/60 hover:text-amber-400 shadow-lg'
+                  }`}
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Back</span>
+                </button>
+              </div>
+            )}
             {currentPage === 'home' && <HomePage theme={theme} onNavigate={handleNavigate} />}
             {currentPage === 'team' && <TeamPage theme={theme} onSoluperClick={handleSoluperClick} />}
             {currentPage === 'projects' && <ProjectsPage theme={theme} />}
@@ -95,7 +138,7 @@ export default function App() {
             {currentPage === 'events' && <EventsPage theme={theme} />}
             {currentPage === 'collabs' && <CollaborationsPage theme={theme} />}
             {currentPage === 'auth' && <AuthPage theme={theme} />}
-            {currentPage === 'profile' && selectedSoluper && <SoluperProfile soluper={selectedSoluper} theme={theme} onBack={() => handleNavigate('team')} />}
+            {currentPage === 'profile' && selectedSoluper && <SoluperProfile soluper={selectedSoluper} theme={theme} onBack={handleBack} />}
           </main>
           <DevBot theme={theme} />
           <MentorshipChatbot theme={theme} />

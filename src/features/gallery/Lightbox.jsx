@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, ChevronLeft, ChevronRight, Calendar, MapPin, Play, ExternalLink } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Calendar, MapPin, Play, ExternalLink, ArrowLeft } from 'lucide-react';
 
 const toThumbUrl = (url) => {
   if (typeof url === 'string' && url.includes('drive.google.com/thumbnail')) {
@@ -55,6 +55,17 @@ export const Lightbox = ({ album, isOpen, onClose }) => {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-md animate-[fade-in_0.2s_ease-out]">
+      {/* Back button */}
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Go back to previous page"
+        className="absolute top-6 left-6 text-white/85 hover:text-white transition-all bg-white/10 hover:bg-white/20 px-4 py-2.5 rounded-full z-10 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider border border-white/15"
+      >
+        <ArrowLeft className="w-4 h-4" />
+        <span>Back</span>
+      </button>
+
       {/* Close button */}
       <button onClick={onClose} className="absolute top-6 right-6 text-white/70 hover:text-white transition-all bg-white/10 hover:bg-white/20 p-3 rounded-full z-10">
         <X className="w-6 h-6" />
