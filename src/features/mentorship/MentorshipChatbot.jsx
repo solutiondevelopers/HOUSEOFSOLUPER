@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   CheckCircle2,
   GraduationCap,
   Loader2,
+  Lock,
   Maximize2,
   Minimize2,
   RotateCcw,
@@ -30,8 +32,6 @@ const DEFAULT_STARTERS = [
   'Who are the mentors in Full Stack & AI & Data?',
   'Which club projects can I contribute to?',
 ];
-
-const SESSION_STORAGE_KEY = 'soluper_mentorship_session_id';
 
 const THEME_STYLES = {
   light: {
@@ -81,18 +81,6 @@ const THEME_STYLES = {
   },
 };
 
-function getOrCreateSessionId() {
-  try {
-    const existing = localStorage.getItem(SESSION_STORAGE_KEY);
-    if (existing) return existing;
-    const generated = `sol_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-    localStorage.setItem(SESSION_STORAGE_KEY, generated);
-    return generated;
-  } catch {
-    return `sol_${Date.now().toString(36)}`;
-  }
-}
-
 /**
  * Render simple inline formatting (**bold** and `code`) safely as React nodes.
  */
@@ -139,23 +127,24 @@ function FormattedMessage({ text }) {
 /**
  * Floating Domain Mentorship Chatbot for Solution Developers club members.
  */
-export default function MentorshipChatbot({ theme = 'light' }) {
+const DEFAULT_WELCOME_MESSAGE = {
+  id: 'welcome',
+  role: 'mentor',
+  domain: 'All',
+  text: 'Welcome to **Solupers Domain Mentorship**! Pick your domain above and ask any technical, project, or roadmap doubt.',
+  followUps: DEFAULT_STARTERS,
+};
+
+export default function MentorshipChatbot({ theme = 'light', authUser = null }) {
   const styles = THEME_STYLES[theme] || THEME_STYLES.light;
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [selectedDomain, setSelectedDomain] = useState('All');
   const [domainsData, setDomainsData] = useState([]);
   const [apiStatus, setApiStatus] = useState('connecting');
-  const [sessionId] = useState(getOrCreateSessionId);
-  const [messages, setMessages] = useState([
-    {
-      id: 'welcome',
-      role: 'mentor',
-      domain: 'All',
-      text: 'Welcome to **Solupers Domain Mentorship**! Pick your domain above and ask any technical, project, or roadmap doubt.',
-      followUps: DEFAULT_STARTERS,
-    },
-  ]);
+  const [sessionId, setSessionId] = useState(null);
+  const [messages, setMessages] = useState([DEFAULT_WELCOME_MESSAGE]);
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [escalatingId, setEscalatingId] = useState(null);
@@ -166,10 +155,9 @@ export default function MentorshipChatbot({ theme = 'light' }) {
     let active = true;
     async function loadInitialData() {
       try {
-        const [domainsRes, sessionRes] = await Promise.all([
-          fetch('/api/mentorship/domains'),
-          fetch(`/api/mentorship/sessions/${encodeURIComponent(sessionId)}`),
-        ]);
+        const domainsRes = await fetch('/api/mentorship/domains', {
+          credentials: 'include',
+        });
 
         if (!active) return;
 
@@ -181,14 +169,26 @@ export default function MentorshipChatbot({ theme = 'light' }) {
           setApiStatus('offline');
         }
 
-        if (sessionRes.ok) {
-          const sessionPayload = await sessionRes.json();
-          if (Array.isArray(sessionPayload.messages) && sessionPayload.messages.length > 0) {
-            setMessages(sessionPayload.messages);
-            if (sessionPayload.domain) {
-              setSelectedDomain(sessionPayload.domain);
+        if (authUser) {
+          const sessionRes = await fetch('/api/mentorship/session', {
+            credentials: 'include',
+          });
+          if (active && sessionRes.ok) {
+            const sessionPayload = await sessionRes.json();
+            setSessionId(sessionPayload.sessionId || null);
+            if (Array.isArray(sessionPayload.messages) && sessionPayload.messages.length > 0) {
+              setMessages(sessionPayload.messages);
+              if (sessionPayload.domain) {
+                setSelectedDomain(sessionPayload.domain);
+              }
+            } else {
+              setMessages([DEFAULT_WELCOME_MESSAGE]);
             }
           }
+        } else {
+          setSessionId(null);
+          setTicketsByMessage({});
+          setMessages([DEFAULT_WELCOME_MESSAGE]);
         }
       } catch {
         if (active) setApiStatus('offline');
@@ -198,7 +198,7 @@ export default function MentorshipChatbot({ theme = 'light' }) {
     return () => {
       active = false;
     };
-  }, [sessionId]);
+  }, [authUser]);
 
   useEffect(() => {
     if (isOpen) {
@@ -212,6 +212,11 @@ export default function MentorshipChatbot({ theme = 'light' }) {
   const sendDoubt = async (rawText) => {
     const text = (rawText ?? input).trim();
     if (!text || isSending) return;
+    if (!authUser) {
+      setIsOpen(false);
+      navigate('/login');
+      return;
+    }
 
     const optimisticUserMsg = {
       id: `u_${Date.now()}`,
@@ -227,19 +232,37 @@ export default function MentorshipChatbot({ theme = 'light' }) {
     try {
       const response = await fetch('/api/mentorship/chat', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          sessionId,
+          ...(sessionId ? { sessionId } : {}),
           domain: selectedDomain,
           message: text,
         }),
       });
+
+      if (response.status === 401) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `auth_${Date.now()}`,
+            role: 'mentor',
+            domain: selectedDomain,
+            text: 'Please sign in through the **Soluper Portal** (`/login`) to start a mentorship chat session.',
+            followUps: [],
+          },
+        ]);
+        return;
+      }
 
       if (!response.ok) {
         throw new Error('Mentorship API returned an error.');
       }
 
       const data = await response.json();
+      if (data?.sessionId) {
+        setSessionId(data.sessionId);
+      }
       setApiStatus(data?.reply?.mode?.includes('llm') ? 'ai-live' : 'api-live');
       setMessages((prev) => [...prev, data.reply]);
     } catch {
@@ -270,9 +293,10 @@ export default function MentorshipChatbot({ theme = 'light' }) {
     try {
       const res = await fetch('/api/mentorship/escalate', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          sessionId,
+          ...(sessionId ? { sessionId } : {}),
           domain: msg.domain && msg.domain !== 'All' ? msg.domain : 'Full Stack',
           doubt: doubtText,
         }),
@@ -287,13 +311,17 @@ export default function MentorshipChatbot({ theme = 'light' }) {
   };
 
   const handleClearHistory = async () => {
-    try {
-      await fetch(`/api/mentorship/sessions/${encodeURIComponent(sessionId)}`, {
-        method: 'DELETE',
-      });
-    } catch {
-      // Ignore network errors when resetting local UI state
+    if (authUser) {
+      try {
+        await fetch('/api/mentorship/session', {
+          method: 'DELETE',
+          credentials: 'include',
+        });
+      } catch {
+        // Ignore network errors when resetting local UI state
+      }
     }
+    setSessionId(null);
     setTicketsByMessage({});
     setMessages([
       {
@@ -334,7 +362,7 @@ export default function MentorshipChatbot({ theme = 'light' }) {
                   </span>
                 </div>
                 <p className={`text-[11px] truncate ${styles.subText}`}>
-                  Solupers Club Mentorship • {selectedDomain}
+                  {authUser ? `Signed in as ${authUser.displayName}` : 'Sign in required for chat'} • {selectedDomain}
                 </p>
               </div>
             </div>
@@ -423,7 +451,11 @@ export default function MentorshipChatbot({ theme = 'light' }) {
                       </div>
                     )}
 
-                    {!isUser && msg.id !== 'welcome' && !msg.id.startsWith('welcome_') && (
+                    {!isUser &&
+                      msg.id !== 'welcome' &&
+                      !msg.id.startsWith('welcome_') &&
+                      !msg.id.startsWith('auth_') &&
+                      !msg.id.startsWith('err_') && (
                       <div className="mt-2 flex items-center justify-between gap-2">
                         {ticket ? (
                           <span className="inline-flex items-center gap-1 text-[10px] text-emerald-500 font-semibold">
@@ -490,29 +522,47 @@ export default function MentorshipChatbot({ theme = 'light' }) {
           )}
 
           {/* Input Bar */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              sendDoubt();
-            }}
-            className={`p-2.5 border-t flex items-center gap-2 ${styles.inputBar}`}
-          >
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder={`Ask a ${selectedDomain === 'All' ? 'domain' : selectedDomain} doubt...`}
-              className={`flex-1 bg-transparent border-none outline-none text-xs sm:text-sm px-1.5 ${styles.inputText}`}
-            />
-            <button
-              type="submit"
-              disabled={!input.trim() || isSending}
-              aria-label="Send mentorship question"
-              className={`p-2 rounded-xl transition-all disabled:opacity-40 ${styles.accentBtn}`}
+          {authUser ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                sendDoubt();
+              }}
+              className={`p-2.5 border-t flex items-center gap-2 ${styles.inputBar}`}
             >
-              <Send className="w-4 h-4" />
-            </button>
-          </form>
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder={`Ask a ${selectedDomain === 'All' ? 'domain' : selectedDomain} doubt...`}
+                className={`flex-1 bg-transparent border-none outline-none text-xs sm:text-sm px-1.5 ${styles.inputText}`}
+              />
+              <button
+                type="submit"
+                disabled={!input.trim() || isSending}
+                aria-label="Send mentorship question"
+                className={`p-2 rounded-xl transition-all disabled:opacity-40 ${styles.accentBtn}`}
+              >
+                <Send className="w-4 h-4" />
+              </button>
+            </form>
+          ) : (
+            <div className={`p-3 border-t flex items-center justify-between gap-2 ${styles.inputBar}`}>
+              <span className={`text-[11px] flex items-center gap-1.5 ${styles.subText}`}>
+                <Lock className="w-3.5 h-3.5" /> Sign in to chat &amp; escalate doubts
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOpen(false);
+                  navigate('/login');
+                }}
+                className={`px-3 py-1.5 rounded-lg text-[11px] font-bold ${styles.accentBtn}`}
+              >
+                Sign In
+              </button>
+            </div>
+          )}
         </div>
       )}
 

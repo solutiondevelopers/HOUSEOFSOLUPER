@@ -1,18 +1,32 @@
-import http from "node:http";
-import process from "node:process";
-import { handleMentorshipRequest } from "./mentorshipRouter.js";
+import process from 'node:process';
+import { createApp } from './app.js';
+import { env } from './config/env.js';
+import { prisma } from './db/prisma.js';
 
-const PORT = Number(process.env.PORT || 3001);
+if (env.isProduction && !env.databaseUrl) {
+  console.error('Fatal: DATABASE_URL must be set in production.');
+  process.exit(1);
+}
 
-const server = http.createServer(async (req, res) => {
-  const handled = await handleMentorshipRequest(req, res);
-  if (!handled) {
-    res.statusCode = 404;
-    res.setHeader("Content-Type", "application/json");
-    res.end(JSON.stringify({ error: "Not found" }));
-  }
+if (env.isProduction && !env.cookieSecure) {
+  console.warn(
+    'Warning: COOKIE_SECURE is false while NODE_ENV=production. Only use this for local non-HTTPS testing.',
+  );
+}
+
+const app = createApp();
+
+const server = app.listen(env.port, () => {
+  console.log(`House of Soluper listening on http://localhost:${env.port} (${env.nodeEnv})`);
 });
 
-server.listen(PORT, () => {
-  console.log(`Solupers Mentorship API listening on http://localhost:${PORT}`);
-});
+async function shutdown(signal) {
+  console.log(`Received ${signal}, shutting down...`);
+  server.close(async () => {
+    await prisma.$disconnect();
+    process.exit(0);
+  });
+}
+
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));

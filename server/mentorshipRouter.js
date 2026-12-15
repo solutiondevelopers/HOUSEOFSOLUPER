@@ -1,123 +1,173 @@
-import process from "node:process";
+import express from 'express';
+import process from 'node:process';
+import { z } from 'zod';
+import { prisma as defaultPrisma } from './db/prisma.js';
 import {
   clearSessionHistory,
+  clearUserSessions,
   escalateDoubt,
   getDomainsOverview,
   getSessionHistory,
+  getUserActiveSession,
   handleMentorshipChat,
-} from "./mentorshipEngine.js";
+  MentorshipError,
+} from './mentorshipEngine.js';
+import { requireAuth as defaultRequireAuth } from './middleware/auth.js';
 
-const MAX_BODY_BYTES = 64 * 1024;
+const SESSION_ID_REGEX = /^[a-zA-Z0-9_-]{1,128}$/;
+
+const chatSchema = z
+  .object({
+    sessionId: z.string().regex(SESSION_ID_REGEX).optional(),
+    domain: z.string().trim().min(1).max(64).optional(),
+    message: z.string().trim().min(1, 'Message cannot be empty.').max(4000),
+  })
+  .strict();
+
+const escalateSchema = z
+  .object({
+    sessionId: z.string().regex(SESSION_ID_REGEX).optional(),
+    domain: z.string().trim().min(1).max(64).optional(),
+    doubt: z.string().trim().min(1, 'Doubt description cannot be empty.').max(4000),
+  })
+  .strict();
 
 /**
- * Parse a JSON request body from an IncomingMessage stream.
+ * Create Express router for `/api/mentorship/*`.
+ * Public metadata (`/health`, `/domains`) remains public; all session, chat,
+ * and escalation routes require server-verified authentication and derive user identity
+ * strictly from `req.user`.
  */
-function readJsonBody(req) {
-  return new Promise((resolve, reject) => {
-    let raw = "";
-    let size = 0;
+export function createMentorshipRouter({
+  prisma = defaultPrisma,
+  requireAuth = defaultRequireAuth,
+} = {}) {
+  const router = express.Router();
 
-    req.on("data", (chunk) => {
-      size += chunk.length;
-      if (size > MAX_BODY_BYTES) {
-        reject(new Error("Request payload too large."));
-        req.destroy();
-        return;
-      }
-      raw += chunk.toString("utf8");
+  // Public read-only health and domain catalog endpoints
+  router.get('/health', (_req, res) => {
+    return res.status(200).json({
+      status: 'ok',
+      service: 'soluper-mentorship-api',
+      llmEnabled: Boolean(process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY),
     });
-
-    req.on("end", () => {
-      if (!raw.trim()) {
-        resolve({});
-        return;
-      }
-      try {
-        resolve(JSON.parse(raw));
-      } catch {
-        reject(new Error("Invalid JSON payload."));
-      }
-    });
-
-    req.on("error", reject);
   });
-}
 
-/**
- * Send a JSON response with standard headers.
- */
-function sendJson(res, statusCode, payload) {
-  res.statusCode = statusCode;
-  res.setHeader("Content-Type", "application/json; charset=utf-8");
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET,POST,DELETE,OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  res.end(JSON.stringify(payload));
-}
+  router.get('/domains', (_req, res) => {
+    return res.status(200).json(getDomainsOverview());
+  });
 
-/**
- * Handle `/api/mentorship/*` requests. Returns true if handled, false otherwise.
- */
-export async function handleMentorshipRequest(req, res) {
-  const urlPath = (req.url || "").split("?")[0];
-  if (!urlPath.startsWith("/api/mentorship")) {
-    return false;
-  }
+  // Server-bound active session endpoints (no browser-generated identity required)
+  router.get('/session', requireAuth, async (req, res, next) => {
+    try {
+      const session = await getUserActiveSession(req.user.id, { prisma });
+      return res.status(200).json(session);
+    } catch (err) {
+      if (err instanceof MentorshipError) {
+        return res.status(err.status).json({ error: err.message });
+      }
+      return next(err);
+    }
+  });
 
-  if (req.method === "OPTIONS") {
-    sendJson(res, 204, {});
-    return true;
-  }
+  router.delete('/session', requireAuth, async (req, res, next) => {
+    try {
+      const result = await clearUserSessions(req.user.id, { prisma });
+      return res.status(200).json(result);
+    } catch (err) {
+      if (err instanceof MentorshipError) {
+        return res.status(err.status).json({ error: err.message });
+      }
+      return next(err);
+    }
+  });
 
-  try {
-    if (req.method === "GET" && urlPath === "/api/mentorship/health") {
-      sendJson(res, 200, {
-        status: "ok",
-        service: "soluper-mentorship-api",
-        llmEnabled: Boolean(process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY),
+  // Session-by-id endpoints preserved with strict req.user.id ownership check
+  router.get('/sessions/:sessionId', requireAuth, async (req, res, next) => {
+    try {
+      const sessionId = req.params.sessionId;
+      if (!SESSION_ID_REGEX.test(sessionId || '')) {
+        return res.status(400).json({ error: 'Invalid mentorship session identifier.' });
+      }
+      const session = await getSessionHistory(sessionId, req.user.id, { prisma });
+      return res.status(200).json(session);
+    } catch (err) {
+      if (err instanceof MentorshipError) {
+        return res.status(err.status).json({ error: err.message });
+      }
+      return next(err);
+    }
+  });
+
+  router.delete('/sessions/:sessionId', requireAuth, async (req, res, next) => {
+    try {
+      const sessionId = req.params.sessionId;
+      if (!SESSION_ID_REGEX.test(sessionId || '')) {
+        return res.status(400).json({ error: 'Invalid mentorship session identifier.' });
+      }
+      const result = await clearSessionHistory(sessionId, req.user.id, { prisma });
+      return res.status(200).json(result);
+    } catch (err) {
+      if (err instanceof MentorshipError) {
+        return res.status(err.status).json({ error: err.message });
+      }
+      return next(err);
+    }
+  });
+
+  router.post('/chat', requireAuth, async (req, res, next) => {
+    try {
+      const parsed = chatSchema.safeParse(req.body);
+      if (!parsed.success) {
+        const message =
+          parsed.error.issues?.[0]?.message || 'Invalid mentorship chat payload.';
+        return res.status(400).json({ error: message });
+      }
+
+      const result = await handleMentorshipChat({
+        prisma,
+        sessionId: parsed.data.sessionId,
+        domain: parsed.data.domain || 'All',
+        message: parsed.data.message,
+        ownerUserId: req.user.id,
       });
-      return true;
-    }
 
-    if (req.method === "GET" && urlPath === "/api/mentorship/domains") {
-      sendJson(res, 200, getDomainsOverview());
-      return true;
-    }
-
-    const sessionMatch = urlPath.match(/^\/api\/mentorship\/sessions\/([a-zA-Z0-9_-]+)$/);
-    if (sessionMatch) {
-      const sessionId = decodeURIComponent(sessionMatch[1]);
-      if (req.method === "GET") {
-        const session = await getSessionHistory(sessionId);
-        sendJson(res, 200, session);
-        return true;
+      return res.status(200).json(result);
+    } catch (err) {
+      if (err instanceof MentorshipError) {
+        return res.status(err.status).json({ error: err.message });
       }
-      if (req.method === "DELETE") {
-        const result = await clearSessionHistory(sessionId);
-        sendJson(res, 200, result);
-        return true;
+      return next(err);
+    }
+  });
+
+  router.post('/escalate', requireAuth, async (req, res, next) => {
+    try {
+      const parsed = escalateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        const message =
+          parsed.error.issues?.[0]?.message || 'Invalid escalation payload.';
+        return res.status(400).json({ error: message });
       }
-    }
 
-    if (req.method === "POST" && urlPath === "/api/mentorship/chat") {
-      const body = await readJsonBody(req);
-      const result = await handleMentorshipChat(body);
-      sendJson(res, 200, result);
-      return true;
-    }
+      const ticket = await escalateDoubt({
+        prisma,
+        sessionId: parsed.data.sessionId,
+        domain: parsed.data.domain || 'Full Stack',
+        doubt: parsed.data.doubt,
+        ownerUserId: req.user.id,
+      });
 
-    if (req.method === "POST" && urlPath === "/api/mentorship/escalate") {
-      const body = await readJsonBody(req);
-      const ticket = await escalateDoubt(body);
-      sendJson(res, 201, { ticket });
-      return true;
+      return res.status(201).json({ ticket });
+    } catch (err) {
+      if (err instanceof MentorshipError) {
+        return res.status(err.status).json({ error: err.message });
+      }
+      return next(err);
     }
+  });
 
-    sendJson(res, 404, { error: "Mentorship endpoint not found." });
-    return true;
-  } catch (err) {
-    const status = err.message === "Message cannot be empty." || err.message === "Doubt description cannot be empty." ? 400 : 500;
-    sendJson(res, status, { error: err.message || "Internal server error." });
-    return true;
-  }
+  return router;
 }
+
+export const mentorshipRouter = createMentorshipRouter();

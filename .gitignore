@@ -7,10 +7,28 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies & builds
 node_modules
 dist
 dist-ssr
+
+# Environment & secrets (keep .env.example committed)
+.env
+.env.*
+!.env.example
 *.local
+
+# Local database files & backups (keep prisma/migrations committed)
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.dump
+*.sql.gz
+prisma/*.db*
+
+# Transitional runtime JSON files
+server/data/*.json
 
 # Editor directories and files
 .vscode/*

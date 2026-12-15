@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MEMBER
+}
+
+enum EscalationStatus {
+  QUEUED
+  IN_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+model User {
+  id           String    @id @default(cuid())
+  username     String    @unique @db.VarChar(64)
+  displayName  String    @db.VarChar(80)
+  passwordHash String
+  role         Role      @default(MEMBER)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  lastLoginAt  DateTime?
+
+  sessions             Session[]
+  actorAudits          AuditLog[]          @relation("AuditActor")
+  targetAudits         AuditLog[]          @relation("AuditTarget")
+  mentorshipSessions   MentorshipSession[]
+  submittedEscalations EscalationTicket[]  @relation("EscalationAuthor")
+  moderatedEscalations EscalationTicket[]  @relation("EscalationModerator")
+}
+
+model Session {
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique @db.VarChar(64)
+  userId     String
+  expiresAt  DateTime
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  revokedAt  DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  actorUserId  String?
+  action       String   @db.VarChar(64)
+  targetUserId String?
+  metadata     Json?
+  createdAt    DateTime @default(now())
+
+  actor  User? @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  target User? @relation("AuditTarget", fields: [targetUserId], references: [id], onDelete: SetNull)
+
+  @@index([actorUserId])
+  @@index([targetUserId])
+  @@index([createdAt])
+}
+
+model MentorshipSession {
+  id        String   @id @default(cuid())
+  userId    String
+  domain    String   @default("All") @db.VarChar(64)
+  messages  Json     @default("[]")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model EscalationTicket {
+  id                String           @id @default(cuid())
+  ticketCode        String           @unique @db.VarChar(24)
+  memberUserId      String
+  sessionId         String?          @db.VarChar(128)
+  domain            String           @db.VarChar(64)
+  assignedLead      String           @db.VarChar(120)
+  assignedRole      String           @db.VarChar(120)
+  doubt             String
+  status            EscalationStatus @default(QUEUED)
+  moderatorNote     String?          @db.VarChar(500)
+  moderatedByUserId String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  member      User  @relation("EscalationAuthor", fields: [memberUserId], references: [id], onDelete: Cascade)
+  moderatedBy User? @relation("EscalationModerator", fields: [moderatedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([memberUserId])
+  @@index([status])
+  @@index([createdAt])
+}

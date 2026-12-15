@@ -1,0 +1,16 @@
+node_modules
+dist
+dist-ssr
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+*.log
+*.dump
+server/data/*.json
+src/tests
+server/tests
+vitest.config.js
+eslint.config.js
+README.md

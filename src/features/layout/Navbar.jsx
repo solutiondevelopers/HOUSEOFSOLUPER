@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Home, Users, Briefcase, Image, Activity, Trophy, Handshake, Sun, Bot, Moon, User, Menu, X } from 'lucide-react';
+import { getPortalPathForRole, useAuth } from '../../context/authState';
 
-export const Navbar = ({ theme, toggleTheme, activePage, onNavigate }) => {
+export const Navbar = ({ theme, toggleTheme, onNavigate }) => {
+  const { user } = useAuth();
+  const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -12,14 +16,27 @@ export const Navbar = ({ theme, toggleTheme, activePage, onNavigate }) => {
   }, []);
 
   const navLinks = [
-    { name: 'Home', id: 'home', icon: Home },
-    { name: 'Team', id: 'team', icon: Users },
-    { name: 'Projects', id: 'projects', icon: Briefcase },
-    { name: 'Gallery', id: 'gallery', icon: Image },
-    { name: 'Legacy Map', id: 'legacy', icon: Activity },
-    { name: 'Events', id: 'events', icon: Trophy },
-    { name: 'Collabs', id: 'collabs', icon: Handshake }
+    { name: 'Home', id: 'home', path: '/', icon: Home },
+    { name: 'Team', id: 'team', path: '/team', icon: Users },
+    { name: 'Projects', id: 'projects', path: '/projects', icon: Briefcase },
+    { name: 'Gallery', id: 'gallery', path: '/gallery', icon: Image },
+    { name: 'Legacy Map', id: 'legacy', path: '/legacy', icon: Activity },
+    { name: 'Events', id: 'events', path: '/events', icon: Trophy },
+    { name: 'Collabs', id: 'collabs', path: '/collabs', icon: Handshake }
   ];
+
+  const isLinkActive = (link) => {
+    if (link.path === '/') return location.pathname === '/';
+    if (link.path === '/team') return location.pathname.startsWith('/team');
+    return location.pathname === link.path;
+  };
+
+  const portalPath = user ? getPortalPathForRole(user.role) : '/login';
+  const portalLabel = !user
+    ? 'Portal'
+    : user.role === 'ADMIN'
+      ? 'Admin Portal'
+      : 'Member Portal';
 
   const getThemeIcon = () => {
     if (theme === 'light') return <Sun className="w-4 h-4" />;
@@ -33,8 +50,8 @@ export const Navbar = ({ theme, toggleTheme, activePage, onNavigate }) => {
     return 'DARK';
   };
 
-  const getNavButtonStyle = (linkId, isMobile = false) => {
-    const isActive = activePage === linkId;
+  const getNavButtonStyle = (link, isMobile = false) => {
+    const isActive = isLinkActive(link);
     let style = isMobile
       ? "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-300 w-full text-left "
       : "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-medium transition-all duration-300 relative group overflow-hidden ";
@@ -53,8 +70,8 @@ export const Navbar = ({ theme, toggleTheme, activePage, onNavigate }) => {
     return style;
   };
 
-  const handleMobileNav = (id) => {
-    onNavigate(id);
+  const handleMobileNav = (path) => {
+    onNavigate(path);
     setMobileMenuOpen(false);
   };
 
@@ -62,7 +79,7 @@ export const Navbar = ({ theme, toggleTheme, activePage, onNavigate }) => {
     <nav className={`fixed w-full z-50 transition-all duration-300 ${scrolled ? (theme === 'bot' ? "bg-black/95 border-b border-green-900 py-3" : (theme === 'light' ? "bg-white/80 backdrop-blur-xl border-b border-slate-200 py-3 shadow-sm" : "bg-slate-950/80 backdrop-blur-xl border-b border-slate-800 py-3 shadow-lg")) : "bg-transparent py-4 sm:py-5"}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between">
-          <div className={`flex items-center gap-2 font-bold text-base sm:text-xl tracking-tighter cursor-pointer select-none ${theme === 'bot' ? 'text-green-500 font-mono' : (theme === 'light' ? 'text-slate-900' : 'text-white')}`} onClick={() => handleMobileNav('home')}>
+          <div className={`flex items-center gap-2 font-bold text-base sm:text-xl tracking-tighter cursor-pointer select-none ${theme === 'bot' ? 'text-green-500 font-mono' : (theme === 'light' ? 'text-slate-900' : 'text-white')}`} onClick={() => handleMobileNav('/')}>
             <img
               src="/images/soluperslogo.png"
               alt="Solution Developers"
@@ -81,18 +98,19 @@ export const Navbar = ({ theme, toggleTheme, activePage, onNavigate }) => {
             <div className={`flex items-center p-1 rounded-full border backdrop-blur-md transition-colors mr-2 ${theme === 'bot' ? 'bg-black/50 border-green-900 rounded-none' : (theme === 'light' ? 'bg-white/40 border-slate-200 shadow-sm' : 'bg-slate-900/40 border-slate-700 shadow-xl')}`}>
               {navLinks.map(link => {
                 const Icon = link.icon;
-                return <button key={link.id} onClick={() => onNavigate(link.id)} className={getNavButtonStyle(link.id)}><Icon className={`w-3.5 h-3.5 ${theme === 'bot' && activePage === link.id ? 'animate-pulse' : ''}`} /><span>{link.name}</span></button>;
+                const active = isLinkActive(link);
+                return <button key={link.id} onClick={() => onNavigate(link.path)} className={getNavButtonStyle(link)}><Icon className={`w-3.5 h-3.5 ${theme === 'bot' && active ? 'animate-pulse' : ''}`} /><span>{link.name}</span></button>;
               })}
             </div>
             <button onClick={toggleTheme} className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-[11px] font-bold border transition-all shadow-sm ${theme === 'bot' ? 'border-green-800 text-green-700 hover:border-green-500 hover:bg-green-950/30 rounded-none' : (theme === 'light' ? 'bg-white border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300 hover:shadow-md' : 'bg-slate-850 border-slate-700 text-slate-300 hover:text-white hover:border-slate-600 hover:shadow-lg hover:shadow-amber-500/10')}`}>{getThemeIcon()}{getThemeLabel()}</button>
             <button
-              onClick={() => onNavigate('auth')}
+              onClick={() => onNavigate(portalPath)}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[11px] font-bold border transition-all shadow-sm ${theme === 'bot'
                 ? 'border-green-500 text-green-500 bg-black hover:border-green-400 hover:bg-green-950/30 rounded-none font-mono shadow-[0_0_10px_rgba(34,197,94,0.2)]'
                 : (theme === 'light' ? 'bg-amber-600 border-amber-600 text-white hover:bg-amber-500 hover:shadow-md' : 'bg-amber-600 border-amber-600 text-white hover:bg-amber-500 hover:shadow-lg hover:shadow-amber-500/15')
                 }`}
             >
-              <User className="w-3.5 h-3.5" /> Portal
+              <User className="w-3.5 h-3.5" /> {portalLabel}
             </button>
           </div>
 
@@ -127,8 +145,8 @@ export const Navbar = ({ theme, toggleTheme, activePage, onNavigate }) => {
                 return (
                   <button
                     key={link.id}
-                    onClick={() => handleMobileNav(link.id)}
-                    className={getNavButtonStyle(link.id, true)}
+                    onClick={() => handleMobileNav(link.path)}
+                    className={getNavButtonStyle(link, true)}
                   >
                     <Icon className="w-4 h-4" />
                     <span>{link.name}</span>
@@ -138,13 +156,13 @@ export const Navbar = ({ theme, toggleTheme, activePage, onNavigate }) => {
 
               <div className="pt-3 mt-2 border-t border-slate-200/10 flex items-center justify-between gap-3">
                 <button
-                  onClick={() => handleMobileNav('auth')}
+                  onClick={() => handleMobileNav(portalPath)}
                   className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold border transition-all ${theme === 'bot'
                     ? 'border-green-500 text-green-500 bg-black font-mono'
                     : (theme === 'light' ? 'bg-amber-600 border-amber-600 text-white' : 'bg-amber-600 border-amber-600 text-white')
                     }`}
                 >
-                  <User className="w-4 h-4" /> Member Portal
+                  <User className="w-4 h-4" /> {portalLabel}
                 </button>
               </div>
             </div>
