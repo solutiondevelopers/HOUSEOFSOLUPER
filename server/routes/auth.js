@@ -28,6 +28,7 @@ export function createAuthRouter({
   prisma = defaultPrisma,
   requireAuth = defaultRequireAuth,
   loginRateLimiters = createLoginRateLimiters(),
+  adminIdleTimeoutMs = env.adminIdleTimeoutMs,
 } = {}) {
   const router = express.Router();
 
@@ -132,6 +133,7 @@ export function createAuthRouter({
     return res.status(200).json({
       user: safeUser,
       redirectTo: getPostLoginRedirect(safeUser.role),
+      idleTimeoutMs: safeUser.role === 'ADMIN' ? adminIdleTimeoutMs : null,
     });
   });
 
@@ -170,6 +172,7 @@ export function createAuthRouter({
     return res.status(200).json({
       user: req.user,
       redirectTo: getPostLoginRedirect(req.user.role),
+      idleTimeoutMs: req.user.role === 'ADMIN' ? adminIdleTimeoutMs : null,
     });
   });
 

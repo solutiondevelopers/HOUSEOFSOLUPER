@@ -5,6 +5,7 @@ const nodeEnv = process.env.NODE_ENV || 'development';
 const isProduction = nodeEnv === 'production';
 const rawPort = Number(process.env.PORT || 3001);
 const rawTtlHours = Number(process.env.SESSION_TTL_HOURS || 168);
+const rawAdminIdleMinutes = Number(process.env.ADMIN_IDLE_TIMEOUT_MINUTES || 20);
 
 function resolveCookieSecure() {
   const raw = (process.env.COOKIE_SECURE || '').trim().toLowerCase();
@@ -41,8 +42,13 @@ export const env = {
   sessionCookieName: (process.env.SESSION_COOKIE_NAME || 'soluper_sid').trim() || 'soluper_sid',
   sessionSecret: resolveSessionSecret(),
   sessionTtlHours: Number.isFinite(rawTtlHours) && rawTtlHours > 0 ? rawTtlHours : 168,
+  adminIdleTimeoutMinutes:
+    Number.isFinite(rawAdminIdleMinutes) && rawAdminIdleMinutes > 0 ? rawAdminIdleMinutes : 20,
   corsAllowedOrigins: rawCorsOrigins,
   get sessionTtlMs() {
     return this.sessionTtlHours * 60 * 60 * 1000;
+  },
+  get adminIdleTimeoutMs() {
+    return this.adminIdleTimeoutMinutes * 60 * 1000;
   },
 };

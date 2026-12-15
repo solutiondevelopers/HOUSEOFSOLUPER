@@ -7,7 +7,7 @@ import { getPortalPathForRole, useAuth } from '../../context/authState';
  * Redirects automatically based only on the server-returned user role.
  */
 export default function LoginPage({ theme = 'dark' }) {
-  const { user, loading, login } = useAuth();
+  const { user, loading, login, sessionNotice, clearSessionNotice } = useAuth();
   const navigate = useNavigate();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -21,6 +21,7 @@ export default function LoginPage({ theme = 'dark' }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    clearSessionNotice();
     setSubmitting(true);
 
     try {
@@ -85,6 +86,19 @@ export default function LoginPage({ theme = 'dark' }) {
             }`}
           >
             {error}
+          </div>
+        )}
+
+        {!error && sessionNotice && (
+          <div
+            role="status"
+            className={`mb-5 px-4 py-3 text-xs border ${
+              theme === 'bot'
+                ? 'border-amber-700 bg-amber-950/30 text-amber-300 font-mono'
+                : 'border-amber-500/30 bg-amber-500/10 text-amber-400 rounded-xl'
+            }`}
+          >
+            {sessionNotice}
           </div>
         )}
 

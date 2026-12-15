@@ -28,6 +28,7 @@ Copy `.env.example` to `.env` locally (never commit `.env`) or inject these vari
 | `ADMIN_DISPLAY_NAME` | Bootstrap only | Initial `ADMIN` display name |
 | `SESSION_COOKIE_NAME` | No | Cookie name (default `soluper_sid`) |
 | `SESSION_TTL_HOURS` | No | Session lifetime in hours (default `168` / 7 days) |
+| `ADMIN_IDLE_TIMEOUT_MINUTES` | No | Inactivity auto-logout timeout in minutes for `ADMIN` sessions (default `20`) |
 | `GEMINI_API_KEY` / `OPENAI_API_KEY` | No | Optional mentorship LLM API keys |
 
 ---

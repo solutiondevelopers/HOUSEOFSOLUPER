@@ -1,8 +1,8 @@
 import React from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App.jsx';
 
 function LocationProbe() {
@@ -55,6 +55,10 @@ function renderAppAt(initialPath, fetchImpl) {
 describe('Frontend Authentication & RBAC Routing', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('renders strictly username, password, and submit button on /login with no signup or role inputs', async () => {
@@ -559,5 +563,113 @@ describe('Frontend Authentication & RBAC Routing', () => {
     await waitFor(() => {
       expect(screen.getByTestId('location-probe')).toHaveAttribute('data-pathname', '/team');
     });
+  });
+
+  it('automatically logs out an inactive ADMIN after 20 minutes and resets on activity', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let loggedOut = false;
+    const adminUser = {
+      id: 'user-a1',
+      username: 'root_admin',
+      displayName: 'Root Admin',
+      role: 'ADMIN',
+    };
+
+    const fetchMock = createFetchRouter({
+      'GET /api/auth/me': () =>
+        loggedOut
+          ? jsonResponse(401, { error: 'Authentication required.' })
+          : jsonResponse(200, {
+              user: adminUser,
+              redirectTo: '/admin',
+              idleTimeoutMs: 20 * 60 * 1000,
+            }),
+      'GET /api/admin/dashboard': () =>
+        jsonResponse(200, {
+          viewer: adminUser,
+          summary: {
+            totalUsers: 1,
+            activeAdmins: 1,
+            activeMembers: 0,
+            activeSessions: 1,
+            openEscalations: 0,
+          },
+        }),
+      'GET /api/admin/users': () => jsonResponse(200, { users: [adminUser] }),
+      'GET /api/admin/escalations': () => jsonResponse(200, { escalations: [] }),
+      'POST /api/auth/logout': () => {
+        loggedOut = true;
+        return jsonResponse(204, null);
+      },
+    });
+
+    renderAppAt('/admin', fetchMock);
+
+    expect(await screen.findByText(/auto-logout after 20 min inactivity/i)).toBeInTheDocument();
+
+    // Activity at 10 minutes resets the 20-minute countdown (triggers throttled keep-alive)
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10 * 60 * 1000);
+      fireEvent.keyDown(window, { key: 'Shift' });
+      await Promise.resolve();
+    });
+    expect(loggedOut).toBe(false);
+    expect(screen.getByTestId('location-probe')).toHaveAttribute('data-pathname', '/admin');
+
+    // 19 minutes after activity: still logged in
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(19 * 60 * 1000);
+    });
+    expect(loggedOut).toBe(false);
+    expect(screen.getByTestId('location-probe')).toHaveAttribute('data-pathname', '/admin');
+
+    // Reaches 20 minutes without activity: automatically logs out and redirects to /login
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60 * 1000);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('location-probe')).toHaveAttribute('data-pathname', '/login');
+    });
+    expect(loggedOut).toBe(true);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      /signed out automatically after 20 minutes of inactivity/i,
+    );
+  });
+
+  it('does not auto-logout MEMBER sessions after 20 minutes of inactivity', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let logoutCalled = false;
+    const memberUser = {
+      id: 'user-m1',
+      username: 'jane_member',
+      displayName: 'Jane Member',
+      role: 'MEMBER',
+    };
+
+    const fetchMock = createFetchRouter({
+      'GET /api/auth/me': () => jsonResponse(200, { user: memberUser, redirectTo: '/member' }),
+      'GET /api/member/dashboard': () =>
+        jsonResponse(200, {
+          profile: memberUser,
+          clubProjects: [],
+          domains: [],
+          myEscalations: [],
+        }),
+      'POST /api/auth/logout': () => {
+        logoutCalled = true;
+        return jsonResponse(204, null);
+      },
+    });
+
+    renderAppAt('/member', fetchMock);
+    expect(await screen.findByText(/welcome, jane member/i)).toBeInTheDocument();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(25 * 60 * 1000);
+    });
+
+    expect(logoutCalled).toBe(false);
+    expect(screen.getByTestId('location-probe')).toHaveAttribute('data-pathname', '/member');
   });
 });

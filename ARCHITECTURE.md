@@ -7,7 +7,7 @@
 
 ## Roles & Access Model
 - Exactly two server-defined roles (`Role` enum in Prisma): `ADMIN` and `MEMBER`.
-- `requireAuth` reads the **signed** `HttpOnly` cookie, validates the SHA-256 hashed session token in PostgreSQL (`revokedAt IS NULL`, `expiresAt > now`), reloads the user and role from PostgreSQL on every request, rejects inactive users, and safely updates `lastSeenAt`.
+- `requireAuth` reads the **signed** `HttpOnly` cookie, validates the SHA-256 hashed session token in PostgreSQL (`revokedAt IS NULL`, `expiresAt > now`), enforces a 20-minute inactivity timeout (`ADMIN_IDLE_TIMEOUT_MINUTES`) for `ADMIN` sessions, reloads the user and role from PostgreSQL on every request, rejects inactive users, and safely updates `lastSeenAt`.
 - `requireRole(...roles)` returns `403` when the database-loaded `req.user.role` does not match.
 - Public self-registration is disabled. Only `ADMIN` users can provision or manage accounts via `/api/admin/users`, and the server prevents demoting or deactivating the final active `ADMIN`.
 
@@ -47,6 +47,7 @@ Required environment variables in production:
 - `SESSION_SECRET` (minimum 32-character CSPRNG secret for signing `HttpOnly` cookies)
 - `SESSION_COOKIE_NAME=soluper_sid`
 - `SESSION_TTL_HOURS=168`
+- `ADMIN_IDLE_TIMEOUT_MINUTES=20` (inactivity auto-logout for `ADMIN` sessions)
 - `CORS_ALLOWED_ORIGIN` (leave blank for single-origin deployment; set only for an intentional cross-origin frontend origin)
 - Reverse proxy: terminate TLS upstream (`HTTPS`) so `app.set('trust proxy', 1)` honors `X-Forwarded-Proto` and client IP headers.
 

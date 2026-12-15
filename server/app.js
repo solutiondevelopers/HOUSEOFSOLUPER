@@ -50,9 +50,10 @@ export function createApp({
   corsAllowedOrigins = env.corsAllowedOrigins,
   serveClient = env.isProduction,
   distDir = DEFAULT_DIST_DIR,
+  adminIdleTimeoutMs = env.adminIdleTimeoutMs,
 } = {}) {
   const app = express();
-  const { requireAuth, requireRole } = createAuthMiddleware(prisma);
+  const { requireAuth, requireRole } = createAuthMiddleware(prisma, { adminIdleTimeoutMs });
 
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
@@ -78,7 +79,7 @@ export function createApp({
 
   app.use(
     '/api/auth',
-    createAuthRouter({ prisma, requireAuth, loginRateLimiters }),
+    createAuthRouter({ prisma, requireAuth, loginRateLimiters, adminIdleTimeoutMs }),
   );
   app.use(
     '/api/admin/users',

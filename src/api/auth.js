@@ -1,13 +1,16 @@
-async function parseErrorMessage(response, fallback) {
+async function parseErrorPayload(response, fallback) {
   try {
     const data = await response.json();
     if (data && typeof data.error === 'string' && data.error.trim()) {
-      return data.error;
+      return {
+        message: data.error,
+        code: typeof data.code === 'string' ? data.code : null,
+      };
     }
   } catch {
     // Ignore non-JSON error bodies
   }
-  return fallback;
+  return { message: fallback, code: null };
 }
 
 async function requestJson(url, options = {}, fallbackError = 'Request failed.') {
@@ -21,8 +24,10 @@ async function requestJson(url, options = {}, fallbackError = 'Request failed.')
   });
 
   if (!response.ok) {
-    const error = new Error(await parseErrorMessage(response, fallbackError));
+    const { message, code } = await parseErrorPayload(response, fallbackError);
+    const error = new Error(message);
     error.status = response.status;
+    if (code) error.code = code;
     throw error;
   }
 
@@ -33,24 +38,43 @@ async function requestJson(url, options = {}, fallbackError = 'Request failed.')
   return response.json();
 }
 
-export async function fetchCurrentUser() {
+export async function fetchSessionState() {
   const response = await fetch('/api/auth/me', {
     method: 'GET',
     credentials: 'include',
   });
 
   if (response.status === 401) {
-    return null;
+    const { message, code } = await parseErrorPayload(response, '');
+    return {
+      user: null,
+      idleTimeoutMs: null,
+      expiredNotice: code === 'ADMIN_IDLE_TIMEOUT' ? message : '',
+    };
   }
 
   if (!response.ok) {
-    const error = new Error(await parseErrorMessage(response, 'Failed to verify session.'));
+    const { message, code } = await parseErrorPayload(response, 'Failed to verify session.');
+    const error = new Error(message);
     error.status = response.status;
+    if (code) error.code = code;
     throw error;
   }
 
   const data = await response.json();
-  return data.user ?? null;
+  return {
+    user: data.user ?? null,
+    idleTimeoutMs:
+      typeof data.idleTimeoutMs === 'number' && data.idleTimeoutMs > 0
+        ? data.idleTimeoutMs
+        : null,
+    expiredNotice: '',
+  };
+}
+
+export async function fetchCurrentUser() {
+  const { user } = await fetchSessionState();
+  return user;
 }
 
 export async function loginWithCredentials({ username, password }) {

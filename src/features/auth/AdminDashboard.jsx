@@ -26,8 +26,9 @@ const ESCALATION_STATUSES = [
 ];
 
 export default function AdminDashboard({ theme = 'dark' }) {
-  const { user, logout, refreshSession } = useAuth();
+  const { user, logout, refreshSession, adminIdleTimeoutMs } = useAuth();
   const navigate = useNavigate();
+  const idleMinutes = Math.max(1, Math.round((adminIdleTimeoutMs || 20 * 60 * 1000) / 60_000));
 
   const [summary, setSummary] = useState(null);
   const [users, setUsers] = useState([]);
@@ -68,7 +69,7 @@ export default function AdminDashboard({ theme = 'dark' }) {
       );
     } catch (err) {
       if (err.status === 401) {
-        await refreshSession();
+        await refreshSession(err.code === 'ADMIN_IDLE_TIMEOUT' ? err.message : undefined);
         return;
       }
       setError(err.message || 'Failed to load admin console.');
@@ -102,6 +103,10 @@ export default function AdminDashboard({ theme = 'dark' }) {
       setActionMsg(`Provisioned ${res.user.role} account "@${res.user.username}".`);
       await loadAdminData();
     } catch (err) {
+      if (err.status === 401) {
+        await refreshSession(err.code === 'ADMIN_IDLE_TIMEOUT' ? err.message : undefined);
+        return;
+      }
       setError(err.message || 'Unable to provision user.');
     } finally {
       setCreating(false);
@@ -118,6 +123,10 @@ export default function AdminDashboard({ theme = 'dark' }) {
       );
       await loadAdminData();
     } catch (err) {
+      if (err.status === 401) {
+        await refreshSession(err.code === 'ADMIN_IDLE_TIMEOUT' ? err.message : undefined);
+        return;
+      }
       setError(err.message || 'Unable to update user status.');
     }
   };
@@ -131,6 +140,10 @@ export default function AdminDashboard({ theme = 'dark' }) {
       setActionMsg(`Updated "@${target.username}" role to ${nextRole}.`);
       await loadAdminData();
     } catch (err) {
+      if (err.status === 401) {
+        await refreshSession(err.code === 'ADMIN_IDLE_TIMEOUT' ? err.message : undefined);
+        return;
+      }
       setError(err.message || 'Unable to update user role.');
     }
   };
@@ -146,6 +159,10 @@ export default function AdminDashboard({ theme = 'dark' }) {
       setActionMsg(`Reset password and revoked active sessions for "@${target.username}".`);
       await loadAdminData();
     } catch (err) {
+      if (err.status === 401) {
+        await refreshSession(err.code === 'ADMIN_IDLE_TIMEOUT' ? err.message : undefined);
+        return;
+      }
       setError(err.message || 'Unable to reset user password.');
     }
   };
@@ -161,6 +178,10 @@ export default function AdminDashboard({ theme = 'dark' }) {
       setActionMsg(`Updated ticket ${ticket.ticketId} to "${nextStatus}".`);
       await loadAdminData();
     } catch (err) {
+      if (err.status === 401) {
+        await refreshSession(err.code === 'ADMIN_IDLE_TIMEOUT' ? err.message : undefined);
+        return;
+      }
       setError(err.message || 'Unable to update escalation ticket.');
     }
   };
@@ -176,6 +197,10 @@ export default function AdminDashboard({ theme = 'dark' }) {
       setActionMsg(`Saved moderator note for ticket ${ticket.ticketId}.`);
       await loadAdminData();
     } catch (err) {
+      if (err.status === 401) {
+        await refreshSession(err.code === 'ADMIN_IDLE_TIMEOUT' ? err.message : undefined);
+        return;
+      }
       setError(err.message || 'Unable to save moderator note.');
     }
   };
@@ -211,7 +236,7 @@ export default function AdminDashboard({ theme = 'dark' }) {
               Operations &amp; Access Control
             </h1>
             <p className={`text-xs mt-1 ${mutedText}`}>
-              Signed in as {user?.displayName} (@{user?.username}) · {user?.role}
+              Signed in as {user?.displayName} (@{user?.username}) · {user?.role} · Auto-logout after {idleMinutes} min inactivity
             </p>
           </div>
 

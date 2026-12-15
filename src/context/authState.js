@@ -1,5 +1,7 @@
 import { createContext, useContext } from 'react';
 
+export const DEFAULT_ADMIN_IDLE_TIMEOUT_MS = 20 * 60 * 1000;
+
 export const AuthContext = createContext(null);
 
 export function getPortalPathForRole(role) {

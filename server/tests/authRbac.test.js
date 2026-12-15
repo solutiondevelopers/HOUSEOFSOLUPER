@@ -758,6 +758,62 @@ test('logout revokes session and expired sessions are rejected', async () => {
   assert.equal(expiredRes.status, 401);
 });
 
+test('ADMIN sessions expire after 20 minutes of inactivity while MEMBER sessions stay active', async () => {
+  const adminLogin = await loginAs(baseUrl, 'root_admin', ADMIN_PASS);
+  assert.equal(adminLogin.res.status, 200);
+  assert.equal(adminLogin.body.idleTimeoutMs, 20 * 60 * 1000);
+  const adminCookie = extractCookiePair(adminLogin.res).cookiePair;
+
+  const adminSession = [...prisma._state.sessions]
+    .reverse()
+    .find((s) => s.userId === adminLogin.body.user.id && s.revokedAt === null);
+
+  // Active within 20 minutes (< 20 min) succeeds and refreshes lastSeenAt
+  const nineteenMinsAgo = new Date(Date.now() - 19 * 60 * 1000);
+  adminSession.lastSeenAt = nineteenMinsAgo;
+  const activeRes = await fetch(`${baseUrl}/api/admin/dashboard`, {
+    headers: { Cookie: adminCookie },
+  });
+  assert.equal(activeRes.status, 200);
+  assert.ok(adminSession.lastSeenAt > nineteenMinsAgo, 'Expected active admin request to refresh lastSeenAt');
+
+  // Idle >= 20 minutes revokes ADMIN session and returns 401 ADMIN_IDLE_TIMEOUT
+  adminSession.lastSeenAt = new Date(Date.now() - (20 * 60 * 1000 + 1000));
+  const timedOutRes = await fetch(`${baseUrl}/api/admin/dashboard`, {
+    headers: { Cookie: adminCookie },
+  });
+  assert.equal(timedOutRes.status, 401);
+  const timedOutBody = await timedOutRes.json();
+  assert.equal(timedOutBody.code, 'ADMIN_IDLE_TIMEOUT');
+  assert.ok(adminSession.revokedAt !== null, 'Expected idle ADMIN session to be revoked');
+  assert.ok(
+    prisma._state.auditLogs.some((a) => a.action === 'ADMIN_SESSION_IDLE_TIMEOUT'),
+    'Expected ADMIN_SESSION_IDLE_TIMEOUT audit log entry',
+  );
+
+  // Replaying cookie after idle timeout stays rejected
+  const replayRes = await fetch(`${baseUrl}/api/auth/me`, {
+    headers: { Cookie: adminCookie },
+  });
+  assert.equal(replayRes.status, 401);
+
+  // MEMBER session idle for 25 minutes is NOT subject to the 20-minute admin timeout
+  const memberLogin = await loginAs(baseUrl, 'jane_member', MEMBER_PASS);
+  assert.equal(memberLogin.res.status, 200);
+  assert.equal(memberLogin.body.idleTimeoutMs, null);
+  const memberCookie = extractCookiePair(memberLogin.res).cookiePair;
+  const memberSession = [...prisma._state.sessions]
+    .reverse()
+    .find((s) => s.userId === memberLogin.body.user.id && s.revokedAt === null);
+  memberSession.lastSeenAt = new Date(Date.now() - 25 * 60 * 1000);
+
+  const memberMeRes = await fetch(`${baseUrl}/api/auth/me`, {
+    headers: { Cookie: memberCookie },
+  });
+  assert.equal(memberMeRes.status, 200);
+  assert.equal((await memberMeRes.json()).idleTimeoutMs, null);
+});
+
 test('login rate-limiting enforces username and IP limits', async () => {
   const rateTestApp = createApp({
     prisma,
