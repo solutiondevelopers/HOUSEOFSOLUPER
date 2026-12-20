@@ -10,12 +10,12 @@ import { MissionSection } from './MissionSection';
 export const HomePage = ({ theme, onNavigate }) => (
   <>
     <section className="min-h-[90vh] flex items-center justify-center relative overflow-hidden bg-transparent">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 text-center pt-24 sm:pt-28">
+      <div className="w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 relative z-10 text-center pt-24 sm:pt-28">
         <h1
           className={`mb-5 sm:mb-6 leading-[1.15] ${
             theme === 'bot'
-              ? 'font-black tracking-tighter text-green-500 font-mono text-[clamp(2.15rem,8.8vw,6.75rem)]'
-              : 'font-india font-normal tracking-normal text-[clamp(2.2rem,9.5vw,7.75rem)]'
+              ? 'font-black tracking-tighter text-green-500 font-mono text-[clamp(1.75rem,7.8vw,6.75rem)]'
+              : 'font-india font-normal tracking-normal text-[clamp(1.5rem,7vw,7.75rem)]'
           }`}
         >
           <span className={`block ${theme === 'bot' ? '' : 'hero-solve-text'}`}>
@@ -33,8 +33,8 @@ export const HomePage = ({ theme, onNavigate }) => (
           <span
             className={`block mt-2 sm:mt-3 ${
               theme === 'bot'
-                ? 'text-green-800 text-[clamp(1.6rem,7vw,5.25rem)]'
-                : 'hero-india-text text-[clamp(1.8rem,7.8vw,6rem)]'
+                ? 'text-green-800 text-[clamp(1.35rem,6vw,5.25rem)]'
+                : 'hero-india-text text-[clamp(1.25rem,5.9vw,6rem)]'
             }`}
           >
             {theme === 'bot' ? '>> DEVELOP_TODAY();' : 'DEVELOP TODAY.'}
@@ -43,7 +43,7 @@ export const HomePage = ({ theme, onNavigate }) => (
         <p className={`text-base sm:text-xl max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed ${theme === 'bot' ? 'text-green-700 font-mono text-xs sm:text-sm' : (theme === 'light' ? 'text-slate-600' : 'text-slate-400')}`}>Once A Soluper , Always a Solution Developer.</p>
 
         {/* Side-by-side Founders Carousel and Interactive Notice Board */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 max-w-6xl mx-auto mb-12 sm:mb-16 items-stretch">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 max-w-6xl mx-auto mb-12 sm:mb-16 items-stretch">
           <FoundersCarousel theme={theme} />
           <NoticeSection theme={theme} />
         </div>

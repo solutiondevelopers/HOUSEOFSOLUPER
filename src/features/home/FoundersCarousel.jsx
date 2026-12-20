@@ -50,9 +50,9 @@ export const FoundersCarousel = ({ theme }) => {
   const cardHeight = isDesktop ? 168 : 160;
   const radius = isDesktop ? 225 : 210;
   const mobileScale = isMobile
-    ? Math.min(1, Math.max(0.62, (windowWidth - 16) / 485))
+    ? Math.min(1, Math.max(0.52, (windowWidth - 48) / 490))
     : 1;
-  const stageHeight = isMobile ? Math.max(210, Math.round(280 * mobileScale)) : 280;
+  const stageHeight = isMobile ? Math.max(190, Math.round(280 * mobileScale)) : 280;
 
   const activeIndex = useMemo(() => {
     if (count === 0) return 0;
@@ -117,7 +117,7 @@ export const FoundersCarousel = ({ theme }) => {
   // Unified 3D rotating ring across Desktop, Tablet, and Mobile
   return (
     <div
-      className="w-full max-w-xl mx-auto px-2 sm:px-4 relative z-20 flex flex-col"
+      className="w-full min-w-0 max-w-xl mx-auto px-2 sm:px-4 relative z-20 flex flex-col"
       onPointerEnter={(e) => {
         if (e.pointerType === 'mouse') setIsHovered(true);
       }}
