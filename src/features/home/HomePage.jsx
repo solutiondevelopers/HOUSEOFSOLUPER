@@ -10,17 +10,39 @@ import { MissionSection } from './MissionSection';
 export const HomePage = ({ theme, onNavigate }) => (
   <>
     <section className="min-h-[90vh] flex items-center justify-center relative overflow-hidden bg-transparent">
-      <div className="max-w-7xl mx-auto px-6 relative z-10 text-center pt-20">
-        <div className={`inline-flex items-center gap-2 px-4 py-2 mb-8 transition-colors cursor-pointer backdrop-blur-md ${theme === 'bot' ? 'bg-black/50 border border-green-700 rounded-none' : (theme === 'light' ? 'rounded-full bg-white/50 border border-slate-200 shadow-sm' : 'rounded-full bg-slate-900/50 border border-slate-700')}`}>
-          <span className="flex h-2 w-2 relative">
-            <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${theme === 'bot' ? 'bg-green-400' : 'bg-green-400'}`}></span>
-            <span className={`relative inline-flex rounded-full h-2 w-2 ${theme === 'bot' ? 'bg-green-500' : 'bg-green-500'}`}></span>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 text-center pt-24 sm:pt-28">
+        <h1
+          className={`font-black mb-5 sm:mb-6 leading-[1.08] tracking-tighter ${
+            theme === 'bot'
+              ? 'text-green-500 font-mono text-[clamp(2rem,8.4vw,6.25rem)]'
+              : theme === 'light'
+                ? 'text-slate-900 text-[clamp(2.45rem,10.8vw,7.5rem)]'
+                : 'text-white text-[clamp(2.45rem,10.8vw,7.5rem)]'
+          }`}
+        >
+          <span className="block">
+            {theme === 'bot' ? 'INITIATE_' : 'SOLVE'}{' '}
+            <span
+              className={`text-transparent bg-clip-text ${
+                theme === 'bot'
+                  ? 'bg-green-400 animate-pulse'
+                  : 'bg-gradient-to-r from-amber-400 to-yellow-300'
+              }`}
+            >
+              FUTURE
+            </span>
           </span>
-          <span className={`text-sm font-medium ${theme === 'bot' ? 'text-green-500 font-mono tracking-widest uppercase' : (theme === 'light' ? 'text-slate-600' : 'text-slate-300')}`}>{theme === 'bot' ? 'SYSTEM ONLINE v2.0' : 'v2.0 System Online'}</span>
-        </div>
-        <h1 className={`text-4xl sm:text-6xl md:text-8xl font-black mb-6 leading-tight ${theme === 'bot' ? 'text-green-500 font-mono tracking-tighter' : (theme === 'light' ? 'text-slate-900 tracking-tighter' : 'text-white font-black tracking-tighter')}`}>
-          {theme === 'bot' ? 'INITIATE_' : 'SOLVE'} <span className={`text-transparent bg-clip-text ${theme === 'bot' ? 'bg-green-400 animate-pulse' : 'bg-gradient-to-r from-amber-400 to-yellow-300'}`}>{theme === 'bot' ? 'FUTURE' : 'FUTURE'}</span><br />
-          <span className={theme === 'bot' ? 'text-green-800 text-3xl sm:text-5xl md:text-7xl' : (theme === 'light' ? 'text-slate-400 text-3xl sm:text-5xl md:text-7xl' : 'text-slate-600 text-3xl sm:text-5xl md:text-7xl')}>{theme === 'bot' ? '>> DEVELOP_TODAY();' : 'DEVELOP TODAY.'}</span>
+          <span
+            className={`block mt-1 sm:mt-2 ${
+              theme === 'bot'
+                ? 'text-green-800 text-[clamp(1.5rem,6.8vw,4.75rem)]'
+                : theme === 'light'
+                  ? 'text-slate-400 text-[clamp(1.95rem,8.8vw,5.75rem)]'
+                  : 'text-slate-600 text-[clamp(1.95rem,8.8vw,5.75rem)]'
+            }`}
+          >
+            {theme === 'bot' ? '>> DEVELOP_TODAY();' : 'DEVELOP TODAY.'}
+          </span>
         </h1>
         <p className={`text-base sm:text-xl max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed ${theme === 'bot' ? 'text-green-700 font-mono text-xs sm:text-sm' : (theme === 'light' ? 'text-slate-600' : 'text-slate-400')}`}>Once A Soluper , Always a Solution Developer.</p>
 
