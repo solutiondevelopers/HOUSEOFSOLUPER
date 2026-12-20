@@ -1,14 +1,34 @@
-import React, { useState, useEffect } from 'react';
-import { Quote, ArrowLeft, ArrowRight } from 'lucide-react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Quote } from 'lucide-react';
 import { FOUNDERS_NOTES } from './data/homeData';
 import { SOLUPERS_DATA } from '../team/data/solupersData';
 
 export const FoundersCarousel = ({ theme }) => {
-  const activeNotes = FOUNDERS_NOTES.filter(note => SOLUPERS_DATA.some(m => m.name === note.name && m.status === 'Active'));
+  const navigate = useNavigate();
+  const activeNotes = useMemo(
+    () =>
+      FOUNDERS_NOTES.filter((note) =>
+        SOLUPERS_DATA.some((m) => m.name === note.name && m.status === 'Active'),
+      ),
+    [],
+  );
   const count = activeNotes.length;
+  const stepAngle = count > 0 ? 360 / count : 360;
 
-  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1200);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [windowWidth, setWindowWidth] = useState(
+    typeof window !== 'undefined' ? window.innerWidth : 1200,
+  );
+  const [rotationY, setRotationY] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isSnapping, setIsSnapping] = useState(false);
+
+  const dragStartX = useRef(0);
+  const rotStart = useRef(0);
+  const didDrag = useRef(false);
+  const animRef = useRef(null);
+  const snapTimerRef = useRef(null);
 
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);
@@ -16,131 +36,229 @@ export const FoundersCarousel = ({ theme }) => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  const isMobile = windowWidth < 640;
-  const isTablet = windowWidth >= 640 && windowWidth < 1024;
-
-  const cardWidth = isTablet ? 165 : 200;
-  const cardHeight = isTablet ? 135 : 150;
-  const radius = isTablet ? 225 : 285;
-
   useEffect(() => {
-    if (isMobile) {
-      const timer = setInterval(() => {
-        setActiveIndex(prev => (prev + 1) % count);
-      }, 4000);
-      return () => clearInterval(timer);
-    }
-  }, [isMobile, count]);
+    return () => {
+      if (snapTimerRef.current) clearTimeout(snapTimerRef.current);
+    };
+  }, []);
 
-  if (isMobile) {
-    return (
-      <div className="w-full flex flex-col items-center justify-center relative z-20 px-2 sm:px-4">
-        <h3 className={`mb-4 sm:mb-6 text-xs sm:text-sm font-bold uppercase tracking-widest flex items-center justify-center gap-2 ${theme === 'bot' ? 'text-green-500 font-mono' : (theme === 'light' ? 'text-slate-500' : 'text-slate-400')}`}>
-          <Quote className="w-4 h-4" /> {theme === 'bot' ? "SOLUPERS_LOGS" : "Solupers' Notes"}
-        </h3>
-        <div className="w-full max-w-sm overflow-hidden relative pb-2">
-          <div
-            className="flex transition-transform duration-500 ease-out"
-            style={{ transform: `translateX(-${activeIndex * 100}%)` }}
-          >
-            {activeNotes.map((note, index) => {
-              const soluper = SOLUPERS_DATA.find(m => m.name === note.name);
-              const displayRole = soluper ? soluper.role : note.role;
-              return (
-                <div key={index} className="w-full flex-shrink-0 px-1.5">
-                  <div className={`rounded-2xl p-4 sm:p-5 border backdrop-blur-md flex flex-col justify-between min-h-[160px] text-left
-                    ${theme === 'bot' ? 'bg-black/90 border-green-500 shadow-[0_0_15px_rgba(34,197,94,0.2)]' : (theme === 'light' ? 'bg-white/95 border-slate-200 shadow-xl' : 'bg-slate-900/95 border-slate-700 shadow-2xl')}
-                  `}>
-                    <div className="flex items-center gap-3 mb-2.5">
-                      <img src={note.image} alt={note.name} className={`w-10 h-10 rounded-full border-2 object-cover ${theme === 'bot' ? 'border-green-500' : 'border-amber-500'}`} />
-                      <div>
-                        <h4 className={`text-xs font-bold ${theme === 'bot' ? 'text-green-400' : (theme === 'light' ? 'text-slate-900' : 'text-white')}`}>{note.name}</h4>
-                        <span className={`text-[10px] ${theme === 'bot' ? 'text-green-700 font-mono' : (theme === 'light' ? 'text-slate-500' : 'text-slate-400')}`}>{displayRole}</span>
-                      </div>
-                    </div>
-                    <p className={`text-[11px] sm:text-xs leading-relaxed italic ${theme === 'bot' ? 'text-green-600 font-mono' : (theme === 'light' ? 'text-slate-600' : 'text-slate-300')}`}>
-                      "{note.quote}"
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+  const isMobile = windowWidth < 640;
+  const isDesktop = windowWidth >= 1024;
 
-          {/* Navigation Controls */}
-          <div className="flex justify-between items-center mt-3 px-2">
-            <button
-              onClick={() => setActiveIndex((activeIndex - 1 + count) % count)}
-              className={`p-1.5 rounded-full border transition-all ${theme === 'bot' ? 'border-green-800 text-green-500 rounded-none' : 'border-slate-800 text-slate-400 hover:text-amber-500'}`}
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-            </button>
+  // Keep identical 3D ring proportions across all viewports; uniformly scale the stage on mobile
+  const cardWidth = isDesktop ? 200 : 190;
+  const cardHeight = isDesktop ? 168 : 160;
+  const radius = isDesktop ? 225 : 210;
+  const mobileScale = isMobile
+    ? Math.min(1, Math.max(0.62, (windowWidth - 16) / 485))
+    : 1;
+  const stageHeight = isMobile ? Math.max(210, Math.round(280 * mobileScale)) : 280;
 
-            <div className="flex gap-1.5">
-              {activeNotes.map((_, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setActiveIndex(idx)}
-                  className={`h-1.5 transition-all duration-300 rounded-full ${idx === activeIndex
-                    ? (theme === 'bot' ? 'w-4 bg-green-500' : 'w-4 bg-amber-500')
-                    : (theme === 'bot' ? 'w-1.5 bg-green-900' : 'w-1.5 bg-slate-600')
-                    }`}
-                />
-              ))}
-            </div>
+  const activeIndex = useMemo(() => {
+    if (count === 0) return 0;
+    const raw = Math.round(-rotationY / stepAngle);
+    return ((raw % count) + count) % count;
+  }, [rotationY, count, stepAngle]);
 
-            <button
-              onClick={() => setActiveIndex((activeIndex + 1) % count)}
-              className={`p-1.5 rounded-full border transition-all ${theme === 'bot' ? 'border-green-800 text-green-500 rounded-none' : 'border-slate-800 text-slate-400 hover:text-amber-500'}`}
-            >
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // Continuous 3D ring rotation across Desktop, Tablet, and Mobile
+  useEffect(() => {
+    if (count <= 1 || isHovered || isDragging || isSnapping) return;
 
-  // 3D Carousel view for Desktop / Tablet
+    let lastTime = performance.now();
+    const tick = (now) => {
+      const delta = (now - lastTime) / 1000;
+      lastTime = now;
+      setRotationY((prev) => prev - delta * 14);
+      animRef.current = requestAnimationFrame(tick);
+    };
+    animRef.current = requestAnimationFrame(tick);
+    return () => {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+    };
+  }, [count, isHovered, isDragging, isSnapping]);
+
+  const snapToIndex = (targetIndex) => {
+    if (count === 0) return;
+    if (snapTimerRef.current) clearTimeout(snapTimerRef.current);
+    setIsSnapping(true);
+
+    const targetBase = -targetIndex * stepAngle;
+    const diff = ((((targetBase - rotationY) % 360) + 540) % 360) - 180;
+    setRotationY((prev) => prev + diff);
+
+    snapTimerRef.current = setTimeout(() => {
+      setIsSnapping(false);
+    }, 520);
+  };
+
+  const startDrag = (clientX) => {
+    if (snapTimerRef.current) clearTimeout(snapTimerRef.current);
+    setIsSnapping(false);
+    setIsDragging(true);
+    didDrag.current = false;
+    dragStartX.current = clientX;
+    rotStart.current = rotationY;
+  };
+
+  const moveDrag = (clientX) => {
+    if (!isDragging) return;
+    const deltaX = clientX - dragStartX.current;
+    if (Math.abs(deltaX) > 5) didDrag.current = true;
+    setRotationY(rotStart.current + deltaX * 0.45);
+  };
+
+  const endDrag = () => {
+    if (!isDragging) return;
+    setIsDragging(false);
+  };
+
+  if (count === 0) return null;
+
+  // Unified 3D rotating ring across Desktop, Tablet, and Mobile
   return (
-    <div className="w-full h-[320px] perspective-1000 overflow-visible flex flex-col items-center justify-center relative z-20">
-      <h3 className={`mb-8 text-sm font-bold uppercase tracking-widest flex items-center gap-2 ${theme === 'bot' ? 'text-green-500 font-mono' : (theme === 'light' ? 'text-slate-500' : 'text-slate-400')}`}>
-        <Quote className="w-4 h-4" /> {theme === 'bot' ? "SOLUPERS_LOGS" : "Solupers' Notes"}
-      </h3>
-      {/* 3D Container */}
+    <div
+      className="w-full max-w-xl mx-auto px-2 sm:px-4 relative z-20 flex flex-col"
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse') setIsHovered(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse') {
+          setIsHovered(false);
+          endDrag();
+        }
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowLeft') snapToIndex((activeIndex - 1 + count) % count);
+        if (e.key === 'ArrowRight') snapToIndex((activeIndex + 1) % count);
+      }}
+      tabIndex={0}
+      aria-label="Solupers Notes 3D Carousel"
+    >
+      {/* Clean Aligned Header */}
+      <div className="mb-4 sm:mb-6 min-h-[28px] flex items-center justify-center lg:justify-start">
+        <h3
+          className={`text-xs sm:text-sm font-bold uppercase tracking-widest flex items-center gap-2 ${
+            theme === 'bot'
+              ? 'text-green-500 font-mono'
+              : theme === 'light'
+                ? 'text-slate-500'
+                : 'text-slate-400'
+          }`}
+        >
+          <Quote className="w-4 h-4" />
+          <span>{theme === 'bot' ? 'SOLUPERS_LOGS' : "Solupers' Notes"}</span>
+        </h3>
+      </div>
+
+      {/* Floating 3D Perspective Stage (uniformly scaled on mobile so the exact ring fits cleanly) */}
       <div
-        className="relative preserve-3d animate-spin-3d pause-on-hover cursor-pointer"
-        style={{ width: `${cardWidth}px`, height: `${cardHeight}px` }}
+        className="w-full flex items-center justify-center overflow-visible cursor-grab active:cursor-grabbing select-none touch-pan-y relative"
+        style={{ height: `${stageHeight}px` }}
+        onMouseDown={(e) => startDrag(e.clientX)}
+        onMouseMove={(e) => moveDrag(e.clientX)}
+        onMouseUp={endDrag}
+        onTouchStart={(e) => startDrag(e.touches[0].clientX)}
+        onTouchMove={(e) => moveDrag(e.touches[0].clientX)}
+        onTouchEnd={endDrag}
       >
-        {activeNotes.map((note, index) => {
-          const soluper = SOLUPERS_DATA.find(m => m.name === note.name);
-          const displayRole = soluper ? soluper.role : note.role;
-          const angle = (360 / count) * index;
-          return (
+        <div
+          className="w-full flex items-center justify-center overflow-visible"
+          style={
+            isMobile
+              ? { transform: `scale(${mobileScale})`, transformOrigin: 'center center' }
+              : undefined
+          }
+        >
+          <div className="w-full h-[280px] flex items-center justify-center perspective-1000 overflow-visible">
             <div
-              key={index}
-              className={`absolute inset-0 rounded-2xl p-4 border backdrop-blur-md backface-hidden flex flex-col justify-center transition-all duration-300
-                    ${theme === 'bot' ? 'bg-black/90 border-green-500 shadow-[0_0_15px_rgba(34,197,94,0.2)]' : (theme === 'light' ? 'bg-white/95 border-slate-200 shadow-xl' : 'bg-slate-900/95 border-slate-700 shadow-2xl')}
-                 `}
+              className={`relative preserve-3d ${isSnapping ? 'transition-transform duration-500 ease-out' : ''}`}
               style={{
-                transform: `rotateY(${angle}deg) translateZ(${radius}px)`,
                 width: `${cardWidth}px`,
-                height: `${cardHeight}px`
+                height: `${cardHeight}px`,
+                transform: `rotateY(${rotationY}deg)`,
               }}
             >
-              <div className="flex items-center gap-3 mb-2 text-left">
-                <img src={note.image} alt={note.name} className={`w-9 h-9 rounded-full border border-2 object-cover ${theme === 'bot' ? 'border-green-500' : 'border-amber-500'}`} />
-                <div className="min-w-0">
-                  <h4 className={`text-xs font-bold truncate ${theme === 'bot' ? 'text-green-400' : (theme === 'light' ? 'text-slate-900' : 'text-white')}`}>{note.name}</h4>
-                  <span className={`text-[9px] block truncate ${theme === 'bot' ? 'text-green-700' : (theme === 'light' ? 'text-slate-500' : 'text-slate-400')}`}>{displayRole}</span>
+          {activeNotes.map((note, index) => {
+            const soluper = SOLUPERS_DATA.find((m) => m.name === note.name);
+            const displayRole = soluper ? soluper.role : note.role;
+            const angle = stepAngle * index;
+            const isFront = index === activeIndex;
+
+            return (
+              <div
+                key={note.name}
+                onClick={() => {
+                  if (didDrag.current) return;
+                  if (!isFront) {
+                    snapToIndex(index);
+                  } else if (soluper) {
+                    navigate(`/team/${soluper.id}`);
+                  }
+                }}
+                className={`absolute inset-0 rounded-2xl p-4 border backdrop-blur-md backface-hidden flex flex-col justify-center text-left transition-colors duration-300 cursor-pointer ${
+                  theme === 'bot'
+                    ? 'bg-black/90 border-green-500 shadow-[0_0_15px_rgba(34,197,94,0.2)] rounded-none'
+                    : theme === 'light'
+                      ? 'bg-white/95 border-slate-200 shadow-xl'
+                      : 'bg-slate-900/95 border-slate-700 shadow-2xl'
+                }`}
+                style={{
+                  transform: `rotateY(${angle}deg) translateZ(${radius}px)`,
+                  width: `${cardWidth}px`,
+                  height: `${cardHeight}px`,
+                }}
+              >
+                <div className="flex items-center gap-3 mb-2 text-left">
+                  <img
+                    src={note.image}
+                    alt={note.name}
+                    draggable={false}
+                    className={`w-9 h-9 rounded-full border-2 object-cover flex-shrink-0 ${
+                      theme === 'bot' ? 'border-green-500 rounded-none' : 'border-amber-500'
+                    }`}
+                  />
+                  <div className="min-w-0">
+                    <h4
+                      className={`text-xs font-bold truncate ${
+                        theme === 'bot'
+                          ? 'text-green-400 font-mono'
+                          : theme === 'light'
+                            ? 'text-slate-900'
+                            : 'text-white'
+                      }`}
+                    >
+                      {note.name}
+                    </h4>
+                    <span
+                      className={`text-[9px] block truncate ${
+                        theme === 'bot'
+                          ? 'text-green-700 font-mono'
+                          : theme === 'light'
+                            ? 'text-slate-500'
+                            : 'text-slate-400'
+                      }`}
+                    >
+                      {displayRole}
+                    </span>
+                  </div>
                 </div>
+                <p
+                  className={`text-[11px] leading-relaxed italic text-left line-clamp-4 ${
+                    theme === 'bot'
+                      ? 'text-green-600 font-mono'
+                      : theme === 'light'
+                        ? 'text-slate-600'
+                        : 'text-slate-300'
+                  }`}
+                >
+                  &ldquo;{note.quote}&rdquo;
+                </p>
               </div>
-              <p className={`text-[11px] leading-relaxed italic text-left ${theme === 'bot' ? 'text-green-600 font-mono' : (theme === 'light' ? 'text-slate-600' : 'text-slate-300')}`}>
-                "{note.quote}"
-              </p>
+            );
+          })}
             </div>
-          );
-        })}
+          </div>
+        </div>
       </div>
     </div>
   );

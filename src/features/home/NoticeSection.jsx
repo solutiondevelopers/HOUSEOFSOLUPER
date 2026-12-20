@@ -22,10 +22,15 @@ export const NoticeSection = ({ theme }) => {
   };
 
   return (
-    <div className="w-full max-w-xl mx-auto px-2 sm:px-4 relative z-20">
-      <h3 className={`mb-4 sm:mb-6 text-xs sm:text-sm font-bold uppercase tracking-widest flex items-center justify-center lg:justify-start gap-2 ${theme === 'bot' ? 'text-green-500 font-mono' : (theme === 'light' ? 'text-slate-500' : 'text-slate-400')}`}>
-        <Radio className={`w-4 h-4 ${theme === 'bot' ? 'animate-pulse' : ''}`} /> {theme === 'bot' ? "SYSTEM_BROADCAST" : "Broadcast Feed"}
-      </h3>
+    <div className="w-full max-w-xl mx-auto px-2 sm:px-4 relative z-20 flex flex-col">
+      <div className="mb-4 sm:mb-6 min-h-[28px] flex items-center justify-between gap-2">
+        <h3 className={`text-xs sm:text-sm font-bold uppercase tracking-widest flex items-center gap-2 ${theme === 'bot' ? 'text-green-500 font-mono' : (theme === 'light' ? 'text-slate-500' : 'text-slate-400')}`}>
+          <Radio className={`w-4 h-4 ${theme === 'bot' ? 'animate-pulse' : ''}`} /> {theme === 'bot' ? "SYSTEM_BROADCAST" : "Broadcast Feed"}
+        </h3>
+        <span className={`text-[10px] sm:text-xs font-mono font-semibold ${theme === 'bot' ? 'text-green-700' : 'text-slate-500'}`}>
+          {String(activeIndex + 1).padStart(2, '0')} / {String(NOTICES.length).padStart(2, '0')}
+        </span>
+      </div>
       <div className={`rounded-2xl sm:rounded-3xl overflow-hidden border flex flex-col transition-all duration-500 min-h-[300px] sm:h-[280px] relative ${theme === 'bot'
         ? 'bg-black border-green-900 rounded-none shadow-[0_0_15px_rgba(34,197,94,0.1)]'
         : (theme === 'light' ? 'bg-white border-slate-200 shadow-xl' : 'bg-slate-900/60 border-slate-800 shadow-2xl')
