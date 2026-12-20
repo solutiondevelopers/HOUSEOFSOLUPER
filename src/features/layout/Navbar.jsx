@@ -79,18 +79,30 @@ export const Navbar = ({ theme, toggleTheme, onNavigate }) => {
     <nav className={`fixed w-full z-50 transition-all duration-300 ${scrolled ? (theme === 'bot' ? "bg-black/95 border-b border-green-900 py-3" : (theme === 'light' ? "bg-white/80 backdrop-blur-xl border-b border-slate-200 py-3 shadow-sm" : "bg-slate-950/80 backdrop-blur-xl border-b border-slate-800 py-3 shadow-lg")) : "bg-transparent py-4 sm:py-5"}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between">
-          <div className={`flex items-center gap-2 font-bold text-base sm:text-xl tracking-tighter cursor-pointer select-none ${theme === 'bot' ? 'text-green-500 font-mono' : (theme === 'light' ? 'text-slate-900' : 'text-white')}`} onClick={() => handleMobileNav('/')}>
+          <div
+            className={`flex items-center gap-2 cursor-pointer select-none min-w-0 ${
+              theme === 'bot'
+                ? 'font-bold text-sm sm:text-base lg:text-lg tracking-tighter text-green-500 font-mono'
+                : 'font-india font-normal text-xs sm:text-sm xl:text-base tracking-normal'
+            }`}
+            onClick={() => handleMobileNav('/')}
+          >
             <img
               src="/images/soluperslogo.png"
               alt="Solution Developers"
-              className="w-8 h-8 sm:w-10 sm:h-10 object-contain"
+              className="w-8 h-8 sm:w-10 sm:h-10 object-contain flex-shrink-0"
               onError={(e) => {
                 if (e.currentTarget.src.includes('/images/soluperslogo.png')) {
                   e.currentTarget.src = '/soluperslogo.png';
                 }
               }}
             />
-            <span className="truncate">SOLUTION DEVELOPERS</span>
+            <span className="truncate flex items-center gap-x-1.5">
+              <span className={theme === 'bot' ? '' : 'brand-solve-text'}>SOLUTION</span>
+              <span className={theme === 'bot' ? 'opacity-70' : 'brand-crimson-text'}>
+                DEVELOPER&apos;S
+              </span>
+            </span>
           </div>
 
           {/* Desktop Navigation */}
