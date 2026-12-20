@@ -12,7 +12,7 @@ export const LoadingScreen = ({ theme, onComplete, toggleTheme }) => {
     let fadeTimer;
     let completeTimer;
     const interval = setInterval(() => {
-      const increment = Math.random() * 14 + 10;
+      const increment = Math.random() * 4 + 2.5;
       current += increment;
 
       if (current >= 100) {
@@ -20,11 +20,11 @@ export const LoadingScreen = ({ theme, onComplete, toggleTheme }) => {
         clearInterval(interval);
         fadeTimer = setTimeout(() => {
           setIsFading(true);
-          completeTimer = setTimeout(onComplete, 350);
-        }, 180);
+          completeTimer = setTimeout(onComplete, 400);
+        }, 220);
       }
       setProgress(current);
-    }, 50);
+    }, 45);
 
     return () => {
       clearInterval(interval);
@@ -36,7 +36,6 @@ export const LoadingScreen = ({ theme, onComplete, toggleTheme }) => {
   // Dynamic Glamorous Gradients based on Theme
   const getBarGradient = () => {
     if (theme === 'bot') return 'bg-gradient-to-r from-emerald-500 via-green-400 to-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.6)]';
-    if (theme === 'light') return 'bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 shadow-[0_0_20px_rgba(99,102,241,0.5)]';
     return 'bg-[#910000] shadow-[0_0_20px_rgba(145,0,0,0.75)]';
   };
 
@@ -68,10 +67,10 @@ export const LoadingScreen = ({ theme, onComplete, toggleTheme }) => {
         {theme === 'dark' && <Moon className="w-5 h-5" />}
       </button>
 
-      <div className="w-full max-w-lg px-8 relative flex flex-col items-center">
+      <div className="w-full max-w-4xl px-6 sm:px-8 relative flex flex-col items-center">
 
         {/* Logo Container with Ambient Glow */}
-        <div className="relative mb-16 group">
+        <div className="relative mb-12 sm:mb-14 group">
           <div className={`absolute -inset-10 opacity-20 group-hover:opacity-40 transition-opacity duration-1000 blur-3xl rounded-full ${theme === 'bot' ? 'bg-emerald-500' : 'bg-amber-500'}`}></div>
           <SolutionDevelopersLogo
             className="relative w-32 h-32 md:w-40 md:h-40 object-contain drop-shadow-2xl animate-pulse"
@@ -79,21 +78,30 @@ export const LoadingScreen = ({ theme, onComplete, toggleTheme }) => {
         </div>
 
         {/* Typography */}
-        <div className="text-center mb-10 space-y-2">
-          <h2 className={`text-4xl md:text-5xl font-black tracking-tighter ${getTextColor()}`}>
-            SOLUTION <span className="opacity-50">DEVELOPERS</span>
+        <div className="text-center mb-10 space-y-3 w-full">
+          <h2
+            className={`flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2 leading-tight ${
+              theme === 'bot'
+                ? `text-4xl md:text-5xl font-black tracking-tighter font-mono ${getTextColor()}`
+                : 'font-india font-normal tracking-normal text-[clamp(1.65rem,4.6vw,3.5rem)]'
+            }`}
+          >
+            <span className={theme === 'bot' ? '' : 'hero-solve-text'}>SOLUTION</span>
+            <span className={theme === 'bot' ? 'opacity-50' : 'hero-india-text'}>
+              DEVELOPER&apos;S
+            </span>
           </h2>
-          <div className="flex items-center justify-center gap-3 opacity-60">
-            <span className={`h-[1px] w-8 ${theme === 'bot' ? 'bg-emerald-500' : 'bg-slate-400'}`}></span>
-            <p className={`text-xs font-mono tracking-[0.4em] uppercase ${getTextColor()}`}>
+          <div className="flex items-center justify-center gap-3">
+            <span className={`h-[1.5px] w-8 ${theme === 'bot' ? 'bg-emerald-500 opacity-60' : 'bg-[#886237]'}`}></span>
+            <p className={`text-xs font-mono tracking-[0.4em] uppercase ${theme === 'bot' ? 'text-emerald-400 opacity-60' : 'text-[#886237]'}`}>
               {theme === 'bot' ? 'INITIALIZING...' : 'INNOVATING FUTURE'}
             </p>
-            <span className={`h-[1px] w-8 ${theme === 'bot' ? 'bg-emerald-500' : 'bg-slate-400'}`}></span>
+            <span className={`h-[1.5px] w-8 ${theme === 'bot' ? 'bg-emerald-500 opacity-60' : 'bg-[#886237]'}`}></span>
           </div>
         </div>
 
         {/* GLAMOROUS LOADING BAR */}
-        <div className="w-full relative">
+        <div className="w-full max-w-lg relative">
           {/* Percentage Float */}
           <div
             className={`absolute -top-8 transition-all duration-100 ease-out font-mono font-bold text-xs ${getTextColor()}`}
@@ -103,10 +111,10 @@ export const LoadingScreen = ({ theme, onComplete, toggleTheme }) => {
           </div>
 
           {/* Bar Container (Glass Effect) */}
-          <div className={`h-2 w-full rounded-full overflow-hidden backdrop-blur-xl border ${theme === 'bot' ? 'bg-emerald-900/20 border-emerald-500/20' : 'bg-slate-200/50 border-white/50'}`}>
+          <div className={`h-2.5 w-full rounded-full overflow-hidden backdrop-blur-xl border ${theme === 'bot' ? 'bg-emerald-900/20 border-emerald-500/20' : (theme === 'light' ? 'bg-slate-200/80 border-[#886237]' : 'bg-slate-800/80 border-[#886237]')}`}>
             {/* The Progress Fill */}
             <div
-              className={`h-full relative transition-all duration-200 ease-out rounded-full ${getBarGradient()}`}
+              className={`h-full relative transition-all duration-150 ease-out rounded-full !outline-none ${getBarGradient()}`}
               style={{ width: `${progress}%` }}
             >
               {/* Shimmer Effect Overlay */}

@@ -32,26 +32,6 @@ const LoginPage = lazy(() => import('./features/auth/LoginPage'));
 const MemberDashboard = lazy(() => import('./features/auth/MemberDashboard'));
 const AdminDashboard = lazy(() => import('./features/auth/AdminDashboard'));
 
-const INTRO_SEEN_KEY = 'solupers_intro_seen';
-
-function hasSeenIntro() {
-  try {
-    return typeof window !== 'undefined' && window.sessionStorage?.getItem(INTRO_SEEN_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function markIntroSeen() {
-  try {
-    if (typeof window !== 'undefined') {
-      window.sessionStorage?.setItem(INTRO_SEEN_KEY, '1');
-    }
-  } catch {
-    // Ignore storage errors in restricted environments
-  }
-}
-
 const RouteFallback = ({ theme }) => (
   <div className="min-h-[60vh] pt-28 flex items-center justify-center">
     <div className={`flex items-center gap-2.5 text-sm font-semibold ${theme === 'bot' ? 'text-green-400 font-mono' : (theme === 'light' ? 'text-slate-600' : 'text-slate-300')}`}>
@@ -94,10 +74,9 @@ function AppShell({ skipLoadingScreen = false }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [pageHistory, setPageHistory] = useState([]);
-  const [loading, setLoading] = useState(() => !skipLoadingScreen && location.pathname === '/' && !hasSeenIntro());
+  const [loading, setLoading] = useState(() => !skipLoadingScreen && location.pathname === '/');
 
   const handleLoadingComplete = () => {
-    markIntroSeen();
     setLoading(false);
   };
 
