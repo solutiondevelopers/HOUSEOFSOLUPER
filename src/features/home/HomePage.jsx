@@ -14,8 +14,8 @@ export const HomePage = ({ theme, onNavigate }) => (
         <h1
           className={`mb-5 sm:mb-6 leading-[1.15] ${
             theme === 'bot'
-              ? 'font-black tracking-tighter text-green-500 font-mono text-[clamp(1.75rem,7.8vw,6.75rem)]'
-              : 'font-india font-normal tracking-normal text-[clamp(1.5rem,7vw,7.75rem)]'
+              ? 'font-black tracking-tighter text-green-500 font-mono text-[clamp(2.15rem,8.8vw,6.75rem)]'
+              : 'font-india font-normal tracking-normal text-[clamp(2.2rem,9.5vw,7.75rem)]'
           }`}
         >
           <span className={`block ${theme === 'bot' ? '' : 'hero-solve-text'}`}>
@@ -33,8 +33,8 @@ export const HomePage = ({ theme, onNavigate }) => (
           <span
             className={`block mt-2 sm:mt-3 ${
               theme === 'bot'
-                ? 'text-green-800 text-[clamp(1.35rem,6vw,5.25rem)]'
-                : 'hero-india-text text-[clamp(1.25rem,5.9vw,6rem)]'
+                ? 'text-green-800 text-[clamp(1.6rem,7vw,5.25rem)]'
+                : 'hero-india-text text-[clamp(1.8rem,7.8vw,6rem)]'
             }`}
           >
             {theme === 'bot' ? '>> DEVELOP_TODAY();' : 'DEVELOP TODAY.'}

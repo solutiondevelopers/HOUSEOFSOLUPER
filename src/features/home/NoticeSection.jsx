@@ -17,9 +17,9 @@ export const NoticeSection = ({ theme }) => {
   const activeNotice = NOTICES[activeIndex];
 
   const getTagColor = (type) => {
-    if (type === 'Urgent') return theme === 'bot' ? 'border-red-900 bg-red-950/40 text-red-400' : 'bg-red-100 text-red-600 border-red-200';
-    if (type === 'System') return theme === 'bot' ? 'border-amber-900 bg-amber-950/40 text-amber-400' : 'bg-amber-100 text-amber-600 border-amber-200';
-    return theme === 'bot' ? 'border-green-900 bg-green-950/40 text-green-400' : 'bg-green-100 text-green-600 border-green-200';
+    if (type === 'Urgent') return theme === 'bot' ? 'border-red-900 bg-red-950/40 text-red-400' : 'bg-[#910000] text-white border-white/25';
+    if (type === 'System') return theme === 'bot' ? 'border-amber-900 bg-amber-950/40 text-amber-400' : 'bg-white/95 text-[#910000] border-[#910000]/40';
+    return theme === 'bot' ? 'border-green-900 bg-green-950/40 text-green-400' : 'bg-white/95 text-emerald-800 border-emerald-700/30';
   };
 
   return (
@@ -46,9 +46,9 @@ export const NoticeSection = ({ theme }) => {
           if (deltaX < 0) handleNext();
           else handlePrev();
         }}
-        className={`rounded-2xl sm:rounded-3xl overflow-hidden border flex flex-col transition-all duration-500 h-auto md:h-[280px] relative touch-pan-y ${theme === 'bot'
-          ? 'bg-black border-green-900 rounded-none shadow-[0_0_15px_rgba(34,197,94,0.1)]'
-          : (theme === 'light' ? 'bg-white border-slate-200 shadow-xl' : 'bg-slate-900/60 border-slate-800 shadow-2xl')
+        className={`rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col transition-all duration-500 h-auto md:h-[280px] relative touch-pan-y ${theme === 'bot'
+          ? 'border bg-black border-green-900 rounded-none shadow-[0_0_15px_rgba(34,197,94,0.1)]'
+          : 'border-2 bg-[#886237] border-[#910000] shadow-[0_12px_32px_rgba(145,0,0,0.3)]'
           }`}
       >
         <div className="relative flex-1 flex flex-col md:flex-row w-full min-w-0 md:overflow-hidden">
@@ -69,22 +69,22 @@ export const NoticeSection = ({ theme }) => {
                 <span className={`text-[9px] px-2 py-0.5 rounded border font-bold uppercase tracking-wider ${getTagColor(activeNotice.type)}`}>
                   {activeNotice.type}
                 </span>
-                <span className={`text-[10px] flex-shrink-0 ${theme === 'bot' ? 'text-green-700 font-mono' : 'text-slate-500'}`}>
+                <span className={`text-[10px] flex-shrink-0 ${theme === 'bot' ? 'text-green-700 font-mono' : 'text-white/85 font-medium'}`}>
                   {activeNotice.date}
                 </span>
               </div>
 
-              <h4 className={`text-sm sm:text-base md:text-sm font-bold mb-1.5 sm:mb-2 md:line-clamp-2 ${theme === 'bot' ? 'text-green-400 font-mono' : (theme === 'light' ? 'text-slate-900' : 'text-white')}`}>
+              <h4 className={`text-sm sm:text-base md:text-sm font-bold mb-1.5 sm:mb-2 md:line-clamp-2 ${theme === 'bot' ? 'text-green-400 font-mono' : 'text-white'}`}>
                 {activeNotice.title}
               </h4>
 
-              <p className={`text-xs leading-relaxed md:line-clamp-4 ${theme === 'bot' ? 'text-green-800 font-mono' : (theme === 'light' ? 'text-slate-600' : 'text-slate-400')}`}>
+              <p className={`text-xs leading-relaxed md:line-clamp-4 ${theme === 'bot' ? 'text-green-800 font-mono' : 'text-white/90'}`}>
                 {activeNotice.desc}
               </p>
             </div>
 
             {/* Navigation and Indicators */}
-            <div className={`flex items-center justify-between pt-3 mt-auto border-t ${theme === 'bot' ? 'border-green-900/60' : (theme === 'light' ? 'border-slate-200' : 'border-slate-800')}`}>
+            <div className={`flex items-center justify-between pt-3 mt-auto border-t ${theme === 'bot' ? 'border-green-900/60' : 'border-white/25'}`}>
               {/* Dot Indicators */}
               <div className="flex items-center gap-1.5">
                 {NOTICES.map((notice, idx) => (
@@ -94,8 +94,8 @@ export const NoticeSection = ({ theme }) => {
                     aria-label={`View notice ${idx + 1}`}
                     onClick={() => setActiveIndex(idx)}
                     className={`h-1.5 transition-all duration-300 rounded-full ${idx === activeIndex
-                      ? (theme === 'bot' ? 'w-5 bg-green-500' : 'w-5 bg-amber-500')
-                      : (theme === 'bot' ? 'w-1.5 bg-green-900' : 'w-1.5 bg-slate-600')
+                      ? (theme === 'bot' ? 'w-5 bg-green-500' : 'w-5 bg-[#910000]')
+                      : (theme === 'bot' ? 'w-1.5 bg-green-900' : 'w-1.5 bg-white/45 hover:bg-white/75')
                       }`}
                   />
                 ))}
@@ -109,9 +109,7 @@ export const NoticeSection = ({ theme }) => {
                   onClick={handlePrev}
                   className={`p-2 sm:p-1.5 rounded-full border transition-all ${theme === 'bot'
                     ? 'border-green-800 text-green-500 hover:border-green-500 hover:bg-green-950/30 rounded-none'
-                    : (theme === 'light'
-                      ? 'border-slate-200 text-slate-500 hover:text-amber-500 hover:border-amber-500 hover:bg-slate-100'
-                      : 'border-slate-700 text-slate-400 hover:text-amber-500 hover:border-amber-500 hover:bg-slate-800/40')
+                    : 'border-[#910000] bg-[#910000]/85 text-white hover:bg-[#910000] shadow-sm'
                     }`}
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
@@ -122,9 +120,7 @@ export const NoticeSection = ({ theme }) => {
                   onClick={handleNext}
                   className={`p-2 sm:p-1.5 rounded-full border transition-all ${theme === 'bot'
                     ? 'border-green-800 text-green-500 hover:border-green-500 hover:bg-green-950/30 rounded-none'
-                    : (theme === 'light'
-                      ? 'border-slate-200 text-slate-500 hover:text-amber-500 hover:border-amber-500 hover:bg-slate-100'
-                      : 'border-slate-700 text-slate-400 hover:text-amber-500 hover:border-amber-500 hover:bg-slate-800/40')
+                    : 'border-[#910000] bg-[#910000]/85 text-white hover:bg-[#910000] shadow-sm'
                     }`}
                 >
                   <ArrowRight className="w-3.5 h-3.5" />
