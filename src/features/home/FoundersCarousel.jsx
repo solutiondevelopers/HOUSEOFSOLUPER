@@ -50,9 +50,9 @@ export const FoundersCarousel = ({ theme }) => {
   const cardHeight = isDesktop ? 168 : 160;
   const radius = isDesktop ? 225 : 210;
   const mobileScale = isMobile
-    ? Math.min(1, Math.max(0.52, (windowWidth - 48) / 490))
+    ? Math.min(1, Math.max(0.52, (windowWidth - 48) / 510))
     : 1;
-  const stageHeight = isMobile ? Math.max(190, Math.round(280 * mobileScale)) : 280;
+  const stageHeight = isMobile ? Math.max(300, Math.round(560 * mobileScale)) : 560;
 
   const activeIndex = useMemo(() => {
     if (count === 0) return 0;
@@ -169,7 +169,7 @@ export const FoundersCarousel = ({ theme }) => {
               : undefined
           }
         >
-          <div className="w-full h-[280px] flex items-center justify-center perspective-1000 overflow-visible">
+          <div className="w-full h-[560px] flex items-center justify-center perspective-1000 overflow-visible">
             <div
               className={`relative preserve-3d ${isSnapping ? 'transition-transform duration-500 ease-out' : ''}`}
               style={{
@@ -178,6 +178,24 @@ export const FoundersCarousel = ({ theme }) => {
                 transform: `rotateY(${rotationY}deg)`,
               }}
             >
+              {/* Centered Sticker Emblem standing inside the 3D Ring */}
+              <div
+                className={`pointer-events-none select-none absolute top-1/2 left-1/2 flex items-center justify-center ${
+                  isSnapping ? 'transition-transform duration-500 ease-out' : ''
+                }`}
+                style={{
+                  width: `${isDesktop ? 503 : 456}px`,
+                  height: `${isDesktop ? 586 : 538}px`,
+                  transform: `translate(-50%, -50%) rotateY(${-rotationY}deg)`,
+                }}
+              >
+                <img
+                  src="/images/solupers-ring-sticker.png"
+                  alt="Solupers Emblem"
+                  draggable={false}
+                  className="w-full h-full object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.55)]"
+                />
+              </div>
           {activeNotes.map((note, index) => {
             const soluper = SOLUPERS_DATA.find((m) => m.name === note.name);
             const displayRole = soluper ? soluper.role : note.role;
