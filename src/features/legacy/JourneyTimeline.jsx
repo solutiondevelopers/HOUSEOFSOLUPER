@@ -62,7 +62,7 @@ export const JourneyTimeline = ({ theme }) => {
   ];
 
   const lineBg = theme === 'bot' ? 'bg-green-800' : 'bg-amber-500/20';
-  const glowColor = theme === 'bot' ? 'rgba(34,197,94,0.3)' : (theme === 'light' ? 'rgba(217,119,6,0.2)' : 'rgba(245,158,11,0.25)');
+  const glowColor = theme === 'bot' ? 'rgba(34,197,94,0.3)' : (theme === 'light' ? 'rgba(88,0,0,0.2)' : 'rgba(88,0,0,0.35)');
 
   return (
     <div className="relative max-w-4xl mx-auto py-16 px-4">
@@ -82,7 +82,7 @@ export const JourneyTimeline = ({ theme }) => {
                   ? 'border-green-500 bg-black text-green-500 shadow-[0_0_10px_rgba(34,197,94,0.5)]'
                   : (theme === 'light'
                     ? 'border-amber-600 bg-white text-amber-600 shadow-md'
-                    : 'border-amber-500 bg-slate-900 text-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.35)]')
+                    : 'border-amber-500 bg-slate-900 text-amber-400 shadow-[0_0_15px_rgba(88,0,0,0.45)]')
                   }`}
                 style={{ boxShadow: `0 0 12px ${glowColor}` }}
               >

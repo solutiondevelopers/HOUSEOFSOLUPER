@@ -37,7 +37,7 @@ export const LoadingScreen = ({ theme, onComplete, toggleTheme }) => {
   const getBarGradient = () => {
     if (theme === 'bot') return 'bg-gradient-to-r from-emerald-500 via-green-400 to-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.6)]';
     if (theme === 'light') return 'bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 shadow-[0_0_20px_rgba(99,102,241,0.5)]';
-    return 'bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 shadow-[0_0_20px_rgba(252,211,77,0.6)]';
+    return 'bg-[#580000] shadow-[0_0_20px_rgba(88,0,0,0.75)]';
   };
 
   const getTextColor = () => {

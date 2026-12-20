@@ -8,7 +8,7 @@ export const SectionTitle = ({ title, subtitle, align = "center", theme }) => (
       {title}
       <span className={theme === 'bot' ? 'text-green-600' : 'text-amber-500'}>{theme === 'bot' ? '_' : '.'}</span>
     </h2>
-    <div className={`h-1.5 w-20 sm:w-24 rounded-full ${align === "center" ? "mx-auto" : ""} ${theme === 'bot' ? 'bg-green-700 h-0.5' : 'bg-gradient-to-r from-amber-600 to-yellow-400'}`}></div>
+    <div className={`h-1.5 w-20 sm:w-24 rounded-full ${align === "center" ? "mx-auto" : ""} ${theme === 'bot' ? 'bg-green-700 h-0.5' : 'bg-[#580000]'}`}></div>
     {subtitle && <p className={`mt-4 sm:mt-6 max-w-2xl mx-auto text-sm sm:text-base md:text-lg 
       ${theme === 'bot' ? 'text-green-600/80 font-mono text-xs sm:text-sm' : (theme === 'light' ? 'text-slate-600' : 'text-slate-400')}`}>
       {subtitle}</p>}

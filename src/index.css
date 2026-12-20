@@ -1,3 +1,15 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.font-india {
+  font-family: 'Monoton', Georgia, serif;
+  word-spacing: 0.3em;
+}
+
+.hero-india-text {
+  color: #580000;
+  -webkit-text-stroke: clamp(1px, 0.14vw, 2.5px) #886237;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 12px rgba(136, 98, 55, 0.35);
+}

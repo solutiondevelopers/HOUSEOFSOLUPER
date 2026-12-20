@@ -12,33 +12,29 @@ export const HomePage = ({ theme, onNavigate }) => (
     <section className="min-h-[90vh] flex items-center justify-center relative overflow-hidden bg-transparent">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 text-center pt-24 sm:pt-28">
         <h1
-          className={`font-black mb-5 sm:mb-6 leading-[1.08] tracking-tighter ${
+          className={`mb-5 sm:mb-6 leading-[1.12] ${
             theme === 'bot'
-              ? 'text-green-500 font-mono text-[clamp(2rem,8.4vw,6.25rem)]'
-              : theme === 'light'
-                ? 'text-slate-900 text-[clamp(2.45rem,10.8vw,7.5rem)]'
-                : 'text-white text-[clamp(2.45rem,10.8vw,7.5rem)]'
+              ? 'font-black tracking-tighter text-green-500 font-mono text-[clamp(2.15rem,8.8vw,6.75rem)]'
+              : 'font-india font-normal tracking-[0.02em] text-[clamp(1.9rem,8.4vw,7.25rem)]'
           }`}
         >
-          <span className="block">
-            {theme === 'bot' ? 'INITIATE_' : 'SOLVE'}{' '}
-            <span
-              className={`text-transparent bg-clip-text ${
-                theme === 'bot'
-                  ? 'bg-green-400 animate-pulse'
-                  : 'bg-gradient-to-r from-amber-400 to-yellow-300'
-              }`}
-            >
-              FUTURE
-            </span>
+          <span className={`block ${theme === 'bot' ? '' : 'hero-india-text'}`}>
+            {theme === 'bot' ? (
+              <>
+                INITIATE_{' '}
+                <span className="text-transparent bg-clip-text bg-green-400 animate-pulse">
+                  FUTURE
+                </span>
+              </>
+            ) : (
+              'SOLVE FUTURE'
+            )}
           </span>
           <span
             className={`block mt-1 sm:mt-2 ${
               theme === 'bot'
-                ? 'text-green-800 text-[clamp(1.5rem,6.8vw,4.75rem)]'
-                : theme === 'light'
-                  ? 'text-slate-400 text-[clamp(1.95rem,8.8vw,5.75rem)]'
-                  : 'text-slate-600 text-[clamp(1.95rem,8.8vw,5.75rem)]'
+                ? 'text-green-800 text-[clamp(1.6rem,7vw,5.25rem)]'
+                : 'hero-india-text text-[clamp(1.6rem,7vw,5.5rem)]'
             }`}
           >
             {theme === 'bot' ? '>> DEVELOP_TODAY();' : 'DEVELOP TODAY.'}

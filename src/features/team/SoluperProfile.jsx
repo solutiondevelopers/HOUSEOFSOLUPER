@@ -40,7 +40,7 @@ export const SoluperProfile = ({ soluper, theme, onBack }) => {
         badgeText: isArchitect ? '🚀 Tech Architect' : '👑 Founder',
         accentColor: isArchitect ? 'border-yellow-400/70' : 'border-amber-400/70',
         innerBorder: isArchitect ? 'border-yellow-500/20' : 'border-amber-500/20',
-        glowColor: isArchitect ? 'rgba(234, 179, 8, 0.25)' : 'rgba(245, 158, 11, 0.25)',
+        glowColor: isArchitect ? 'rgba(234, 179, 8, 0.25)' : 'rgba(88, 0, 0, 0.35)',
         cardClass: isArchitect
           ? 'bg-orange-950/20 border border-orange-900/25 backdrop-blur-md shadow-2xl'
           : 'bg-red-950/20 border border-red-900/25 backdrop-blur-md shadow-2xl',
@@ -62,7 +62,7 @@ export const SoluperProfile = ({ soluper, theme, onBack }) => {
         badgeText: '👑 President',
         accentColor: 'border-amber-400/70',
         innerBorder: 'border-amber-500/20',
-        glowColor: 'rgba(245, 158, 11, 0.25)',
+        glowColor: 'rgba(88, 0, 0, 0.35)',
         cardClass: 'bg-red-950/20 border border-red-900/25 backdrop-blur-md shadow-2xl',
         chipClass: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/20',
         competencyClass: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/25',
@@ -170,7 +170,7 @@ export const SoluperProfile = ({ soluper, theme, onBack }) => {
         badgeText: '🌱 Jr. Soluper',
         accentColor: 'border-amber-400/60',
         innerBorder: 'border-amber-500/20',
-        glowColor: 'rgba(245, 158, 11, 0.2)',
+        glowColor: 'rgba(88, 0, 0, 0.3)',
         cardClass: 'bg-slate-900/60 border border-amber-900/30 backdrop-blur-md shadow-2xl',
         chipClass: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/20',
         competencyClass: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/25',

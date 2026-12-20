@@ -79,7 +79,7 @@ export const MissionSection = ({ theme }) => {
             }`}>
             <Atom className="w-3.5 h-3.5 animate-spin" /> Our Core Philosophy
           </div>
-          <h2 className={`text-2xl sm:text-3xl font-black tracking-tight ${theme === 'bot' ? 'text-green-500 font-mono' : 'text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-yellow-400'
+          <h2 className={`text-2xl sm:text-3xl font-black tracking-tight ${theme === 'bot' ? 'text-green-500 font-mono' : 'text-[#580000]'
             }`}>
             Our Mission, Together
           </h2>
@@ -134,7 +134,7 @@ export const MissionSection = ({ theme }) => {
           }`}>
           <Atom className="w-3.5 h-3.5 animate-spin" /> Our Core Philosophy
         </div>
-        <h2 className={`text-3xl lg:text-4xl font-black tracking-tight ${theme === 'bot' ? 'text-green-500 font-mono' : 'text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-yellow-400'
+        <h2 className={`text-3xl lg:text-4xl font-black tracking-tight ${theme === 'bot' ? 'text-green-500 font-mono' : 'text-[#580000]'
           }`}>
           Our Mission, Together
         </h2>

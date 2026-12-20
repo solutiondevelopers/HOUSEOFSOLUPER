@@ -10,8 +10,8 @@ export const Button = ({ children, variant = 'primary', icon: Icon, theme, class
   };
 
   const darkStyles = {
-    primary: "bg-gradient-to-r from-amber-600 to-yellow-500 text-white rounded-xl shadow-[0_0_20px_rgba(245,158,11,0.5)] hover:shadow-[0_0_35px_rgba(245,158,11,0.8)] border border-white/10 hover:-translate-y-1",
-    secondary: "bg-slate-800/80 backdrop-blur-md text-white border border-slate-700 rounded-xl hover:bg-slate-700 hover:border-yellow-500 hover:shadow-[0_0_15px_rgba(245,158,11,0.3)]",
+    primary: "bg-[#580000] hover:bg-[#700000] text-white rounded-xl shadow-[0_0_20px_rgba(88,0,0,0.5)] hover:shadow-[0_0_35px_rgba(88,0,0,0.8)] border border-white/10 hover:-translate-y-1",
+    secondary: "bg-slate-800/80 backdrop-blur-md text-white border border-slate-700 rounded-xl hover:bg-slate-700 hover:border-[#580000] hover:shadow-[0_0_15px_rgba(88,0,0,0.4)]",
     outline: "border-2 border-slate-600 text-slate-400 hover:border-white hover:text-white rounded-lg bg-transparent"
   };
 
