@@ -2,6 +2,7 @@ import React from 'react';
 import { Network, Activity, ArrowRight, Handshake, Mail } from 'lucide-react';
 import { SectionTitle } from '../../shared/components/SectionTitle';
 import { Button } from '../../shared/components/Button';
+import { scrollToContact } from '../../shared/utils/navigation';
 import { COLLABORATIONS } from './data/collaborationsData';
 
 export const CollaborationsPage = ({ theme }) => {
@@ -57,7 +58,19 @@ export const CollaborationsPage = ({ theme }) => {
             const Icon = collab.icon;
 
             return (
-              <div key={idx} className={`group relative p-1 rounded-3xl transition-all duration-500 hover:-translate-y-2 ${theme === 'bot' ? 'bg-gradient-to-br from-green-900 via-black to-black' : 'bg-gradient-to-br from-slate-800 via-transparent to-transparent'}`}>
+              <div
+                key={idx}
+                onClick={scrollToContact}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    scrollToContact();
+                  }
+                }}
+                className={`group relative p-1 rounded-3xl cursor-pointer transition-all duration-500 hover:-translate-y-2 ${theme === 'bot' ? 'bg-gradient-to-br from-green-900 via-black to-black' : 'bg-gradient-to-br from-slate-800 via-transparent to-transparent'}`}
+              >
 
                 {/* Card Content */}
                 <div className={`h-full p-8 rounded-[22px] border relative overflow-hidden backdrop-blur-md flex flex-col justify-between transition-all duration-300
@@ -115,7 +128,7 @@ export const CollaborationsPage = ({ theme }) => {
           <p className={`max-w-xl mx-auto mb-8 ${theme === 'bot' ? 'text-green-700 font-mono' : 'text-slate-500'}`}>
             We are always looking for organizations that share our vision for the future of technology.
           </p>
-          <Button theme={theme} variant="primary" icon={Mail}>Initiate Protocol</Button>
+          <Button type="button" onClick={scrollToContact} theme={theme} variant="primary" icon={Mail}>Initiate Protocol</Button>
         </div>
       </div>
     </section>

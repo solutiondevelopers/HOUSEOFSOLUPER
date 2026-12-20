@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Mail, Trophy, Cpu, Activity, User, MapPin, Briefcase, Calendar, UserCheck, UserMinus, Linkedin, Github, Twitter, ExternalLink } from 'lucide-react';
 import { AchievementsGallery } from './AchievementsGallery';
+import { isValidExternalUrl, scrollToContact } from '../../shared/utils/navigation';
 
 export const SoluperProfile = ({ soluper, theme, onBack }) => {
   const [view, setView] = useState('overview'); // 'overview' or 'achievements'
@@ -18,11 +19,11 @@ export const SoluperProfile = ({ soluper, theme, onBack }) => {
         bgAccent: 'bg-zinc-800/10',
         badgeColor: 'bg-zinc-800/30 border-zinc-700/50 text-zinc-400',
         badgeText: '🩶 Core Soluper',
-        accentColor: 'border-zinc-550/30 border-zinc-500/40',
+        accentColor: 'border-zinc-500/40',
         innerBorder: 'border-zinc-800/30',
         glowColor: 'rgba(255, 255, 255, 0.05)',
         cardClass: 'bg-slate-900/60 border border-zinc-800/60 backdrop-blur-md shadow-2xl',
-        chipClass: 'bg-zinc-850/50 text-zinc-400 border-zinc-800/50',
+        chipClass: 'bg-zinc-800/50 text-zinc-400 border-zinc-800/50',
         competencyClass: 'bg-zinc-900/40 text-zinc-400 border-zinc-800/40',
         roleColor: isLight ? 'text-zinc-700' : 'text-zinc-400'
       };
@@ -41,8 +42,8 @@ export const SoluperProfile = ({ soluper, theme, onBack }) => {
         innerBorder: isArchitect ? 'border-yellow-500/20' : 'border-amber-500/20',
         glowColor: isArchitect ? 'rgba(234, 179, 8, 0.25)' : 'rgba(245, 158, 11, 0.25)',
         cardClass: isArchitect
-          ? 'bg-orange-955/10 border border-orange-900/25 backdrop-blur-md shadow-2xl'
-          : 'bg-red-955/10 border border-red-900/25 backdrop-blur-md shadow-2xl',
+          ? 'bg-orange-950/20 border border-orange-900/25 backdrop-blur-md shadow-2xl'
+          : 'bg-red-950/20 border border-red-900/25 backdrop-blur-md shadow-2xl',
         chipClass: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/20',
         competencyClass: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/25',
         roleColor: isLight
@@ -62,7 +63,7 @@ export const SoluperProfile = ({ soluper, theme, onBack }) => {
         accentColor: 'border-amber-400/70',
         innerBorder: 'border-amber-500/20',
         glowColor: 'rgba(245, 158, 11, 0.25)',
-        cardClass: 'bg-red-955/10 border border-red-900/25 backdrop-blur-md shadow-2xl',
+        cardClass: 'bg-red-950/20 border border-red-900/25 backdrop-blur-md shadow-2xl',
         chipClass: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/20',
         competencyClass: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/25',
         roleColor: isLight ? 'text-red-800' : 'text-[#f5ebd5]/95'
@@ -77,10 +78,10 @@ export const SoluperProfile = ({ soluper, theme, onBack }) => {
         bgAccent: 'bg-slate-500/10',
         badgeColor: 'bg-[#D4AF37]/10 border-[#D4AF37]/45 text-[#D4AF37]',
         badgeText: '🚀 Tech Lead',
-        accentColor: 'border-slate-350/70 border-slate-300/70',
+        accentColor: 'border-slate-300/70',
         innerBorder: 'border-slate-400/25',
         glowColor: 'rgba(148, 163, 184, 0.25)',
-        cardClass: 'bg-blue-955/10 border border-blue-900/25 backdrop-blur-md shadow-2xl',
+        cardClass: 'bg-blue-950/20 border border-blue-900/25 backdrop-blur-md shadow-2xl',
         chipClass: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/20',
         competencyClass: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/25',
         roleColor: isLight ? 'text-[#1e3a8a]' : 'text-slate-300'
@@ -98,7 +99,7 @@ export const SoluperProfile = ({ soluper, theme, onBack }) => {
         accentColor: 'border-pink-400/70',
         innerBorder: 'border-pink-500/20',
         glowColor: 'rgba(236, 72, 153, 0.25)',
-        cardClass: 'bg-purple-955/10 border border-purple-900/25 backdrop-blur-md shadow-2xl',
+        cardClass: 'bg-purple-950/20 border border-purple-900/25 backdrop-blur-md shadow-2xl',
         chipClass: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/20',
         competencyClass: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/25',
         roleColor: isLight ? 'text-[#701a75]' : 'text-pink-300'
@@ -116,7 +117,7 @@ export const SoluperProfile = ({ soluper, theme, onBack }) => {
         accentColor: 'border-yellow-500/70',
         innerBorder: 'border-yellow-600/20',
         glowColor: 'rgba(234, 179, 8, 0.25)',
-        cardClass: 'bg-amber-955/10 border border-amber-900/25 backdrop-blur-md shadow-2xl',
+        cardClass: 'bg-amber-950/20 border border-amber-900/25 backdrop-blur-md shadow-2xl',
         chipClass: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/20',
         competencyClass: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/25',
         roleColor: isLight ? 'text-amber-800' : 'text-yellow-400'
@@ -134,10 +135,10 @@ export const SoluperProfile = ({ soluper, theme, onBack }) => {
         accentColor: 'border-amber-400/60',
         innerBorder: 'border-emerald-500/20',
         glowColor: 'rgba(16, 185, 129, 0.25)',
-        cardClass: 'bg-emerald-955/10 border border-emerald-900/25 backdrop-blur-md shadow-2xl',
+        cardClass: 'bg-emerald-950/20 border border-emerald-900/25 backdrop-blur-md shadow-2xl',
         chipClass: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/20',
         competencyClass: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/25',
-        roleColor: isLight ? 'text-[#065f46]' : 'text-emerald-350'
+        roleColor: isLight ? 'text-[#065f46]' : 'text-emerald-300'
       };
     }
 
@@ -152,7 +153,7 @@ export const SoluperProfile = ({ soluper, theme, onBack }) => {
         accentColor: 'border-pink-400/70',
         innerBorder: 'border-pink-500/20',
         glowColor: 'rgba(236, 72, 153, 0.25)',
-        cardClass: 'bg-purple-955/10 border border-purple-900/25 backdrop-blur-md shadow-2xl',
+        cardClass: 'bg-purple-950/20 border border-purple-900/25 backdrop-blur-md shadow-2xl',
         chipClass: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/20',
         competencyClass: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/25',
         roleColor: isLight ? 'text-[#701a75]' : 'text-pink-300'
@@ -181,9 +182,9 @@ export const SoluperProfile = ({ soluper, theme, onBack }) => {
     return {
       headerGradient: 'from-zinc-900 via-stone-900 to-neutral-950',
       accentBorder: 'border-zinc-700/60',
-      textAccent: 'text-zinc-350',
+      textAccent: 'text-zinc-300',
       bgAccent: 'bg-zinc-700/10',
-      badgeColor: 'bg-zinc-700/30 border-zinc-650/45 text-zinc-300',
+      badgeColor: 'bg-zinc-700/30 border-zinc-600/50 text-zinc-300',
       badgeText: '⭐ Lead',
       accentColor: 'border-zinc-500/60',
       innerBorder: 'border-zinc-700/20',
@@ -196,15 +197,16 @@ export const SoluperProfile = ({ soluper, theme, onBack }) => {
   };
 
   const profDesign = getProfileDesign();
-  const bgClass = theme === 'bot' ? 'bg-black/95 border-green-900' : (theme === 'light' ? 'bg-white/95 border-slate-200' : 'bg-slate-955/95 border-slate-800');
+  const bgClass = theme === 'bot' ? 'bg-black/95 border-green-900' : (theme === 'light' ? 'bg-white/95 border-slate-200' : 'bg-slate-950/95 border-slate-800');
   const textClass = theme === 'bot' ? 'text-green-400 font-mono' : (theme === 'light' ? 'text-slate-900' : 'text-white');
   const subTextClass = theme === 'bot' ? 'text-green-700 font-mono' : (theme === 'light' ? 'text-slate-500' : 'text-slate-400');
+  const backHoverClass = theme === 'bot' ? 'hover:text-green-300' : (theme === 'light' ? 'hover:text-[#8a6500]' : 'hover:text-[#D4AF37]');
   const cardClass = theme === 'bot' ? 'bg-black/80 border border-green-800 backdrop-blur-md font-mono' : profDesign.cardClass;
 
   return (
     <div className="min-h-screen pt-24 pb-12 px-6 relative z-10 animate-[fade-in_0.6s_ease-out]">
       <div className="max-w-5xl mx-auto">
-        <button onClick={onBack} className={`mb-8 flex items-center gap-2 ${subTextClass} hover:${theme === 'bot' ? 'text-green-300' : (theme === 'light' ? 'text-[#8a6500]' : 'text-[#D4AF37]')} transition-colors bg-transparent font-bold`}><ArrowLeft className="w-5 h-5" /> Back to Team</button>
+        <button onClick={onBack} className={`mb-8 flex items-center gap-2 ${subTextClass} ${backHoverClass} transition-colors bg-transparent font-bold`}><ArrowLeft className="w-5 h-5" /> Back to Team</button>
 
         <div className={`rounded-3xl overflow-hidden border ${theme === 'bot' ? 'border-green-900 rounded-none' : 'border-slate-800'} ${bgClass} backdrop-blur-xl shadow-2xl`}>
           {/* Header Banner */}
@@ -270,7 +272,9 @@ export const SoluperProfile = ({ soluper, theme, onBack }) => {
                   {/* Buttons */}
                   <div className="flex gap-3 flex-shrink-0">
                     <button
-                      className={`px-5 py-2.5 rounded-full font-black text-xs uppercase tracking-wider transition-all duration-355 hover:scale-105 active:scale-95 flex items-center gap-2 shadow-md ${theme === 'bot'
+                      type="button"
+                      onClick={scrollToContact}
+                      className={`px-5 py-2.5 rounded-full font-black text-xs uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 flex items-center gap-2 shadow-md ${theme === 'bot'
                         ? 'bg-black border border-green-500 text-green-400 font-mono rounded-none'
                         : (theme === 'light'
                           ? 'bg-[#8a6500] hover:bg-[#705200] text-white border-[#8a6500] hover:shadow-[0_0_15px_rgba(138,101,0,0.4)]'
@@ -283,7 +287,7 @@ export const SoluperProfile = ({ soluper, theme, onBack }) => {
 
                     <button
                       onClick={() => setView(view === 'overview' ? 'achievements' : 'overview')}
-                      className={`px-5 py-2.5 rounded-full font-black text-xs uppercase tracking-wider transition-all duration-355 hover:scale-105 active:scale-95 flex items-center gap-2 border shadow-sm ${theme === 'bot'
+                      className={`px-5 py-2.5 rounded-full font-black text-xs uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 flex items-center gap-2 border shadow-sm ${theme === 'bot'
                         ? 'bg-black border border-green-500 text-green-400 font-mono rounded-none'
                         : (view === 'achievements'
                           ? (theme === 'light' ? 'bg-[#8a6500] hover:bg-[#705200] text-white border-[#8a6500] hover:shadow-[0_0_15px_rgba(138,101,0,0.25)]' : 'bg-[#D4AF37] hover:bg-[#c59f2e] text-black border-[#D4AF37] hover:shadow-[0_0_15px_rgba(212,175,55,0.25)]')
@@ -356,20 +360,20 @@ export const SoluperProfile = ({ soluper, theme, onBack }) => {
 
                       {/* Info Grid */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-                        <div className={`p-4 rounded-xl border ${theme === 'bot' ? 'border-green-900 bg-green-900/10' : (theme === 'light' ? 'bg-slate-50 border-slate-250 border-slate-200' : 'bg-slate-800/40 border-slate-700/40')}`}>
+                        <div className={`p-4 rounded-xl border ${theme === 'bot' ? 'border-green-900 bg-green-900/10' : (theme === 'light' ? 'bg-slate-50 border-slate-200' : 'bg-slate-800/40 border-slate-700/40')}`}>
                           <div className={`text-xs uppercase tracking-wider mb-1 ${theme === 'bot' ? 'text-green-700 font-mono' : 'text-slate-400/95 font-bold'}`}>Location</div>
                           <div className={`font-semibold flex items-center gap-2 ${textClass}`}><MapPin className={`w-4 h-4 ${theme === 'light' ? 'text-[#8a6500]' : 'text-[#D4AF37]'}`} /> {soluper.location}</div>
                         </div>
-                        <div className={`p-4 rounded-xl border ${theme === 'bot' ? 'border-green-900 bg-green-900/10' : (theme === 'light' ? 'bg-slate-50 border-slate-250 border-slate-200' : 'bg-slate-800/40 border-slate-700/40')}`}>
+                        <div className={`p-4 rounded-xl border ${theme === 'bot' ? 'border-green-900 bg-green-900/10' : (theme === 'light' ? 'bg-slate-50 border-slate-200' : 'bg-slate-800/40 border-slate-700/40')}`}>
                           <div className={`text-xs uppercase tracking-wider mb-1 ${theme === 'bot' ? 'text-green-700 font-mono' : 'text-slate-400/95 font-bold'}`}>Department</div>
                           <div className={`font-semibold flex items-center gap-2 ${textClass}`}><Briefcase className={`w-4 h-4 ${theme === 'light' ? 'text-[#8a6500]' : 'text-[#D4AF37]'}`} /> {soluper.category}</div>
                         </div>
-                        <div className={`p-4 rounded-xl border ${theme === 'bot' ? 'border-green-900 bg-green-900/10' : (theme === 'light' ? 'bg-slate-50 border-slate-250 border-slate-200' : 'bg-slate-800/40 border-slate-700/40')}`}>
+                        <div className={`p-4 rounded-xl border ${theme === 'bot' ? 'border-green-900 bg-green-900/10' : (theme === 'light' ? 'bg-slate-50 border-slate-200' : 'bg-slate-800/40 border-slate-700/40')}`}>
                           <div className={`text-xs uppercase tracking-wider mb-1 ${theme === 'bot' ? 'text-green-700 font-mono' : 'text-slate-400/95 font-bold'}`}>Join Date</div>
                           <div className={`font-semibold flex items-center gap-2 ${textClass}`}><Calendar className={`w-4 h-4 ${theme === 'light' ? 'text-[#8a6500]' : 'text-[#D4AF37]'}`} /> {soluper.joined}</div>
                         </div>
-                        <div className={`p-4 rounded-xl border ${theme === 'bot' ? 'border-green-900 bg-green-900/10' : (theme === 'light' ? 'bg-slate-50 border-slate-250 border-slate-200' : 'bg-slate-800/40 border-slate-700/40')}`}>
-                          <div className={`text-xs uppercase tracking-wider mb-1 ${theme === 'bot' ? 'text-green-700' : 'text-slate-450 font-bold'}`}>Status</div>
+                        <div className={`p-4 rounded-xl border ${theme === 'bot' ? 'border-green-900 bg-green-900/10' : (theme === 'light' ? 'bg-slate-50 border-slate-200' : 'bg-slate-800/40 border-slate-700/40')}`}>
+                          <div className={`text-xs uppercase tracking-wider mb-1 ${theme === 'bot' ? 'text-green-700' : 'text-slate-400 font-bold'}`}>Status</div>
                           <div className={`font-semibold flex items-center gap-2 ${textClass}`}>
                             {soluper.status === 'Active' ? <UserCheck className="w-4 h-4 text-green-500" /> : <UserMinus className="w-4 h-4 text-gray-500" />}
                             {soluper.status === 'Active' ? 'Active Soluper' : 'Past Soluper'}
@@ -381,35 +385,39 @@ export const SoluperProfile = ({ soluper, theme, onBack }) => {
                       <div className="mb-6">
                         <div className={`text-xs uppercase tracking-wider mb-2.5 ${theme === 'bot' ? 'text-green-700 font-mono' : 'text-slate-400/95 font-bold'}`}>Social Profiles</div>
                         <div className="flex flex-wrap gap-3">
-                          <a
-                            href={soluper.social?.linkedin || '#'}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={`px-4 py-2 rounded-xl border text-xs font-bold flex items-center gap-2.5 transition-all duration-300 hover:scale-105 active:scale-95 ${theme === 'bot'
-                              ? 'border-green-700 bg-green-900/20 text-green-400 hover:bg-green-900/40'
-                              : (theme === 'light' ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800 hover:border-blue-400' : 'bg-slate-800/60 hover:bg-slate-700/80 border-slate-700 text-white hover:border-blue-400')
-                              }`}
-                          >
-                            <Linkedin className="w-4 h-4 text-blue-500" />
-                            <span>LinkedIn Profile</span>
-                            <ExternalLink className="w-3.5 h-3.5 opacity-60 ml-1" />
-                          </a>
+                          {isValidExternalUrl(soluper.social?.linkedin) && (
+                            <a
+                              href={soluper.social.linkedin}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`px-4 py-2 rounded-xl border text-xs font-bold flex items-center gap-2.5 transition-all duration-300 hover:scale-105 active:scale-95 ${theme === 'bot'
+                                ? 'border-green-700 bg-green-900/20 text-green-400 hover:bg-green-900/40'
+                                : (theme === 'light' ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800 hover:border-blue-400' : 'bg-slate-800/60 hover:bg-slate-700/80 border-slate-700 text-white hover:border-blue-400')
+                                }`}
+                            >
+                              <Linkedin className="w-4 h-4 text-blue-500" />
+                              <span>LinkedIn Profile</span>
+                              <ExternalLink className="w-3.5 h-3.5 opacity-60 ml-1" />
+                            </a>
+                          )}
 
-                          <a
-                            href={soluper.social?.github || '#'}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={`px-4 py-2 rounded-xl border text-xs font-bold flex items-center gap-2.5 transition-all duration-300 hover:scale-105 active:scale-95 ${theme === 'bot'
-                              ? 'border-green-700 bg-green-900/20 text-green-400 hover:bg-green-900/40'
-                              : (theme === 'light' ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800 hover:border-amber-400' : 'bg-slate-800/60 hover:bg-slate-700/80 border-slate-700 text-white hover:border-amber-400')
-                              }`}
-                          >
-                            <Github className={`w-4 h-4 ${theme === 'light' ? 'text-slate-900' : 'text-white'}`} />
-                            <span>GitHub Profile</span>
-                            <ExternalLink className="w-3.5 h-3.5 opacity-60 ml-1" />
-                          </a>
+                          {isValidExternalUrl(soluper.social?.github) && (
+                            <a
+                              href={soluper.social.github}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`px-4 py-2 rounded-xl border text-xs font-bold flex items-center gap-2.5 transition-all duration-300 hover:scale-105 active:scale-95 ${theme === 'bot'
+                                ? 'border-green-700 bg-green-900/20 text-green-400 hover:bg-green-900/40'
+                                : (theme === 'light' ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800 hover:border-amber-400' : 'bg-slate-800/60 hover:bg-slate-700/80 border-slate-700 text-white hover:border-amber-400')
+                                }`}
+                            >
+                              <Github className={`w-4 h-4 ${theme === 'light' ? 'text-slate-900' : 'text-white'}`} />
+                              <span>GitHub Profile</span>
+                              <ExternalLink className="w-3.5 h-3.5 opacity-60 ml-1" />
+                            </a>
+                          )}
 
-                          {soluper.social?.twitter && soluper.social.twitter !== '#' && (
+                          {isValidExternalUrl(soluper.social?.twitter) && (
                             <a
                               href={soluper.social.twitter}
                               target="_blank"
@@ -424,6 +432,14 @@ export const SoluperProfile = ({ soluper, theme, onBack }) => {
                               <ExternalLink className="w-3.5 h-3.5 opacity-60 ml-1" />
                             </a>
                           )}
+
+                          {!isValidExternalUrl(soluper.social?.linkedin) &&
+                            !isValidExternalUrl(soluper.social?.github) &&
+                            !isValidExternalUrl(soluper.social?.twitter) && (
+                              <span className={`text-xs italic ${subTextClass}`}>
+                                Social profiles not linked yet.
+                              </span>
+                            )}
                         </div>
                       </div>
 

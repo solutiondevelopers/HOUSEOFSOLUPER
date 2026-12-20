@@ -102,7 +102,7 @@ export const Navbar = ({ theme, toggleTheme, onNavigate }) => {
                 return <button key={link.id} onClick={() => onNavigate(link.path)} className={getNavButtonStyle(link)}><Icon className={`w-3.5 h-3.5 ${theme === 'bot' && active ? 'animate-pulse' : ''}`} /><span>{link.name}</span></button>;
               })}
             </div>
-            <button onClick={toggleTheme} className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-[11px] font-bold border transition-all shadow-sm ${theme === 'bot' ? 'border-green-800 text-green-700 hover:border-green-500 hover:bg-green-950/30 rounded-none' : (theme === 'light' ? 'bg-white border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300 hover:shadow-md' : 'bg-slate-850 border-slate-700 text-slate-300 hover:text-white hover:border-slate-600 hover:shadow-lg hover:shadow-amber-500/10')}`}>{getThemeIcon()}{getThemeLabel()}</button>
+            <button onClick={toggleTheme} className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-[11px] font-bold border transition-all shadow-sm ${theme === 'bot' ? 'border-green-800 text-green-700 hover:border-green-500 hover:bg-green-950/30 rounded-none' : (theme === 'light' ? 'bg-white border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300 hover:shadow-md' : 'bg-slate-800 border-slate-700 text-slate-300 hover:text-white hover:border-slate-600 hover:shadow-lg hover:shadow-amber-500/10')}`}>{getThemeIcon()}{getThemeLabel()}</button>
             <button
               onClick={() => onNavigate(portalPath)}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[11px] font-bold border transition-all shadow-sm ${theme === 'bot'

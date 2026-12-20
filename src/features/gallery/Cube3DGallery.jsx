@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Trophy, Target, GraduationCap, Users, Sparkles, Medal, RotateCw, ChevronRight, MapPin, Calendar } from 'lucide-react';
 
-export const Cube3DGallery = ({ theme }) => {
+export const Cube3DGallery = ({ theme, onClick }) => {
   const [rotation, setRotation] = useState({ x: -15, y: 25 });
   const [isDragging, setIsDragging] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -545,10 +545,19 @@ export const Cube3DGallery = ({ theme }) => {
                 <span>Unit: <strong className={theme === 'bot' ? 'text-green-400' : 'text-slate-200'}>{activeFace.team}</strong></span>
               </div>
 
-              <div className="text-[10px] font-mono text-slate-400 flex items-center gap-1.5 bg-black/20 px-2.5 py-1 rounded-full border border-white/5">
+              <button
+                type="button"
+                onClick={onClick}
+                className={`text-[10px] font-mono flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-colors ${theme === 'bot'
+                  ? 'bg-black/60 border-green-700 text-green-400 hover:border-green-400'
+                  : (theme === 'light'
+                    ? 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
+                    : 'bg-black/20 border-white/10 text-slate-300 hover:border-amber-400/50 hover:text-amber-300')
+                }`}
+              >
                 <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-                REALTIME DETECTOR ACTIVE
-              </div>
+                REGISTRY STATS // VIEW LOGS
+              </button>
             </div>
 
           </div>

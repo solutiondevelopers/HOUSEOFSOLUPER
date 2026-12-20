@@ -7,25 +7,30 @@ export const LoadingScreen = ({ theme, onComplete, toggleTheme }) => {
   const [isFading, setIsFading] = useState(false);
 
   useEffect(() => {
-    // Organic loading simulation with random acceleration
+    // Fast loading progression with smooth fade-out
     let current = 0;
+    let fadeTimer;
+    let completeTimer;
     const interval = setInterval(() => {
-      // Random increment between 1 and 5
-      const increment = Math.random() * 4 + 1;
+      const increment = Math.random() * 14 + 10;
       current += increment;
 
       if (current >= 100) {
         current = 100;
         clearInterval(interval);
-        setTimeout(() => {
+        fadeTimer = setTimeout(() => {
           setIsFading(true);
-          setTimeout(onComplete, 800);
-        }, 600);
+          completeTimer = setTimeout(onComplete, 350);
+        }, 180);
       }
       setProgress(current);
-    }, 100);
+    }, 50);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      if (fadeTimer) clearTimeout(fadeTimer);
+      if (completeTimer) clearTimeout(completeTimer);
+    };
   }, [onComplete]);
 
   // Dynamic Glamorous Gradients based on Theme
@@ -44,7 +49,16 @@ export const LoadingScreen = ({ theme, onComplete, toggleTheme }) => {
   const bgClass = theme === 'bot' ? 'bg-black' : (theme === 'light' ? 'bg-slate-50' : 'bg-slate-950');
 
   return (
-    <div className={`fixed inset-0 z-[100] flex flex-col items-center justify-center transition-all duration-1000 ${bgClass} ${isFading ? 'opacity-0 scale-105 pointer-events-none' : 'opacity-100 scale-100'}`}>
+    <div className={`fixed inset-0 z-[100] flex flex-col items-center justify-center transition-all duration-500 ${bgClass} ${isFading ? 'opacity-0 scale-105 pointer-events-none' : 'opacity-100 scale-100'}`}>
+
+      {/* Skip Intro Button */}
+      <button
+        type="button"
+        onClick={onComplete}
+        className={`absolute top-8 left-8 px-3.5 py-2 rounded-full text-[11px] font-bold uppercase tracking-wider transition-all duration-300 z-[110] backdrop-blur-md border ${theme === 'bot' ? 'bg-black/50 border-green-500/30 text-green-400 hover:border-green-400 font-mono rounded-none' : 'bg-white/10 border-slate-500/20 text-slate-500 hover:text-amber-500 hover:border-amber-500/40'}`}
+      >
+        Skip Intro
+      </button>
 
       {/* Theme Toggle in Corner */}
       <button onClick={toggleTheme} className={`absolute top-8 right-8 p-3 rounded-full transition-all duration-300 z-[110] flex items-center gap-2 group backdrop-blur-md border ${theme === 'bot' ? 'bg-black/50 border-green-500/30 text-green-500' : 'bg-white/10 border-slate-500/20 text-slate-500'}`}>

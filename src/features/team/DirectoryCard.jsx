@@ -1,5 +1,6 @@
 import React from 'react';
 import { Github, Linkedin } from 'lucide-react';
+import { isValidExternalUrl } from '../../shared/utils/navigation';
 
 export const DirectoryCard = ({ soluper, theme, onClick }) => {
   const getDesign = () => {
@@ -10,7 +11,7 @@ export const DirectoryCard = ({ soluper, theme, onClick }) => {
       return {
         bg: theme === 'bot'
           ? 'bg-black border-zinc-800 text-zinc-500 font-mono'
-          : 'bg-gradient-to-b from-zinc-900 via-neutral-900 to-black text-slate-350 shadow-[0_15px_30px_rgba(0,0,0,0.5)]',
+          : 'bg-gradient-to-b from-zinc-900 via-neutral-900 to-black text-slate-300 shadow-[0_15px_30px_rgba(0,0,0,0.5)]',
         border: 'border-zinc-800/80',
         glow: 'shadow-[inset_0_0_20px_rgba(255,255,255,0.02)]',
         badge: '🩶 Core Soluper',
@@ -71,7 +72,7 @@ export const DirectoryCard = ({ soluper, theme, onClick }) => {
         glow: 'shadow-[inset_0_0_30px_rgba(148,163,184,0.18)]',
         badge: '🚀 Tech Lead',
         badgeColor: 'bg-slate-500/20 border-slate-400/40 text-slate-300',
-        accentColor: 'border-slate-350/70 border-slate-300/70',
+        accentColor: 'border-slate-300/70',
         innerBorder: 'border-slate-400/25'
       };
     }
@@ -153,13 +154,15 @@ export const DirectoryCard = ({ soluper, theme, onClick }) => {
       border: 'border-zinc-700/60',
       glow: 'shadow-[inset_0_0_25px_rgba(255,255,255,0.03)]',
       badge: `⭐ Lead`,
-      badgeColor: 'bg-zinc-700/30 border-zinc-650/45 text-zinc-300',
+      badgeColor: 'bg-zinc-700/30 border-zinc-600/50 text-zinc-300',
       accentColor: 'border-zinc-500/60',
       innerBorder: 'border-zinc-700/20'
     };
   };
 
   const design = getDesign();
+  const hasLinkedIn = isValidExternalUrl(soluper.social?.linkedin);
+  const hasGitHub = isValidExternalUrl(soluper.social?.github);
 
   return (
     <div
@@ -204,7 +207,7 @@ export const DirectoryCard = ({ soluper, theme, onClick }) => {
               <img
                 src={soluper.image}
                 alt={soluper.name}
-                className="w-full h-full object-cover transition-transform duration-750 group-hover:scale-[1.08]"
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.08]"
               />
             </div>
           </div>
@@ -220,36 +223,42 @@ export const DirectoryCard = ({ soluper, theme, onClick }) => {
       {/* Information Section / Glassmorphism Panel */}
       <div className="relative z-10 w-full text-center mt-3 pb-1 flex flex-col items-center flex-1 justify-end">
         {/* Social Icons (LinkedIn & GitHub circular buttons) */}
-        <div className="flex items-center justify-center gap-3 my-3 relative z-20">
-          <a
-            href={soluper.social?.linkedin || '#'}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-300 hover:scale-110 active:scale-95 ${theme === 'bot'
-              ? 'bg-black border-green-700 text-green-400 hover:bg-green-950 hover:border-green-400'
-              : 'bg-white/10 border-white/25 text-white/90 hover:bg-white/20 hover:text-white hover:border-amber-400 hover:shadow-[0_0_14px_rgba(245,158,11,0.4)]'
-              }`}
-            aria-label={`${soluper.name}'s LinkedIn`}
-            title="LinkedIn Profile"
-          >
-            <Linkedin className="w-5 h-5" />
-          </a>
-          <a
-            href={soluper.social?.github || '#'}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-300 hover:scale-110 active:scale-95 ${theme === 'bot'
-              ? 'bg-black border-green-700 text-green-400 hover:bg-green-950 hover:border-green-400'
-              : 'bg-white/10 border-white/25 text-white/90 hover:bg-white/20 hover:text-white hover:border-amber-400 hover:shadow-[0_0_14px_rgba(245,158,11,0.4)]'
-              }`}
-            aria-label={`${soluper.name}'s GitHub`}
-            title="GitHub Profile"
-          >
-            <Github className="w-5 h-5" />
-          </a>
-        </div>
+        {(hasLinkedIn || hasGitHub) && (
+          <div className="flex items-center justify-center gap-3 my-3 relative z-20">
+            {hasLinkedIn && (
+              <a
+                href={soluper.social.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-300 hover:scale-110 active:scale-95 ${theme === 'bot'
+                  ? 'bg-black border-green-700 text-green-400 hover:bg-green-950 hover:border-green-400'
+                  : 'bg-white/10 border-white/25 text-white/90 hover:bg-white/20 hover:text-white hover:border-amber-400 hover:shadow-[0_0_14px_rgba(245,158,11,0.4)]'
+                  }`}
+                aria-label={`${soluper.name}'s LinkedIn`}
+                title="LinkedIn Profile"
+              >
+                <Linkedin className="w-5 h-5" />
+              </a>
+            )}
+            {hasGitHub && (
+              <a
+                href={soluper.social.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-300 hover:scale-110 active:scale-95 ${theme === 'bot'
+                  ? 'bg-black border-green-700 text-green-400 hover:bg-green-950 hover:border-green-400'
+                  : 'bg-white/10 border-white/25 text-white/90 hover:bg-white/20 hover:text-white hover:border-amber-400 hover:shadow-[0_0_14px_rgba(245,158,11,0.4)]'
+                  }`}
+                aria-label={`${soluper.name}'s GitHub`}
+                title="GitHub Profile"
+              >
+                <Github className="w-5 h-5" />
+              </a>
+            )}
+          </div>
+        )}
 
         {/* Member Name */}
         <h4 className={`text-xl sm:text-[21px] font-black tracking-tight transition-colors ${theme === 'bot' ? 'text-green-400 font-mono group-hover:text-green-300' : 'text-white'

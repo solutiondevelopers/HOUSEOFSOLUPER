@@ -75,7 +75,7 @@ export const GalleryPage = ({ theme }) => {
                   setSelectedAlbum(item);
                   setIsLightboxOpen(true);
                 }}
-                className={`group relative overflow-hidden rounded-[24px] ${cardClass} ${item.sizeClass} hover:-translate-y-2 transition-all duration-350 cursor-pointer shadow-lg hover:shadow-2xl`}
+                className={`group relative overflow-hidden rounded-[24px] ${cardClass} ${item.sizeClass} hover:-translate-y-2 transition-all duration-300 cursor-pointer shadow-lg hover:shadow-2xl`}
               >
                 {/* Image cover with zoom */}
                 <div className="absolute inset-0 bg-slate-900 z-0">
@@ -130,9 +130,9 @@ export const GalleryPage = ({ theme }) => {
 
         {/* Featured Hero Section */}
         <div className="mb-16 animate-[fade-in_0.6s_ease-out]">
-          <div className={`relative overflow-hidden rounded-[24px] border transition-all duration-350 ${theme === 'bot'
+          <div className={`relative overflow-hidden rounded-[24px] border transition-all duration-300 ${theme === 'bot'
             ? 'bg-black/90 border-green-900'
-            : (theme === 'light' ? 'bg-white border-slate-200 shadow-xl' : 'bg-slate-900/90 border-slate-850')
+            : (theme === 'light' ? 'bg-white border-slate-200 shadow-xl' : 'bg-slate-900/90 border-slate-800')
             }`}>
             <div className="grid grid-cols-1 lg:grid-cols-12">
               {/* Image banner */}
@@ -161,7 +161,7 @@ export const GalleryPage = ({ theme }) => {
                   {featuredAlbum.title}
                 </h2>
 
-                <p className={`text-sm leading-relaxed mb-6 ${theme === 'bot' ? 'text-green-700 font-mono' : (theme === 'light' ? 'text-slate-650' : 'text-slate-400')
+                <p className={`text-sm leading-relaxed mb-6 ${theme === 'bot' ? 'text-green-700 font-mono' : (theme === 'light' ? 'text-slate-600' : 'text-slate-400')
                   }`}>
                   {featuredAlbum.desc}
                 </p>

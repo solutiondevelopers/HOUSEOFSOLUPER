@@ -11,8 +11,8 @@ export const DevBot = ({ theme }) => {
     setMessages(prev => [...prev, { type: 'user', text: input }]);
     setInput("");
     setTimeout(() => {
-      let botText = "I'm focusing on the code right now. Contact the team for more info!";
-      if (input.toLowerCase().includes('hire') || input.toLowerCase().includes('contact')) botText = "You can reach us via the Contact form below or email us directly at hello@solutiondevs.com";
+      let botText = "I'm focusing on the code right now. Try Domain Mentor on the bottom-left or contact the team below!";
+      if (input.toLowerCase().includes('hire') || input.toLowerCase().includes('contact')) botText = "You can reach us via the Contact form below or email us directly at hello@solutiondevelopers.com";
       else if (input.toLowerCase().includes('tech')) botText = "We specialize in React, Node.js, Python, Go, and Cloud Native technologies.";
       setMessages(prev => [...prev, { type: 'bot', text: botText }]);
     }, 800);

@@ -78,7 +78,7 @@ export const JourneyTimeline = ({ theme }) => {
             <div key={idx} className="flex flex-col sm:flex-row items-start sm:justify-between relative group">
               {/* Timeline dot */}
               <div
-                className={`absolute left-4 md:left-1/2 top-1.5 w-6 h-6 rounded-full border-2 -translate-x-1/2 flex items-center justify-center z-10 transition-all duration-300 group-hover:scale-115 ${theme === 'bot'
+                className={`absolute left-4 md:left-1/2 top-1.5 w-6 h-6 rounded-full border-2 -translate-x-1/2 flex items-center justify-center z-10 transition-all duration-300 group-hover:scale-110 ${theme === 'bot'
                   ? 'border-green-500 bg-black text-green-500 shadow-[0_0_10px_rgba(34,197,94,0.5)]'
                   : (theme === 'light'
                     ? 'border-amber-600 bg-white text-amber-600 shadow-md'
@@ -108,7 +108,7 @@ export const JourneyTimeline = ({ theme }) => {
                   {isEven && <IconComponent className="w-4 h-4 text-amber-500 flex-shrink-0" />}
                 </h4>
 
-                <p className={`mt-2 text-sm leading-relaxed ${theme === 'bot' ? 'text-green-700 font-mono' : (theme === 'light' ? 'text-slate-650' : 'text-slate-455')
+                <p className={`mt-2 text-sm leading-relaxed ${theme === 'bot' ? 'text-green-700 font-mono' : (theme === 'light' ? 'text-slate-600' : 'text-slate-400')
                   }`}>
                   {evt.desc}
                 </p>

@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Loader2 } from 'lucide-react';
 
 import { useTheme } from './shared/hooks/useTheme';
 import { GlobalStyles } from './shared/styles/GlobalStyles';
@@ -13,23 +13,53 @@ import { Navbar } from './features/layout/Navbar';
 import { Footer } from './features/layout/Footer';
 
 import { HomePage } from './features/home/HomePage';
-import { TeamPage } from './features/team/TeamPage';
-import { SoluperProfile } from './features/team/SoluperProfile';
 import { SOLUPERS_DATA } from './features/team/data/solupersData';
-import { ProjectsPage } from './features/projects/ProjectsPage';
-import { GalleryPage } from './features/gallery/GalleryPage';
-import { LegacyMapPage } from './features/legacy/LegacyMapPage';
-import { EventsPage } from './features/events/EventsPage';
-import { CollaborationsPage } from './features/collaborations/CollaborationsPage';
 import { DevBot } from './features/devbot/DevBot';
 import MentorshipChatbot from './features/mentorship/MentorshipChatbot';
 
-import LoginPage from './features/auth/LoginPage';
-import MemberDashboard from './features/auth/MemberDashboard';
-import AdminDashboard from './features/auth/AdminDashboard';
 import { PortalGuard } from './features/auth/RouteGuards';
 import { AuthProvider } from './context/AuthContext';
 import { useAuth } from './context/authState';
+
+const TeamPage = lazy(() => import('./features/team/TeamPage').then((m) => ({ default: m.TeamPage })));
+const SoluperProfile = lazy(() => import('./features/team/SoluperProfile').then((m) => ({ default: m.SoluperProfile })));
+const ProjectsPage = lazy(() => import('./features/projects/ProjectsPage').then((m) => ({ default: m.ProjectsPage })));
+const GalleryPage = lazy(() => import('./features/gallery/GalleryPage').then((m) => ({ default: m.GalleryPage })));
+const LegacyMapPage = lazy(() => import('./features/legacy/LegacyMapPage').then((m) => ({ default: m.LegacyMapPage })));
+const EventsPage = lazy(() => import('./features/events/EventsPage').then((m) => ({ default: m.EventsPage })));
+const CollaborationsPage = lazy(() => import('./features/collaborations/CollaborationsPage').then((m) => ({ default: m.CollaborationsPage })));
+const LoginPage = lazy(() => import('./features/auth/LoginPage'));
+const MemberDashboard = lazy(() => import('./features/auth/MemberDashboard'));
+const AdminDashboard = lazy(() => import('./features/auth/AdminDashboard'));
+
+const INTRO_SEEN_KEY = 'solupers_intro_seen';
+
+function hasSeenIntro() {
+  try {
+    return typeof window !== 'undefined' && window.sessionStorage?.getItem(INTRO_SEEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markIntroSeen() {
+  try {
+    if (typeof window !== 'undefined') {
+      window.sessionStorage?.setItem(INTRO_SEEN_KEY, '1');
+    }
+  } catch {
+    // Ignore storage errors in restricted environments
+  }
+}
+
+const RouteFallback = ({ theme }) => (
+  <div className="min-h-[60vh] pt-28 flex items-center justify-center">
+    <div className={`flex items-center gap-2.5 text-sm font-semibold ${theme === 'bot' ? 'text-green-400 font-mono' : (theme === 'light' ? 'text-slate-600' : 'text-slate-300')}`}>
+      <Loader2 className="w-5 h-5 animate-spin text-amber-500" />
+      <span>Loading view...</span>
+    </div>
+  </div>
+);
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -64,7 +94,12 @@ function AppShell({ skipLoadingScreen = false }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [pageHistory, setPageHistory] = useState([]);
-  const [loading, setLoading] = useState(!skipLoadingScreen);
+  const [loading, setLoading] = useState(() => !skipLoadingScreen && location.pathname === '/' && !hasSeenIntro());
+
+  const handleLoadingComplete = () => {
+    markIntroSeen();
+    setLoading(false);
+  };
 
   const transitionToPath = (nextPath) => {
     // 1. Clean up and revert GSAP ScrollTriggers BEFORE unmounting to restore DOM hierarchy
@@ -151,7 +186,7 @@ function AppShell({ skipLoadingScreen = false }) {
     <div className={`min-h-screen transition-colors duration-500 overflow-x-hidden ${theme === 'bot' ? 'bg-black selection:bg-green-500/30' : (theme === 'light' ? 'bg-slate-50 selection:bg-amber-500/30' : 'bg-slate-950 selection:bg-amber-500/30')}`}>
       <GlobalStyles theme={theme} />
       <Background3D theme={theme} />
-      {loading && <LoadingScreen theme={theme} onComplete={() => setLoading(false)} toggleTheme={toggleTheme} />}
+      {loading && <LoadingScreen theme={theme} onComplete={handleLoadingComplete} toggleTheme={toggleTheme} />}
       {!loading && (
         <>
           <Navbar theme={theme} toggleTheme={toggleTheme} onNavigate={handleNavigate} />
@@ -175,6 +210,7 @@ function AppShell({ skipLoadingScreen = false }) {
                 </button>
               </div>
             )}
+            <Suspense fallback={<RouteFallback theme={theme} />}>
             <Routes>
               <Route path="/" element={<HomePage theme={theme} onNavigate={handleNavigate} />} />
               <Route path="/team" element={<TeamPage theme={theme} onSoluperClick={handleSoluperClick} />} />
@@ -213,6 +249,7 @@ function AppShell({ skipLoadingScreen = false }) {
               />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </Suspense>
           </main>
           <DevBot theme={theme} />
           <MentorshipChatbot theme={theme} authUser={user} />

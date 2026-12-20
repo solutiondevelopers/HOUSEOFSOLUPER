@@ -87,7 +87,7 @@ export const InitiativesSection = ({ theme }) => {
               key={item.id}
               className={`w-[290px] sm:w-[350px] flex-shrink-0 snap-start border backdrop-blur-md rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:scale-[1.01] ${theme === 'bot'
                 ? 'bg-black/90 border-green-900 rounded-none shadow-[0_0_15px_rgba(34,197,94,0.1)]'
-                : (theme === 'light' ? 'bg-white/90 border-slate-200 shadow-xl' : 'bg-slate-900/90 border-slate-850 shadow-2xl')
+                : (theme === 'light' ? 'bg-white/90 border-slate-200 shadow-xl' : 'bg-slate-900/90 border-slate-800 shadow-2xl')
                 }`}
             >
               <div>
@@ -111,7 +111,7 @@ export const InitiativesSection = ({ theme }) => {
                   <h3 className={`text-lg font-bold mb-2 ${theme === 'bot' ? 'text-green-400 font-mono' : (theme === 'light' ? 'text-slate-900' : 'text-white')}`}>
                     {item.title}
                   </h3>
-                  <p className={`text-xs leading-relaxed ${theme === 'bot' ? 'text-green-700 font-mono' : (theme === 'light' ? 'text-slate-650' : 'text-slate-400')}`}>
+                  <p className={`text-xs leading-relaxed ${theme === 'bot' ? 'text-green-700 font-mono' : (theme === 'light' ? 'text-slate-600' : 'text-slate-400')}`}>
                     {item.desc}
                   </p>
                 </div>

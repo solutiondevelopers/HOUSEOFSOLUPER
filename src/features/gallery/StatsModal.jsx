@@ -6,7 +6,7 @@ export const StatsModal = ({ isOpen, onClose, theme }) => {
 
   const bgClass = theme === 'bot'
     ? 'bg-black/95 border-green-950 text-green-400 font-mono rounded-none'
-    : (theme === 'light' ? 'bg-white border-slate-200 text-slate-900 rounded-3xl' : 'bg-slate-950/95 border-slate-850 text-white rounded-3xl');
+    : (theme === 'light' ? 'bg-white border-slate-200 text-slate-900 rounded-3xl' : 'bg-slate-950/95 border-slate-800 text-white rounded-3xl');
 
   const stats = [
     { label: "Achievements", value: "25+", desc: "Milestones & Trophies", icon: Trophy, color: "text-amber-500" },
@@ -82,7 +82,7 @@ export const StatsModal = ({ isOpen, onClose, theme }) => {
         </div>
 
         {/* Footer */}
-        <div className="text-center text-[10px] text-slate-650 font-mono">
+        <div className="text-center text-[10px] text-slate-500 font-mono">
           SECURE PROTOCOL // DB_VER_2.45 // SOLUTION DEVELOPERS
         </div>
       </div>
