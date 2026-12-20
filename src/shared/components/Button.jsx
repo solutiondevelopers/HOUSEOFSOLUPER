@@ -4,14 +4,14 @@ export const Button = ({ children, variant = 'primary', icon: Icon, theme, class
   const baseStyles = "relative px-6 py-3 font-bold transition-all duration-300 ease-out flex items-center justify-center gap-2 group cursor-pointer active:scale-95 focus:outline-none tracking-wide overflow-hidden";
 
   const lightStyles = {
-    primary: "bg-slate-900 text-white rounded-xl shadow-[0_10px_20px_-5px_rgba(15,23,42,0.3)] hover:shadow-[0_20px_30px_-5px_rgba(15,23,42,0.4)] hover:-translate-y-1",
+    primary: "bg-[#910000] hover:bg-[#750000] text-white rounded-xl shadow-[0_10px_20px_-5px_rgba(145,0,0,0.3)] hover:shadow-[0_20px_30px_-5px_rgba(145,0,0,0.4)] hover:-translate-y-1",
     secondary: "bg-white text-slate-700 border border-slate-200 rounded-xl shadow-sm hover:border-amber-500 hover:text-amber-600 hover:shadow-lg",
     outline: "border-2 border-slate-300 text-slate-600 hover:border-amber-600 hover:text-amber-600 rounded-lg bg-transparent"
   };
 
   const darkStyles = {
-    primary: "bg-[#580000] hover:bg-[#700000] text-white rounded-xl shadow-[0_0_20px_rgba(88,0,0,0.5)] hover:shadow-[0_0_35px_rgba(88,0,0,0.8)] border border-white/10 hover:-translate-y-1",
-    secondary: "bg-slate-800/80 backdrop-blur-md text-white border border-slate-700 rounded-xl hover:bg-slate-700 hover:border-[#580000] hover:shadow-[0_0_15px_rgba(88,0,0,0.4)]",
+    primary: "bg-[#910000] hover:bg-[#ad0000] text-white rounded-xl shadow-[0_0_20px_rgba(145,0,0,0.5)] hover:shadow-[0_0_35px_rgba(145,0,0,0.8)] hover:-translate-y-1",
+    secondary: "bg-slate-800/80 backdrop-blur-md text-white border border-slate-700 rounded-xl hover:bg-slate-700 hover:border-[#910000] hover:shadow-[0_0_15px_rgba(145,0,0,0.4)]",
     outline: "border-2 border-slate-600 text-slate-400 hover:border-white hover:text-white rounded-lg bg-transparent"
   };
 

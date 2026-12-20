@@ -3,13 +3,28 @@
 @tailwind utilities;
 
 .font-india {
-  font-family: 'Monoton', Georgia, serif;
+  font-family: 'Boldonse', system-ui, sans-serif;
   word-spacing: 0.3em;
 }
 
 .hero-india-text {
-  color: #580000;
-  -webkit-text-stroke: clamp(1px, 0.14vw, 2.5px) #886237;
+  color: #910000;
+  -webkit-text-stroke: clamp(1.5px, 0.25vw, 4px) #886237;
   paint-order: stroke fill;
   text-shadow: 0 2px 12px rgba(136, 98, 55, 0.35);
+}
+
+.hero-solve-text {
+  color: #886237;
+  -webkit-text-stroke: clamp(1.5px, 0.25vw, 4px) #910000;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 12px rgba(145, 0, 0, 0.35);
+}
+
+/* Slim #886237 outline across all #910000 buttons, pills, and solid accent boxes */
+.bg-amber-600,
+.bg-amber-600\/90,
+.bg-\[\#910000\] {
+  outline: 1.5px solid #886237;
+  outline-offset: 0px;
 }

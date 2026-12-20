@@ -87,11 +87,11 @@ export const Background3D = ({ theme }) => {
       // Bot mode: Matrix cyber cyan / green (0, 255, 204)
       const primaryRgb = theme === 'bot'
         ? '0, 255, 204'
-        : (theme === 'light' ? '51, 51, 51' : '88, 0, 0');
+        : (theme === 'light' ? '51, 51, 51' : '145, 0, 0');
 
       const secondaryRgb = theme === 'bot'
         ? '34, 197, 94'
-        : (theme === 'light' ? '88, 0, 0' : '79, 70, 229');
+        : (theme === 'light' ? '145, 0, 0' : '79, 70, 229');
 
       // Draw drifting particles
       particles.forEach(p => {

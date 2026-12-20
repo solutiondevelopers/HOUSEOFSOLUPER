@@ -27,7 +27,7 @@ export const DirectoryCard = ({ soluper, theme, onClick }) => {
           ? 'bg-black border-red-600 text-red-500 font-mono shadow-[0_0_20px_rgba(220,38,38,0.25)]'
           : 'bg-gradient-to-b from-red-950 via-red-900 to-rose-950 text-white shadow-[0_15px_35px_rgba(220,38,38,0.18)]',
         border: 'border-amber-500/50',
-        glow: 'shadow-[inset_0_0_30px_rgba(88,0,0,0.25)]',
+        glow: 'shadow-[inset_0_0_30px_rgba(145,0,0,0.25)]',
         badge: '👑 Founder',
         badgeColor: 'bg-amber-500/20 border-amber-500/40 text-amber-400',
         accentColor: 'border-amber-400/70',
@@ -38,8 +38,8 @@ export const DirectoryCard = ({ soluper, theme, onClick }) => {
     if (role.includes('architect')) {
       return {
         bg: theme === 'bot'
-          ? 'bg-black border-orange-500 text-orange-500 font-mono shadow-[0_0_20px_rgba(88,0,0,0.35)]'
-          : 'bg-gradient-to-b from-orange-950 via-amber-950 to-stone-900 text-white shadow-[0_15px_35px_rgba(88,0,0,0.25)]',
+          ? 'bg-black border-orange-500 text-orange-500 font-mono shadow-[0_0_20px_rgba(145,0,0,0.35)]'
+          : 'bg-gradient-to-b from-orange-950 via-amber-950 to-stone-900 text-white shadow-[0_15px_35px_rgba(145,0,0,0.25)]',
         border: 'border-yellow-500/50',
         glow: 'shadow-[inset_0_0_30px_rgba(234,179,8,0.18)]',
         badge: '🚀 Tech Architect',
@@ -55,7 +55,7 @@ export const DirectoryCard = ({ soluper, theme, onClick }) => {
           ? 'bg-black border-red-500 text-red-500 font-mono shadow-[0_0_25px_rgba(239,68,68,0.25)]'
           : 'bg-gradient-to-b from-red-950 via-red-900 to-rose-950 text-white shadow-[0_15px_35px_rgba(220,38,38,0.18)]',
         border: 'border-amber-500/50',
-        glow: 'shadow-[inset_0_0_30px_rgba(88,0,0,0.25)]',
+        glow: 'shadow-[inset_0_0_30px_rgba(145,0,0,0.25)]',
         badge: '👑 President',
         badgeColor: 'bg-amber-500/20 border-amber-500/40 text-amber-400',
         accentColor: 'border-amber-400/70',
@@ -139,7 +139,7 @@ export const DirectoryCard = ({ soluper, theme, onClick }) => {
           ? 'bg-black border-emerald-500 text-emerald-400 font-mono shadow-[0_0_20px_rgba(16,185,129,0.2)]'
           : 'bg-gradient-to-b from-slate-900 via-zinc-900 to-stone-950 text-white shadow-[0_15px_30px_rgba(0,0,0,0.5)]',
         border: 'border-amber-500/40',
-        glow: 'shadow-[inset_0_0_25px_rgba(88,0,0,0.2)]',
+        glow: 'shadow-[inset_0_0_25px_rgba(145,0,0,0.2)]',
         badge: '🌱 Jr. Soluper',
         badgeColor: 'bg-amber-500/20 border-amber-500/40 text-amber-300',
         accentColor: 'border-amber-400/60',
@@ -233,7 +233,7 @@ export const DirectoryCard = ({ soluper, theme, onClick }) => {
                 onClick={(e) => e.stopPropagation()}
                 className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-300 hover:scale-110 active:scale-95 ${theme === 'bot'
                   ? 'bg-black border-green-700 text-green-400 hover:bg-green-950 hover:border-green-400'
-                  : 'bg-white/10 border-white/25 text-white/90 hover:bg-white/20 hover:text-white hover:border-amber-400 hover:shadow-[0_0_14px_rgba(88,0,0,0.5)]'
+                  : 'bg-white/10 border-white/25 text-white/90 hover:bg-white/20 hover:text-white hover:border-amber-400 hover:shadow-[0_0_14px_rgba(145,0,0,0.5)]'
                   }`}
                 aria-label={`${soluper.name}'s LinkedIn`}
                 title="LinkedIn Profile"
@@ -249,7 +249,7 @@ export const DirectoryCard = ({ soluper, theme, onClick }) => {
                 onClick={(e) => e.stopPropagation()}
                 className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-300 hover:scale-110 active:scale-95 ${theme === 'bot'
                   ? 'bg-black border-green-700 text-green-400 hover:bg-green-950 hover:border-green-400'
-                  : 'bg-white/10 border-white/25 text-white/90 hover:bg-white/20 hover:text-white hover:border-amber-400 hover:shadow-[0_0_14px_rgba(88,0,0,0.5)]'
+                  : 'bg-white/10 border-white/25 text-white/90 hover:bg-white/20 hover:text-white hover:border-amber-400 hover:shadow-[0_0_14px_rgba(145,0,0,0.5)]'
                   }`}
                 aria-label={`${soluper.name}'s GitHub`}
                 title="GitHub Profile"

@@ -1,7 +1,7 @@
 import React from 'react';
 
 export const GlobalStyles = ({ theme }) => {
-  const scrollColor = theme === 'bot' ? '#22c55e' : '#580000';
+  const scrollColor = theme === 'bot' ? '#22c55e' : '#910000';
   const trackColor = theme === 'bot' ? '#000000' : (theme === 'light' ? '#f1f5f9' : '#0f172a');
 
   return (
@@ -17,7 +17,7 @@ export const GlobalStyles = ({ theme }) => {
         border-radius: 4px;
       }
       ::-webkit-scrollbar-thumb:hover {
-        background: ${theme === 'bot' ? '#16a34a' : '#580000'}; 
+        background: ${theme === 'bot' ? '#16a34a' : '#910000'}; 
       }
       .no-scrollbar::-webkit-scrollbar {
         display: none;
