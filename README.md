@@ -1,4 +1,4 @@
-# House of Solupers — Solution Developers Portal
+# House of Solupers — Solution Developer's Portal
 
 Official web platform for **Solution Developers (House of Solupers)**, built with React, Vite, Tailwind CSS, GSAP, Express, Prisma, and PostgreSQL. It provides username/password authentication with two server-enforced roles (`ADMIN` and `MEMBER`), Argon2id password hashes, and signed `HttpOnly` session cookies.
 
