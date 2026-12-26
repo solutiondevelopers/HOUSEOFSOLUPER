@@ -91,7 +91,7 @@ describe('Frontend Authentication & RBAC Routing', () => {
       'GET /api/auth/me': () => jsonResponse(401, { error: 'Authentication required.' }),
     });
 
-    renderAppAt('/', fetchMock);
+    renderAppAt('/about', fetchMock);
 
     const portalBtn = await screen.findByRole('button', { name: /^portal$/i });
     expect(screen.queryByText(/admin portal/i)).not.toBeInTheDocument();

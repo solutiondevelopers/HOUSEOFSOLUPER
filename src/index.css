@@ -7,6 +7,10 @@
   word-spacing: 0.3em;
 }
 
+.font-pt-serif {
+  font-family: 'PT Serif', Georgia, serif;
+}
+
 .hero-india-text {
   color: #910000;
   -webkit-text-stroke: clamp(1.5px, 0.25vw, 4px) #886237;

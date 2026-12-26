@@ -11,6 +11,7 @@ import { LoadingScreen } from './shared/components/LoadingScreen';
 
 import { Navbar } from './features/layout/Navbar';
 import { Footer } from './features/layout/Footer';
+import { WorkspaceShell } from './features/workspace/WorkspaceShell';
 
 import { HomePage } from './features/home/HomePage';
 import { SOLUPERS_DATA } from './features/team/data/solupersData';
@@ -44,7 +45,15 @@ const RouteFallback = ({ theme }) => (
 gsap.registerPlugin(ScrollTrigger);
 
 const PAGE_PATH_MAP = {
-  home: '/',
+  home: '/about',
+  about: '/about',
+  workspace: '/',
+  content: '/',
+  blogs: '/',
+  studio: '/studio',
+  joining: '/joining-portal',
+  community: '/community',
+  signin: '/signin',
   team: '/team',
   projects: '/projects',
   gallery: '/gallery',
@@ -58,6 +67,7 @@ const PAGE_PATH_MAP = {
 };
 
 const PORTAL_PATHS = new Set(['/login', '/member', '/admin']);
+const WORKSPACE_PATHS = new Set(['/', '/studio', '/joining-portal', '/community', '/signin']);
 
 const SoluperProfileRoute = ({ theme, onBack }) => {
   const { id } = useParams();
@@ -155,18 +165,38 @@ function AppShell({ skipLoadingScreen = false }) {
   };
 
   const isProfileRoute = location.pathname.startsWith('/team/');
+  const isWorkspaceRoute = WORKSPACE_PATHS.has(location.pathname);
   const showBackButton =
     !isProfileRoute &&
+    !isWorkspaceRoute &&
     !PORTAL_PATHS.has(location.pathname) &&
-    location.pathname !== '/' &&
+    location.pathname !== '/about' &&
     pageHistory.length > 0;
 
   return (
     <div className={`min-h-screen transition-colors duration-500 overflow-x-hidden ${theme === 'bot' ? 'bg-black selection:bg-green-500/30' : (theme === 'light' ? 'bg-slate-50 selection:bg-amber-500/30' : 'bg-slate-950 selection:bg-amber-500/30')}`}>
       <GlobalStyles theme={theme} />
-      <Background3D theme={theme} />
+      {!isWorkspaceRoute && <Background3D theme={theme} />}
       {loading && <LoadingScreen theme={theme} onComplete={handleLoadingComplete} toggleTheme={toggleTheme} />}
-      {!loading && (
+      {!loading && isWorkspaceRoute && (
+        <WorkspaceShell
+          theme={theme}
+          toggleTheme={toggleTheme}
+          onNavigate={handleNavigate}
+          activeSection={
+            location.pathname === '/studio'
+              ? 'studio'
+              : location.pathname === '/joining-portal'
+                ? 'joining'
+                : location.pathname === '/community'
+                  ? 'community'
+                  : location.pathname === '/signin'
+                    ? 'signin'
+                    : 'blogs'
+          }
+        />
+      )}
+      {!loading && !isWorkspaceRoute && (
         <>
           <Navbar theme={theme} toggleTheme={toggleTheme} onNavigate={handleNavigate} />
           <main className="relative z-10 animate-fade-in">
@@ -191,7 +221,7 @@ function AppShell({ skipLoadingScreen = false }) {
             )}
             <Suspense fallback={<RouteFallback theme={theme} />}>
             <Routes>
-              <Route path="/" element={<HomePage theme={theme} onNavigate={handleNavigate} />} />
+              <Route path="/about" element={<HomePage theme={theme} onNavigate={handleNavigate} />} />
               <Route path="/team" element={<TeamPage theme={theme} onSoluperClick={handleSoluperClick} />} />
               <Route
                 path="/team/:id"

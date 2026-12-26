@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Home, Users, Briefcase, Image, Activity, Trophy, Handshake, Sun, Bot, Moon, User, Menu, X } from 'lucide-react';
+import { Home, Users, Briefcase, Image, Activity, Trophy, Handshake, Sun, Bot, Moon, User, Menu, X, PanelLeft } from 'lucide-react';
 import { getPortalPathForRole, useAuth } from '../../context/authState';
 
 export const Navbar = ({ theme, toggleTheme, onNavigate }) => {
@@ -16,7 +16,7 @@ export const Navbar = ({ theme, toggleTheme, onNavigate }) => {
   }, []);
 
   const navLinks = [
-    { name: 'Home', id: 'home', path: '/', icon: Home },
+    { name: 'Home', id: 'home', path: '/about', icon: Home },
     { name: 'Team', id: 'team', path: '/team', icon: Users },
     { name: 'Projects', id: 'projects', path: '/projects', icon: Briefcase },
     { name: 'Gallery', id: 'gallery', path: '/gallery', icon: Image },
@@ -26,7 +26,7 @@ export const Navbar = ({ theme, toggleTheme, onNavigate }) => {
   ];
 
   const isLinkActive = (link) => {
-    if (link.path === '/') return location.pathname === '/';
+    if (link.path === '/about') return location.pathname === '/about';
     if (link.path === '/team') return location.pathname.startsWith('/team');
     return location.pathname === link.path;
   };
@@ -85,7 +85,7 @@ export const Navbar = ({ theme, toggleTheme, onNavigate }) => {
                 ? 'font-bold text-sm sm:text-base lg:text-lg tracking-tighter text-green-500 font-mono'
                 : 'font-india font-normal text-xs sm:text-sm xl:text-base tracking-normal'
             }`}
-            onClick={() => handleMobileNav('/')}
+            onClick={() => handleMobileNav('/about')}
           >
             <img
               src="/images/soluperslogo.png"
@@ -114,6 +114,22 @@ export const Navbar = ({ theme, toggleTheme, onNavigate }) => {
                 return <button key={link.id} onClick={() => onNavigate(link.path)} className={getNavButtonStyle(link)}><Icon className={`w-3.5 h-3.5 ${theme === 'bot' && active ? 'animate-pulse' : ''}`} /><span>{link.name}</span></button>;
               })}
             </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('/')}
+              aria-label="Open sidebar workspace"
+              title="Back to Main Sidebar"
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-full text-[11px] font-bold border transition-all shadow-sm ${
+                theme === 'bot'
+                  ? 'border-green-800 text-green-500 hover:border-green-500 hover:bg-green-950/30 rounded-none font-mono'
+                  : theme === 'light'
+                    ? 'bg-white border-slate-200 text-slate-700 hover:border-amber-500 hover:text-amber-600'
+                    : 'bg-slate-800 border-slate-700 text-slate-200 hover:border-amber-500 hover:text-white'
+              }`}
+            >
+              <PanelLeft className="w-3.5 h-3.5" />
+              <span>Sidebar</span>
+            </button>
             <button onClick={toggleTheme} className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-[11px] font-bold border transition-all shadow-sm ${theme === 'bot' ? 'border-green-800 text-green-700 hover:border-green-500 hover:bg-green-950/30 rounded-none' : (theme === 'light' ? 'bg-white border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300 hover:shadow-md' : 'bg-slate-800 border-slate-700 text-slate-300 hover:text-white hover:border-slate-600 hover:shadow-lg hover:shadow-amber-500/10')}`}>{getThemeIcon()}{getThemeLabel()}</button>
             <button
               onClick={() => onNavigate(portalPath)}
@@ -167,6 +183,19 @@ export const Navbar = ({ theme, toggleTheme, onNavigate }) => {
               })}
 
               <div className="pt-3 mt-2 border-t border-slate-200/10 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleMobileNav('/')}
+                  className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border transition-all ${
+                    theme === 'bot'
+                      ? 'border-green-800 text-green-500 bg-black font-mono rounded-none'
+                      : theme === 'light'
+                        ? 'bg-slate-100 border-slate-200 text-slate-700'
+                        : 'bg-slate-800 border-slate-700 text-slate-200'
+                  }`}
+                >
+                  <PanelLeft className="w-4 h-4" /> Sidebar
+                </button>
                 <button
                   onClick={() => handleMobileNav(portalPath)}
                   className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold border transition-all ${theme === 'bot'
