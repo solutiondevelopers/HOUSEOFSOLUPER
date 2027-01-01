@@ -90,6 +90,7 @@ export default function MemberProfileEditor({
   const [pendingPhoto, setPendingPhoto] = useState(null);
   const [newCompetency, setNewCompetency] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const [warningMsg, setWarningMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
   const previewUrlRef = useRef('');
@@ -183,6 +184,7 @@ export default function MemberProfileEditor({
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     setErrorMsg('');
+    setWarningMsg('');
     setSuccessMsg('');
     setSaving(true);
 
@@ -198,7 +200,7 @@ export default function MemberProfileEditor({
       const initialCompetencies = getInitialCompetencies(profile);
       const competenciesChanged = !arraysEqual(form.coreCompetencies, initialCompetencies);
 
-      const payload = {
+      const basePayload = {
         name: form.name.trim(),
         location: form.location.trim(),
         bio: form.bio.trim(),
@@ -206,7 +208,6 @@ export default function MemberProfileEditor({
           name: s.name.trim(),
           level: Number(s.level),
         })),
-        ...(competenciesChanged ? { coreCompetencies: form.coreCompetencies } : {}),
         social: {
           github: form.social.github.trim(),
           linkedin: form.social.linkedin.trim(),
@@ -219,21 +220,41 @@ export default function MemberProfileEditor({
         })),
       };
 
-      const res = await updateMyProfile(payload);
+      const payload = competenciesChanged
+        ? { ...basePayload, coreCompetencies: form.coreCompetencies }
+        : basePayload;
+
+      let res;
+      let skippedCompetencies = false;
+      try {
+        res = await updateMyProfile(payload);
+      } catch (innerErr) {
+        if (
+          competenciesChanged &&
+          /Unrecognized key:\s*"coreCompetencies"/i.test(innerErr?.message || '')
+        ) {
+          res = await updateMyProfile(basePayload);
+          skippedCompetencies = true;
+        } else {
+          throw innerErr;
+        }
+      }
+
       const updated = res?.profile || null;
       setProfile(updated);
       setForm(mapProfileToForm(updated));
       await refreshTeam();
-      setSuccessMsg('Profile changes saved and published to the team pages.');
+      if (skippedCompetencies) {
+        setSuccessMsg('Profile changes saved and published to the team pages.');
+        setWarningMsg(
+          'Your other profile edits were saved. To save Core Competencies too, trigger a Manual Deploy on Render from main.',
+        );
+      } else {
+        setSuccessMsg('Profile changes saved and published to the team pages.');
+      }
     } catch (err) {
       if (err?.status === 401 && onSessionExpired) {
         await onSessionExpired();
-        return;
-      }
-      if (/Unrecognized key:\s*"coreCompetencies"/i.test(err?.message || '')) {
-        setErrorMsg(
-          'Saving Core Competencies requires the latest backend to be deployed on Render. Deploy the latest commit on main and try again.',
-        );
         return;
       }
       setErrorMsg(err?.message || 'Failed to save profile changes.');
@@ -406,6 +427,19 @@ export default function MemberProfileEditor({
         >
           <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
           <span>{successMsg}</span>
+        </div>
+      )}
+
+      {warningMsg && (
+        <div
+          role="status"
+          className={`p-3 border text-xs ${
+            theme === 'bot'
+              ? 'border-yellow-700 bg-yellow-950/30 text-yellow-400 font-mono'
+              : 'border-amber-500/30 bg-amber-500/10 text-amber-500 rounded-xl'
+          }`}
+        >
+          {warningMsg}
         </div>
       )}
 
@@ -607,6 +641,15 @@ export default function MemberProfileEditor({
           <span className={`text-xs uppercase tracking-wider font-bold ${mutedText}`}>
             Core Competencies ({form.coreCompetencies.length}/{MAX_CORE_COMPETENCIES})
           </span>
+          {form.coreCompetencies.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setForm((prev) => ({ ...prev, coreCompetencies: [] }))}
+              className="px-2.5 py-1 text-[11px] font-bold uppercase border border-slate-500/40 text-slate-400 rounded-lg hover:bg-slate-500/10"
+            >
+              Clear All
+            </button>
+          )}
         </div>
 
         <div className={`p-4 border space-y-3 ${innerBoxClass}`}>
