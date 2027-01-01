@@ -628,3 +628,50 @@ test('achievement photos allow uploaded /api/site/media URLs and ADMIN can manag
     '/api/site/media/cmed_admin_upload_01',
   );
 });
+
+test('member can save and update coreCompetencies without leaking into social object', async () => {
+  const aliceCookie = await loginAs(baseUrl, 'alice_member', 'AliceStrong!2026');
+
+  const patchRes = await fetch(`${baseUrl}/api/member/profile`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: aliceCookie },
+    body: JSON.stringify({
+      coreCompetencies: ['System Architecture', 'Cloud DevOps', 'system architecture', 'Leadership'],
+    }),
+  });
+  assert.equal(patchRes.status, 200);
+  const patchJson = await patchRes.json();
+  assert.deepEqual(patchJson.profile.coreCompetencies, [
+    'System Architecture',
+    'Cloud DevOps',
+    'Leadership',
+  ]);
+  assert.equal(patchJson.profile.social.coreCompetencies, undefined);
+
+  // Updating social links preserves coreCompetencies
+  const socialRes = await fetch(`${baseUrl}/api/member/profile`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: aliceCookie },
+    body: JSON.stringify({
+      social: { github: 'https://github.com/alice-updated' },
+    }),
+  });
+  assert.equal(socialRes.status, 200);
+  const socialJson = await socialRes.json();
+  assert.equal(socialJson.profile.social.github, 'https://github.com/alice-updated');
+  assert.deepEqual(socialJson.profile.coreCompetencies, [
+    'System Architecture',
+    'Cloud DevOps',
+    'Leadership',
+  ]);
+
+  // Public GET /api/team/9 reflects saved coreCompetencies
+  const publicRes = await fetch(`${baseUrl}/api/team/9`);
+  assert.equal(publicRes.status, 200);
+  const publicJson = await publicRes.json();
+  assert.deepEqual(publicJson.profile.coreCompetencies, [
+    'System Architecture',
+    'Cloud DevOps',
+    'Leadership',
+  ]);
+});

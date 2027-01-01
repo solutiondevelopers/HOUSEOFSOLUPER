@@ -460,16 +460,24 @@ export const SoluperProfile = ({
                       </div>
 
                       {/* Tags / "Superpowers" */}
-                      <div>
-                        <div className={`text-xs uppercase tracking-wider mb-3 ${theme === 'bot' ? 'text-green-700 font-mono' : 'text-slate-400/95 font-bold'}`}>Core Competencies</div>
-                        <div className="flex flex-wrap gap-2">
-                          {["System Architecture", "Agile", "Problem Solving", "Team Leadership"].map((tag, i) => (
-                            <span key={i} className={`px-3 py-1.5 rounded-lg text-sm font-bold border ${theme === 'bot' ? 'border-green-500 text-green-500 bg-transparent font-mono' : (theme === 'light' ? 'bg-amber-50 text-amber-800 border-amber-200' : profDesign.competencyClass)}`}>
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
+                      {(() => {
+                        const competencies = Array.isArray(soluper.coreCompetencies)
+                          ? soluper.coreCompetencies
+                          : ['System Architecture', 'Agile', 'Problem Solving', 'Team Leadership'];
+                        if (competencies.length === 0) return null;
+                        return (
+                          <div>
+                            <div className={`text-xs uppercase tracking-wider mb-3 ${theme === 'bot' ? 'text-green-700 font-mono' : 'text-slate-400/95 font-bold'}`}>Core Competencies</div>
+                            <div className="flex flex-wrap gap-2">
+                              {competencies.map((tag, i) => (
+                                <span key={i} className={`px-3 py-1.5 rounded-lg text-sm font-bold border ${theme === 'bot' ? 'border-green-500 text-green-500 bg-transparent font-mono' : (theme === 'light' ? 'bg-amber-50 text-amber-800 border-amber-200' : profDesign.competencyClass)}`}>
+                                  {tag}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })()}
                     </div>
                   </div>
                 </div>

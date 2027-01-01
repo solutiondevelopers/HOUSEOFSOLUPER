@@ -177,6 +177,12 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
       await user.type(newSkillName, 'Rust');
       await user.click(screen.getByRole('button', { name: /remove skill 1/i }));
 
+      // Add and remove a core competency
+      const competencyInput = screen.getByLabelText(/add core competency/i);
+      await user.type(competencyInput, 'Cloud DevOps');
+      await user.click(screen.getByRole('button', { name: /add competency/i }));
+      await user.click(screen.getByRole('button', { name: /remove core competency agile/i }));
+
       // Error message displays when backend rejects invalid link
       const githubInput = screen.getByLabelText(/github url/i);
       await user.clear(githubInput);
@@ -195,6 +201,8 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
       await screen.findByText(/profile changes saved and published/i);
       expect(storedProfile.name).toBe('Hariom Updated');
       expect(storedProfile.skills.some((s) => s.name === 'Rust')).toBe(true);
+      expect(storedProfile.coreCompetencies).toContain('Cloud DevOps');
+      expect(storedProfile.coreCompetencies).not.toContain('Agile');
     } finally {
       HTMLCanvasElement.prototype.getContext = origGetContext;
       HTMLCanvasElement.prototype.toBlob = origToBlob;

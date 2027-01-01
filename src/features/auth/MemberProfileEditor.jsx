@@ -9,6 +9,7 @@ import {
   Trash2,
   Upload,
   UserPen,
+  X,
 } from 'lucide-react';
 import {
   fetchMyProfile,
@@ -20,10 +21,30 @@ import { prepareProfilePhoto } from '../../shared/utils/imageUpload';
 import { isRenderableImageUrl, resolveAchievementImageUrl } from '../../shared/utils/navigation';
 import AchievementListEditor from '../team/AchievementListEditor';
 
+const DEFAULT_CORE_COMPETENCIES = [
+  'System Architecture',
+  'Agile',
+  'Problem Solving',
+  'Team Leadership',
+];
+const MAX_CORE_COMPETENCIES = 20;
+
 function sanitizeSocialInput(raw) {
   if (typeof raw !== 'string') return '';
   const trimmed = raw.trim();
   return trimmed === '#' ? '' : trimmed;
+}
+
+function getInitialCompetencies(profile) {
+  if (Array.isArray(profile?.coreCompetencies)) {
+    return profile.coreCompetencies.filter((c) => typeof c === 'string' && c.trim());
+  }
+  return [...DEFAULT_CORE_COMPETENCIES];
+}
+
+function arraysEqual(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+  return a.every((val, idx) => val === b[idx]);
 }
 
 function mapProfileToForm(profile) {
@@ -37,6 +58,7 @@ function mapProfileToForm(profile) {
           level: Number.isFinite(Number(s?.level)) ? Number(s.level) : 80,
         }))
       : [],
+    coreCompetencies: getInitialCompetencies(profile),
     social: {
       github: sanitizeSocialInput(profile?.social?.github),
       linkedin: sanitizeSocialInput(profile?.social?.linkedin),
@@ -66,6 +88,7 @@ export default function MemberProfileEditor({
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [uploadingAchPhoto, setUploadingAchPhoto] = useState(false);
   const [pendingPhoto, setPendingPhoto] = useState(null);
+  const [newCompetency, setNewCompetency] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -172,6 +195,9 @@ export default function MemberProfileEditor({
         }
       }
 
+      const initialCompetencies = getInitialCompetencies(profile);
+      const competenciesChanged = !arraysEqual(form.coreCompetencies, initialCompetencies);
+
       const payload = {
         name: form.name.trim(),
         location: form.location.trim(),
@@ -180,6 +206,7 @@ export default function MemberProfileEditor({
           name: s.name.trim(),
           level: Number(s.level),
         })),
+        ...(competenciesChanged ? { coreCompetencies: form.coreCompetencies } : {}),
         social: {
           github: form.social.github.trim(),
           linkedin: form.social.linkedin.trim(),
@@ -201,6 +228,12 @@ export default function MemberProfileEditor({
     } catch (err) {
       if (err?.status === 401 && onSessionExpired) {
         await onSessionExpired();
+        return;
+      }
+      if (/Unrecognized key:\s*"coreCompetencies"/i.test(err?.message || '')) {
+        setErrorMsg(
+          'Saving Core Competencies requires the latest backend to be deployed on Render. Deploy the latest commit on main and try again.',
+        );
         return;
       }
       setErrorMsg(err?.message || 'Failed to save profile changes.');
@@ -241,6 +274,32 @@ export default function MemberProfileEditor({
     setForm((prev) => ({
       ...prev,
       personalAchievements: nextAchievements,
+    }));
+  };
+
+  const addCompetency = () => {
+    const trimmed = newCompetency.trim();
+    if (!trimmed) return;
+    if (form.coreCompetencies.length >= MAX_CORE_COMPETENCIES) {
+      setErrorMsg(`At most ${MAX_CORE_COMPETENCIES} core competencies are allowed.`);
+      return;
+    }
+    if (form.coreCompetencies.some((item) => item.toLowerCase() === trimmed.toLowerCase())) {
+      setNewCompetency('');
+      return;
+    }
+    setErrorMsg('');
+    setForm((prev) => ({
+      ...prev,
+      coreCompetencies: [...prev.coreCompetencies, trimmed],
+    }));
+    setNewCompetency('');
+  };
+
+  const removeCompetency = (index) => {
+    setForm((prev) => ({
+      ...prev,
+      coreCompetencies: prev.coreCompetencies.filter((_, idx) => idx !== index),
     }));
   };
 
@@ -539,6 +598,75 @@ export default function MemberProfileEditor({
               </button>
             </div>
           ))}
+        </div>
+      </div>
+
+      {/* Core Competencies Editor */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className={`text-xs uppercase tracking-wider font-bold ${mutedText}`}>
+            Core Competencies ({form.coreCompetencies.length}/{MAX_CORE_COMPETENCIES})
+          </span>
+        </div>
+
+        <div className={`p-4 border space-y-3 ${innerBoxClass}`}>
+          {form.coreCompetencies.length === 0 ? (
+            <p className={`text-xs ${mutedText}`}>
+              No core competencies added yet. Add strengths like System Architecture, Agile, or Team Leadership.
+            </p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {form.coreCompetencies.map((item, idx) => (
+                <span
+                  key={`${item}-${idx}`}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold border ${
+                    theme === 'bot'
+                      ? 'border-green-500 text-green-400 bg-black rounded-none font-mono'
+                      : theme === 'light'
+                        ? 'bg-amber-50 text-amber-800 border-amber-200 rounded-lg'
+                        : 'bg-amber-500/10 text-amber-400 border-amber-500/25 rounded-lg'
+                  }`}
+                >
+                  <span>{item}</span>
+                  <button
+                    type="button"
+                    onClick={() => removeCompetency(idx)}
+                    aria-label={`Remove core competency ${item}`}
+                    className="opacity-70 hover:opacity-100 hover:text-red-400 transition-colors"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+
+          <div className="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              maxLength={50}
+              aria-label="Add core competency"
+              placeholder="Add competency (e.g. Cloud DevOps, UI/UX, Public Speaking)"
+              value={newCompetency}
+              onChange={(e) => setNewCompetency(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  addCompetency();
+                }
+              }}
+              className={`flex-1 px-3 py-1.5 text-xs border focus:outline-none ${inputClass}`}
+            />
+            <button
+              type="button"
+              onClick={addCompetency}
+              disabled={!newCompetency.trim() || form.coreCompetencies.length >= MAX_CORE_COMPETENCIES}
+              className="px-3 py-1.5 text-[11px] font-bold uppercase border border-amber-500/40 text-amber-500 rounded-lg hover:bg-amber-500/10 inline-flex items-center justify-center gap-1 disabled:opacity-50"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Add Competency
+            </button>
+          </div>
         </div>
       </div>
 

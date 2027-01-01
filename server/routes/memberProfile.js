@@ -139,25 +139,34 @@ export function createMemberProfileRouter({
     if (parsed.data.personalAchievements !== undefined) {
       updates.personalAchievements = parsed.data.personalAchievements;
     }
-    if (parsed.data.social !== undefined) {
+    if (
+      parsed.data.social !== undefined ||
+      parsed.data.coreCompetencies !== undefined
+    ) {
       const prevSocial =
         existing.social && typeof existing.social === 'object' && !Array.isArray(existing.social)
           ? existing.social
           : {};
-      updates.social = {
+      const nextSocial = {
         github:
-          parsed.data.social.github !== undefined
+          parsed.data.social?.github !== undefined
             ? parsed.data.social.github
             : prevSocial.github || '',
         linkedin:
-          parsed.data.social.linkedin !== undefined
+          parsed.data.social?.linkedin !== undefined
             ? parsed.data.social.linkedin
             : prevSocial.linkedin || '',
         twitter:
-          parsed.data.social.twitter !== undefined
+          parsed.data.social?.twitter !== undefined
             ? parsed.data.social.twitter
             : prevSocial.twitter || '',
       };
+      if (parsed.data.coreCompetencies !== undefined) {
+        nextSocial.coreCompetencies = parsed.data.coreCompetencies;
+      } else if (Array.isArray(prevSocial.coreCompetencies)) {
+        nextSocial.coreCompetencies = prevSocial.coreCompetencies;
+      }
+      updates.social = nextSocial;
     }
 
     const updated = await prisma.$transaction(async (tx) => {

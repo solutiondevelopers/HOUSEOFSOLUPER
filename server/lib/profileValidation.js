@@ -5,6 +5,12 @@ const SEEDED_IMAGE_PATH_REGEX = /^\/images\/[a-zA-Z0-9._-]+$/;
 const SITE_MEDIA_URL_REGEX = /^\/api\/site\/media\/[a-zA-Z0-9_-]{4,64}(?:\?.*)?$/;
 
 export const MAX_PHOTO_BYTES = 500 * 1024;
+export const DEFAULT_CORE_COMPETENCIES = [
+  'System Architecture',
+  'Agile',
+  'Problem Solving',
+  'Team Leadership',
+];
 
 export const PROTECTED_PROFILE_FIELDS = [
   'id',
@@ -146,12 +152,31 @@ const achievementSchema = z
   })
   .strict();
 
+const coreCompetencySchema = cleanTextSchema('Core competency', 1, 50);
+
+const coreCompetenciesArraySchema = z
+  .array(coreCompetencySchema)
+  .max(20, 'At most 20 core competencies are allowed.')
+  .transform((items) => {
+    const seen = new Set();
+    const unique = [];
+    for (const item of items) {
+      const key = item.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        unique.push(item);
+      }
+    }
+    return unique;
+  });
+
 export const memberProfilePatchSchema = z
   .object({
     name: cleanTextSchema('Profile name', 1, 80).optional(),
     bio: cleanTextSchema('Bio', 1, 2000, { allowNewlines: true }).optional(),
     location: cleanTextSchema('Location', 1, 120).optional(),
     skills: z.array(skillSchema).max(25, 'At most 25 skills are allowed.').optional(),
+    coreCompetencies: coreCompetenciesArraySchema.optional(),
     social: socialSchema.optional(),
     personalAchievements: z
       .array(achievementSchema)
@@ -245,6 +270,12 @@ export function serializePublicProfile(record) {
       ? record.social
       : {};
 
+  const rawCompetencies = Array.isArray(socialObj.coreCompetencies)
+    ? socialObj.coreCompetencies
+        .filter((item) => typeof item === 'string' && item.trim())
+        .map((item) => item.trim())
+    : undefined;
+
   return {
     id: record.id,
     name: record.name,
@@ -259,6 +290,7 @@ export function serializePublicProfile(record) {
     commits: record.commits,
     projects: record.projects,
     skills: Array.isArray(record.skills) ? record.skills : [],
+    ...(rawCompetencies !== undefined ? { coreCompetencies: rawCompetencies } : {}),
     social: {
       github: typeof socialObj.github === 'string' ? socialObj.github : '',
       linkedin: typeof socialObj.linkedin === 'string' ? socialObj.linkedin : '',
