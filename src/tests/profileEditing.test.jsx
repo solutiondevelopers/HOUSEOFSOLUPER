@@ -324,6 +324,7 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
     try {
       const fetchMock = createProfileFetchRouter({
         'GET /api/auth/me': () => jsonResponse(200, { user: adminUser, redirectTo: '/admin' }),
+        'GET /api/member/profile': () => jsonResponse(200, { profile: null }),
         'GET /api/team': () => jsonResponse(200, { profiles: [storedProfile, ...SOLUPERS_DATA.slice(1)] }),
         'GET /api/team/9': () => jsonResponse(200, { profile: storedProfile }),
         'POST /api/site/media': () =>

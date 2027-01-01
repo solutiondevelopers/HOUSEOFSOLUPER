@@ -151,6 +151,14 @@ export default function AdminProfilesPanel({
         await onSessionExpired(err.code === 'ADMIN_IDLE_TIMEOUT' ? err.message : undefined);
         return;
       }
+      if (/Unrecognized key:\s*"personalAchievements"/i.test(err?.message || '')) {
+        if (onError) {
+          onError(
+            'Editing another member’s achievements requires the updated backend to be deployed on Render (latest commit on main).',
+          );
+        }
+        return;
+      }
       if (onError) onError(err?.message || 'Unable to save achievements.');
     } finally {
       setSavingAchId(null);

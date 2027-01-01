@@ -117,7 +117,7 @@ const SoluperProfileRoute = ({ theme, onBack }) => {
 
   useEffect(() => {
     let active = true;
-    if (!user || user.role !== 'MEMBER') {
+    if (!user) {
       return undefined;
     }
 
@@ -148,16 +148,28 @@ const SoluperProfileRoute = ({ theme, onBack }) => {
 
   const isAdminEditor = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
   const linkedProfileId =
-    user?.role === 'MEMBER' && linkedProfileState.userId === user.id
+    user && linkedProfileState.userId === user.id
       ? linkedProfileState.profileId
       : null;
-  const isOwnerMember = user?.role === 'MEMBER' && linkedProfileId === soluper.id;
-  const canEditAchievements = Boolean(isAdminEditor || isOwnerMember);
+  const isOwner = Boolean(user && linkedProfileId === soluper.id);
+  const canEditAchievements = Boolean(isAdminEditor || isOwner);
 
   const handleSaveAchievements = async (personalAchievements) => {
-    const response = isAdminEditor
-      ? await updateAdminProfile(soluper.id, { personalAchievements })
-      : await updateMyProfile({ personalAchievements });
+    let response;
+    if (isOwner) {
+      response = await updateMyProfile({ personalAchievements });
+    } else {
+      try {
+        response = await updateAdminProfile(soluper.id, { personalAchievements });
+      } catch (err) {
+        if (/Unrecognized key:\s*"personalAchievements"/i.test(err?.message || '')) {
+          throw new Error(
+            'Editing another member’s achievements requires the updated backend to be deployed on Render (latest commit on main). You can still edit your own linked profile immediately.',
+          );
+        }
+        throw err;
+      }
+    }
 
     const updatedProfile = response?.profile || { ...soluper, personalAchievements };
     setLiveState({ id, profile: updatedProfile, notFound: false });
