@@ -17,7 +17,7 @@ import {
 } from '../../api/team';
 import { useTeam } from '../../context/teamState';
 import { prepareProfilePhoto } from '../../shared/utils/imageUpload';
-import { isRenderableImageUrl } from '../../shared/utils/navigation';
+import { isRenderableImageUrl, resolveAchievementImageUrl } from '../../shared/utils/navigation';
 import AchievementListEditor from '../team/AchievementListEditor';
 
 function sanitizeSocialInput(raw) {
@@ -64,6 +64,7 @@ export default function MemberProfileEditor({
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [uploadingAchPhoto, setUploadingAchPhoto] = useState(false);
   const [pendingPhoto, setPendingPhoto] = useState(null);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
@@ -187,7 +188,7 @@ export default function MemberProfileEditor({
         personalAchievements: form.personalAchievements.map((a) => ({
           title: a.title.trim(),
           desc: a.desc.trim(),
-          image: a.image.trim(),
+          image: resolveAchievementImageUrl(a.image),
         })),
       };
 
@@ -545,6 +546,7 @@ export default function MemberProfileEditor({
       <AchievementListEditor
         achievements={form.personalAchievements}
         onChange={handleAchievementsChange}
+        onUploadingChange={setUploadingAchPhoto}
         theme={theme}
         onSessionExpired={onSessionExpired}
         idPrefix="member-ach"
@@ -555,7 +557,7 @@ export default function MemberProfileEditor({
       <div className="flex justify-end">
         <button
           type="submit"
-          disabled={saving || uploadingPhoto}
+          disabled={saving || uploadingPhoto || uploadingAchPhoto}
           className={`px-5 py-2.5 text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-all disabled:opacity-50 ${
             theme === 'bot'
               ? 'bg-green-500 text-black rounded-none'
@@ -563,7 +565,11 @@ export default function MemberProfileEditor({
           }`}
         >
           <Save className="w-4 h-4" />
-          {saving ? 'Saving Profile...' : 'Save Profile'}
+          {uploadingAchPhoto
+            ? 'Uploading Photo...'
+            : saving
+              ? 'Saving Profile...'
+              : 'Save Profile'}
         </button>
       </div>
     </form>

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link2, Save, Trophy, Users } from 'lucide-react';
 import { fetchAdminProfiles, updateAdminProfile } from '../../api/team';
 import { useTeam } from '../../context/teamState';
+import { resolveAchievementImageUrl } from '../../shared/utils/navigation';
 import AchievementListEditor from '../team/AchievementListEditor';
 
 const ROLE_GROUP_OPTIONS = ['', 'Chief Lead', 'Lead', 'Jr.'];
@@ -33,6 +34,7 @@ export default function AdminProfilesPanel({
   const [expandedAchId, setExpandedAchId] = useState(null);
   const [achDrafts, setAchDrafts] = useState({});
   const [savingAchId, setSavingAchId] = useState(null);
+  const [uploadingAchPhoto, setUploadingAchPhoto] = useState(false);
 
   const loadProfiles = useCallback(async () => {
     try {
@@ -120,7 +122,7 @@ export default function AdminProfilesPanel({
     const cleaned = (achDrafts[profile.id] || []).map((item) => ({
       title: item.title.trim(),
       desc: item.desc.trim(),
-      image: item.image.trim(),
+      image: resolveAchievementImageUrl(item.image),
     }));
     const incompleteIdx = cleaned.findIndex((item) => !item.title || !item.desc);
     if (incompleteIdx !== -1) {
@@ -360,6 +362,7 @@ export default function AdminProfilesPanel({
                       onChange={(nextList) =>
                         setAchDrafts((prev) => ({ ...prev, [profile.id]: nextList }))
                       }
+                      onUploadingChange={setUploadingAchPhoto}
                       theme={theme}
                       onSessionExpired={onSessionExpired}
                       idPrefix={`admin-ach-${profile.id}`}
@@ -369,7 +372,7 @@ export default function AdminProfilesPanel({
                     <div className="flex justify-end gap-2">
                       <button
                         type="button"
-                        disabled={savingAchId === profile.id}
+                        disabled={savingAchId === profile.id || uploadingAchPhoto}
                         onClick={() => setExpandedAchId(null)}
                         className="px-3 py-1.5 text-xs font-bold uppercase border border-slate-600/50 rounded-lg hover:bg-slate-800/40 disabled:opacity-50"
                       >
@@ -377,13 +380,17 @@ export default function AdminProfilesPanel({
                       </button>
                       <button
                         type="button"
-                        disabled={savingAchId === profile.id}
+                        disabled={savingAchId === profile.id || uploadingAchPhoto}
                         onClick={() => handleSaveAchievements(profile)}
                         className="px-3.5 py-1.5 text-xs font-bold uppercase bg-amber-600 hover:bg-amber-500 text-white rounded-lg inline-flex items-center gap-1.5 disabled:opacity-50"
                       >
                         <Save className="w-3.5 h-3.5" />
                         <span>
-                          {savingAchId === profile.id ? 'Saving...' : 'Save Achievements'}
+                          {uploadingAchPhoto
+                            ? 'Uploading Photo...'
+                            : savingAchId === profile.id
+                              ? 'Saving...'
+                              : 'Save Achievements'}
                         </span>
                       </button>
                     </div>

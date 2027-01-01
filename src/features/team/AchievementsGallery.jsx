@@ -13,7 +13,7 @@ import {
 import { Link } from 'react-router-dom';
 import { uploadAchievementPhoto } from '../../api/team';
 import { prepareAchievementPhoto } from '../../shared/utils/imageUpload';
-import { isRenderableImageUrl } from '../../shared/utils/navigation';
+import { isRenderableImageUrl, resolveAchievementImageUrl } from '../../shared/utils/navigation';
 import AchievementListEditor from './AchievementListEditor';
 
 function normalizeAchievements(list) {
@@ -42,6 +42,7 @@ export const AchievementsGallery = ({
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(() => achievements);
   const [saving, setSaving] = useState(false);
+  const [uploadingAchievementPhoto, setUploadingAchievementPhoto] = useState(false);
   const [quickUploadingIndex, setQuickUploadingIndex] = useState(null);
   const [statusMsg, setStatusMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
@@ -81,7 +82,7 @@ export const AchievementsGallery = ({
     const cleaned = draft.map((item) => ({
       title: item.title.trim(),
       desc: item.desc.trim(),
-      image: item.image.trim(),
+      image: resolveAchievementImageUrl(item.image),
     }));
 
     const incompleteIdx = cleaned.findIndex((item) => !item.title || !item.desc);
@@ -253,6 +254,7 @@ export const AchievementsGallery = ({
           <AchievementListEditor
             achievements={draft}
             onChange={setDraft}
+            onUploadingChange={setUploadingAchievementPhoto}
             theme={theme}
             onSessionExpired={onSessionExpired}
             idPrefix="profile-ach"
@@ -263,7 +265,7 @@ export const AchievementsGallery = ({
           <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-700/30">
             <button
               type="button"
-              disabled={saving}
+              disabled={saving || uploadingAchievementPhoto}
               onClick={handleCancelEdit}
               className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50 ${secondaryBtnClass}`}
             >
@@ -271,15 +273,21 @@ export const AchievementsGallery = ({
             </button>
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || uploadingAchievementPhoto}
               className={`px-5 py-2 text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-all disabled:opacity-50 ${primaryBtnClass}`}
             >
-              {saving ? (
+              {saving || uploadingAchievementPhoto ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
                 <Save className="w-4 h-4" />
               )}
-              <span>{saving ? 'Saving...' : 'Save Achievements'}</span>
+              <span>
+                {uploadingAchievementPhoto
+                  ? 'Uploading Photo...'
+                  : saving
+                    ? 'Saving...'
+                    : 'Save Achievements'}
+              </span>
             </button>
           </div>
         </form>

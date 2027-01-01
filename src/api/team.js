@@ -1,3 +1,4 @@
+import { resolveAchievementImageUrl } from '../shared/utils/navigation';
 import { parseErrorPayload, requestJson } from './client';
 
 export async function fetchTeamProfiles() {
@@ -68,7 +69,17 @@ export async function uploadAchievementPhoto(blob, filename = 'achievement.jpg')
     throw error;
   }
 
-  return response.json();
+  const data = await response.json();
+  if (data?.media?.url) {
+    return {
+      ...data,
+      media: {
+        ...data.media,
+        url: resolveAchievementImageUrl(data.media.url),
+      },
+    };
+  }
+  return data;
 }
 
 export async function fetchAdminProfiles() {

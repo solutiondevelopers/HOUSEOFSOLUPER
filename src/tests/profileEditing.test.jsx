@@ -361,17 +361,16 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
       });
       await user.upload(uploadInput, photoFile);
 
+      const expectedUploadedUrl = `${window.location.origin}/api/site/media/cmed_ach_001`;
       await waitFor(() => {
-        expect(screen.getByLabelText(/achievement image 1/i)).toHaveValue(
-          '/api/site/media/cmed_ach_001',
-        );
+        expect(screen.getByLabelText(/achievement image 1/i)).toHaveValue(expectedUploadedUrl);
       });
 
       await user.click(screen.getByRole('button', { name: /save achievements/i }));
       await screen.findByText(/achievement photos and details saved/i);
 
       const renderedImg = await screen.findByRole('img', { name: 'National Hackathon Trophy' });
-      expect(renderedImg).toHaveAttribute('src', '/api/site/media/cmed_ach_001');
+      expect(renderedImg).toHaveAttribute('src', expectedUploadedUrl);
 
       // Open lightbox modal and close it
       await user.click(screen.getByRole('button', { name: /view full photo for national hackathon trophy/i }));

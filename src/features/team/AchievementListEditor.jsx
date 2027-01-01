@@ -1,5 +1,6 @@
 import React, { useId, useRef, useState } from 'react';
 import {
+  CheckCircle2,
   ImagePlus,
   Loader2,
   Plus,
@@ -16,6 +17,7 @@ export const MAX_ACHIEVEMENTS = 20;
 export default function AchievementListEditor({
   achievements = [],
   onChange,
+  onUploadingChange,
   theme = 'dark',
   onSessionExpired,
   idPrefix = 'ach',
@@ -26,6 +28,7 @@ export default function AchievementListEditor({
   const autoId = useId();
   const baseId = `${idPrefix}-${autoId}`;
   const [uploadingIndex, setUploadingIndex] = useState(null);
+  const [uploadedIndexes, setUploadedIndexes] = useState({});
   const [uploadErrors, setUploadErrors] = useState({});
   const fileInputRefs = useRef({});
 
@@ -102,6 +105,7 @@ export default function AchievementListEditor({
 
     clearIndexError(index);
     setUploadingIndex(index);
+    if (onUploadingChange) onUploadingChange(true);
     let previewToRevoke = '';
 
     try {
@@ -113,6 +117,7 @@ export default function AchievementListEditor({
         throw new Error('Upload succeeded without returning an image URL.');
       }
       updateAchievementRow(index, 'image', uploadedUrl);
+      setUploadedIndexes((prev) => ({ ...prev, [index]: true }));
     } catch (err) {
       if (err?.status === 401 && onSessionExpired) {
         await onSessionExpired(err.code === 'ADMIN_IDLE_TIMEOUT' ? err.message : undefined);
@@ -127,6 +132,7 @@ export default function AchievementListEditor({
         URL.revokeObjectURL(previewToRevoke);
       }
       setUploadingIndex(null);
+      if (onUploadingChange) onUploadingChange(false);
     }
   };
 
@@ -240,7 +246,7 @@ export default function AchievementListEditor({
                         ) : (
                           <ImagePlus className="w-3.5 h-3.5" />
                         )}
-                        <span>{hasImage ? 'Change Photo' : 'Add Photo'}</span>
+                        <span>{hasImage ? 'Change Photo' : 'Choose Photo'}</span>
                       </button>
 
                       {hasImage && (
@@ -249,13 +255,27 @@ export default function AchievementListEditor({
                           disabled={disabled || isUploading}
                           aria-label={`Remove photo for achievement ${idx + 1}`}
                           title="Remove photo"
-                          onClick={() => updateAchievementRow(idx, 'image', '')}
+                          onClick={() => {
+                            updateAchievementRow(idx, 'image', '');
+                            setUploadedIndexes((prev) => {
+                              const next = { ...prev };
+                              delete next[idx];
+                              return next;
+                            });
+                          }}
                           className="p-1.5 border border-red-500/30 text-red-400 rounded-lg hover:bg-red-500/10 disabled:opacity-50"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
                       )}
                     </div>
+
+                    {uploadedIndexes[idx] && hasImage && !uploadErrors[idx] && (
+                      <p className="text-[11px] text-emerald-500 flex items-center gap-1 font-semibold">
+                        <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
+                        <span>Photo uploaded</span>
+                      </p>
+                    )}
 
                     {uploadErrors[idx] && (
                       <p role="alert" className="text-[11px] text-red-400">

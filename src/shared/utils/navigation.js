@@ -21,6 +21,24 @@ export function isRenderableImageUrl(url) {
 }
 
 /**
+ * Converts a relative uploaded media path (`/api/site/media/<id>`) into an absolute
+ * same-origin http(s) URL so both current and legacy backends validate it cleanly.
+ */
+export function resolveAchievementImageUrl(url) {
+  if (typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (
+    trimmed &&
+    /^\/api\/site\/media\/[a-zA-Z0-9_-]{4,64}(?:\?.*)?$/.test(trimmed) &&
+    typeof window !== 'undefined' &&
+    /^https?:\/\//i.test(window.location?.origin || '')
+  ) {
+    return `${window.location.origin}${trimmed}`;
+  }
+  return trimmed;
+}
+
+/**
  * Smoothly scrolls to the footer ContactSection if mounted.
  */
 export function scrollToContact() {
