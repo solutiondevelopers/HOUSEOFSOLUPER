@@ -193,6 +193,24 @@ export const SoluperProfile = ({
       };
     }
 
+    if (soluper.roleGroup === 'Member') {
+      return {
+        headerGradient: 'from-slate-900 via-zinc-900 to-neutral-950',
+        accentBorder: 'border-slate-500/40',
+        textAccent: 'text-slate-200',
+        bgAccent: 'bg-slate-500/10',
+        badgeColor: 'bg-slate-500/15 border-slate-400/40 text-slate-200',
+        badgeText: '👤 Member',
+        accentColor: 'border-slate-400/60',
+        innerBorder: 'border-slate-500/20',
+        glowColor: 'rgba(148, 163, 184, 0.2)',
+        cardClass: 'bg-slate-900/60 border border-slate-700/40 backdrop-blur-md shadow-2xl',
+        chipClass: 'bg-slate-700/20 text-slate-200 border-slate-600/30',
+        competencyClass: 'bg-slate-700/20 text-slate-200 border-slate-600/30',
+        roleColor: isLight ? 'text-slate-700' : 'text-slate-300'
+      };
+    }
+
     // Default Charcoal Theme
     return {
       headerGradient: 'from-zinc-900 via-stone-900 to-neutral-950',

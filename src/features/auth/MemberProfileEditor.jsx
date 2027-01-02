@@ -32,6 +32,7 @@ const DEFAULT_CORE_COMPETENCIES = [
 const MAX_CORE_COMPETENCIES = 20;
 
 const TEAM_SECTION_OPTIONS = [
+  { value: 'Member', label: 'Member' },
   { value: 'Jr.', label: 'Jr. Solupers' },
   { value: 'Lead', label: 'Lead Solupers' },
   { value: 'Chief Lead', label: 'Chief Lead Solupers' },
@@ -60,6 +61,7 @@ function getTeamSectionFromProfile(profile) {
   if (profile?.status === 'Past') return 'Past';
   if (profile?.roleGroup === 'Chief Lead') return 'Chief Lead';
   if (profile?.roleGroup === 'Jr.') return 'Jr.';
+  if (profile?.roleGroup === 'Member') return 'Member';
   return 'Lead';
 }
 

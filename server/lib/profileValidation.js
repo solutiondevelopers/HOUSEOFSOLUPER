@@ -12,7 +12,7 @@ export const DEFAULT_CORE_COMPETENCIES = [
   'Team Leadership',
 ];
 
-export const TEAM_SECTION_VALUES = ['Jr.', 'Lead', 'Chief Lead', 'Past'];
+export const TEAM_SECTION_VALUES = ['Member', 'Jr.', 'Lead', 'Chief Lead', 'Past'];
 
 export const LEAD_ROLE_VALUES = [
   'President',
@@ -216,7 +216,7 @@ export const adminProfilePatchSchema = z
   .object({
     userId: z.string().trim().min(1).max(64).nullable().optional(),
     role: cleanTextSchema('Role', 1, 120).optional(),
-    roleGroup: z.enum(['Chief Lead', 'Lead', 'Jr.']).nullable().optional(),
+    roleGroup: z.enum(['Chief Lead', 'Lead', 'Jr.', 'Member']).nullable().optional(),
     category: cleanTextSchema('Category', 1, 64).optional(),
     status: z.enum(['Active', 'Past']).optional(),
     featured: z.boolean().optional(),

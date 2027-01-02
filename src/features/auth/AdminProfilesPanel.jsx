@@ -5,7 +5,7 @@ import { useTeam } from '../../context/teamState';
 import { resolveAchievementImageUrl } from '../../shared/utils/navigation';
 import AchievementListEditor from '../team/AchievementListEditor';
 
-const ROLE_GROUP_OPTIONS = ['', 'Chief Lead', 'Lead', 'Jr.'];
+const ROLE_GROUP_OPTIONS = ['', 'Chief Lead', 'Lead', 'Jr.', 'Member'];
 const STATUS_OPTIONS = ['Active', 'Past'];
 
 function normalizeAchievements(list) {

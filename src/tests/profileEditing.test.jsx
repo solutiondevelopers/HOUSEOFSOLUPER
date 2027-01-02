@@ -190,8 +190,11 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
       await user.click(screen.getByRole('button', { name: /add competency/i }));
       await user.click(screen.getByRole('button', { name: /remove core competency agile/i }));
 
-      // Change Team Section dropdown to Lead -> Lead Role dropdown appears with all 10 roles
+      // Change Team Section dropdown: Member -> Lead (Lead Role appears) -> Chief Lead (hidden)
       const teamSectionSelect = screen.getByLabelText(/team section/i);
+      await user.selectOptions(teamSectionSelect, 'Member');
+      expect(teamSectionSelect).toHaveValue('Member');
+      expect(screen.queryByLabelText(/lead role/i)).not.toBeInTheDocument();
       await user.selectOptions(teamSectionSelect, 'Lead');
       const leadRoleSelect = await screen.findByLabelText(/lead role/i);
       await user.selectOptions(leadRoleSelect, 'Technical Lead');
@@ -415,8 +418,9 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
     }
   }, 15000);
 
-  it('orders Lead Solupers on /team in the exact 10-role sequence', async () => {
+  it('orders Lead Solupers on /team in the exact 10-role sequence and shows Members tab', async () => {
     const unorderedLeads = [
+      { ...SOLUPERS_DATA[2], id: 100, name: 'Active Community Member', role: 'Member', status: 'Active', roleGroup: 'Member' },
       { ...SOLUPERS_DATA[2], id: 101, name: 'Member Media', role: 'Media Lead', status: 'Active', roleGroup: 'Lead' },
       { ...SOLUPERS_DATA[2], id: 102, name: 'Member Finance', role: 'Finance Lead', status: 'Active', roleGroup: 'Lead' },
       { ...SOLUPERS_DATA[2], id: 103, name: 'Member Accountability', role: 'Accountability Lead', status: 'Active', roleGroup: 'Lead' },
@@ -456,6 +460,10 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
         headings[i].compareDocumentPosition(headings[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
     }
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /^members$/i }));
+    await screen.findByText('Active Community Member');
   });
 
   it('shows club Events, Achievements, and Surveys image controls strictly to ADMIN/SUPERADMIN and hides them from MEMBER', async () => {

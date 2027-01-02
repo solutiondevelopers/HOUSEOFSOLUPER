@@ -715,6 +715,7 @@ test('member can choose Team Section (Jr., Lead, Chief Lead, Past) via teamSecti
 
   // Valid transitions map cleanly to status + roleGroup
   for (const [section, expectedStatus, expectedRoleGroup] of [
+    ['Member', 'Active', 'Member'],
     ['Jr.', 'Active', 'Jr.'],
     ['Chief Lead', 'Active', 'Chief Lead'],
     ['Past', 'Past', 'Chief Lead'],

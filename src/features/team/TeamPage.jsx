@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Users, Zap, Crown, UserMinus, Database, Search } from 'lucide-react';
+import { User, Users, Zap, Crown, UserMinus, Database, Search } from 'lucide-react';
 import { SectionTitle } from '../../shared/components/SectionTitle';
 import { CATEGORIES } from './data/solupersData';
 import { useTeam } from '../../context/teamState';
@@ -52,6 +52,7 @@ export const TeamPage = ({ theme, onSoluperClick }) => {
       return String(a.name || '').localeCompare(String(b.name || ''));
     });
   const juniors = filteredSolupers.filter(s => s.status === 'Active' && s.roleGroup === 'Jr.');
+  const members = filteredSolupers.filter(s => s.status === 'Active' && s.roleGroup === 'Member');
   const pastSolupers = filteredSolupers.filter(s => s.status === 'Past');
 
   return (
@@ -62,6 +63,7 @@ export const TeamPage = ({ theme, onSoluperClick }) => {
         {/* Sub-Page Navigation Buttons */}
         <div className="flex flex-wrap justify-center gap-4 mb-16 -mt-8 relative z-20">
           {[
+            { id: "Member", label: "Members", icon: User },
             { id: "Jr.", label: "Jr. Solupers", icon: Users },
             { id: "Lead", label: "Lead Solupers", icon: Zap },
             { id: "Chief Lead", label: "Chief Lead Solupers", icon: Crown },
@@ -101,6 +103,7 @@ export const TeamPage = ({ theme, onSoluperClick }) => {
               {activeSubPage === "Chief Lead" && "Chief Lead Solupers"}
               {activeSubPage === "Lead" && "Lead Solupers"}
               {activeSubPage === "Jr." && "Jr. Solupers"}
+              {activeSubPage === "Member" && "Members"}
               {activeSubPage === "Past" && "Past Solupers"}
             </h3>
             <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
@@ -146,6 +149,20 @@ export const TeamPage = ({ theme, onSoluperClick }) => {
                   <Users className={`w-16 h-16 mx-auto mb-4 opacity-40 ${theme === 'bot' ? 'text-green-800' : 'text-slate-500'}`} />
                   <h4 className={`text-xl font-bold mb-2 ${theme === 'bot' ? 'text-green-500 font-mono' : (theme === 'light' ? 'text-slate-800' : 'text-white')}`}>No Active Junior Solupers</h4>
                   <p className={`text-sm ${theme === 'bot' ? 'text-green-800 font-mono' : 'text-slate-500'}`}>Currently, there are no Junior Solupers in active rotation.</p>
+                </div>
+              )
+            )}
+
+            {activeSubPage === "Member" && (
+              members.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+                  {members.map(soluper => <DirectoryCard key={soluper.id} soluper={soluper} theme={theme} onClick={() => onSoluperClick(soluper)} />)}
+                </div>
+              ) : (
+                <div className="text-center py-20">
+                  <User className={`w-16 h-16 mx-auto mb-4 opacity-40 ${theme === 'bot' ? 'text-green-800' : 'text-slate-500'}`} />
+                  <h4 className={`text-xl font-bold mb-2 ${theme === 'bot' ? 'text-green-500 font-mono' : (theme === 'light' ? 'text-slate-800' : 'text-white')}`}>No Members Listed Yet</h4>
+                  <p className={`text-sm ${theme === 'bot' ? 'text-green-800 font-mono' : 'text-slate-500'}`}>Members can select &ldquo;Member&rdquo; in their profile to appear here.</p>
                 </div>
               )
             )}
