@@ -700,4 +700,55 @@ test('ADMIN/SUPERADMIN can update club events, achievements, and surveys; MEMBER
     publicAfterJourney.sections.legacyJourney.data.items[0].title,
     'Annual Tech Summit',
   );
+
+  // Projects: MEMBER and ADMIN blocked (403), SUPERADMIN allowed (200)
+  const projectsPayload = {
+    data: {
+      items: [
+        {
+          id: 'proj-1',
+          title: 'Solupers Portal',
+          desc: 'Club operating system.',
+          tags: ['React', 'Node.js'],
+          iconName: 'Rocket',
+        },
+      ],
+    },
+    summary: 'Added project',
+  };
+  assert.equal(
+    (
+      await fetch(`${baseUrl}/api/admin/site-content/projects`, {
+        method: 'PUT',
+        headers: { Cookie: memberCookie, 'Content-Type': 'application/json' },
+        body: JSON.stringify(projectsPayload),
+      })
+    ).status,
+    403,
+  );
+  assert.equal(
+    (
+      await fetch(`${baseUrl}/api/admin/site-content/projects`, {
+        method: 'PUT',
+        headers: { Cookie: adminCookie, 'Content-Type': 'application/json' },
+        body: JSON.stringify(projectsPayload),
+      })
+    ).status,
+    403,
+  );
+  assert.equal(
+    (
+      await fetch(`${baseUrl}/api/admin/site-content/projects`, {
+        method: 'PUT',
+        headers: { Cookie: superCookie, 'Content-Type': 'application/json' },
+        body: JSON.stringify(projectsPayload),
+      })
+    ).status,
+    200,
+  );
+  const publicAfterProjects = await (await fetch(`${baseUrl}/api/site/content`)).json();
+  assert.equal(
+    publicAfterProjects.sections.projects.data.items[0].title,
+    'Solupers Portal',
+  );
 });

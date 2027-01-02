@@ -612,6 +612,80 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
     await screen.findByRole('heading', { name: 'Solupers Tech Summit 2026' });
   });
 
+  it('shows Add/Edit/Remove Project controls on /projects strictly to SUPERADMIN', async () => {
+    const memberFetch = createProfileFetchRouter({
+      'GET /api/auth/me': () => jsonResponse(200, { user: memberUser, redirectTo: '/member' }),
+      'GET /api/site/content': () => jsonResponse(200, { sections: {} }),
+      'GET /api/posts': () => jsonResponse(200, { posts: [] }),
+    });
+
+    const { unmount: unmountMember } = renderAt('/projects', memberFetch);
+    await screen.findByText(/the arsenal/i, {}, { timeout: 4000 });
+    expect(screen.queryByRole('button', { name: /add project/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /edit project/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /remove project/i })).not.toBeInTheDocument();
+    unmountMember();
+
+    const adminFetch = createProfileFetchRouter({
+      'GET /api/auth/me': () => jsonResponse(200, { user: adminUser, redirectTo: '/admin' }),
+      'GET /api/site/content': () => jsonResponse(200, { sections: {} }),
+      'GET /api/posts': () => jsonResponse(200, { posts: [] }),
+    });
+
+    const { unmount: unmountAdmin } = renderAt('/projects', adminFetch);
+    await screen.findByText(/the arsenal/i, {}, { timeout: 4000 });
+    expect(screen.queryByRole('button', { name: /add project/i })).not.toBeInTheDocument();
+    unmountAdmin();
+
+    const superUser = {
+      id: 'usr-super-1',
+      username: 'super_admin',
+      displayName: 'Super Admin',
+      role: 'SUPERADMIN',
+    };
+
+    let savedSections = {};
+    const superFetch = createProfileFetchRouter({
+      'GET /api/auth/me': () => jsonResponse(200, { user: superUser, redirectTo: '/superadmin' }),
+      'GET /api/site/content': () => jsonResponse(200, { sections: savedSections }),
+      'GET /api/posts': () => jsonResponse(200, { posts: [] }),
+      'PUT /api/admin/site-content/projects': async (_url, init) => {
+        const body = JSON.parse(init.body);
+        savedSections = {
+          projects: {
+            sectionKey: 'projects',
+            title: 'Projects Arsenal',
+            data: body.data,
+          },
+        };
+        return jsonResponse(200, { section: savedSections.projects });
+      },
+    });
+
+    const user = userEvent.setup();
+    renderAt('/projects', superFetch);
+    await user.click(await screen.findByRole('button', { name: /add project/i }, { timeout: 4000 }));
+    await user.type(screen.getByLabelText(/project title/i), 'Solupers Hub');
+    await user.type(screen.getByLabelText(/^description$/i), 'Internal club management platform.');
+    await user.type(screen.getByLabelText(/tags/i), 'React, Node.js');
+    await user.click(screen.getByRole('button', { name: /save project/i }));
+
+    await screen.findByRole('heading', { name: 'Solupers Hub' });
+
+    await user.click(screen.getByRole('button', { name: /edit project solupers hub/i }));
+    const titleInput = await screen.findByLabelText(/project title/i);
+    await user.clear(titleInput);
+    await user.type(titleInput, 'Solupers Hub v2');
+    await user.click(screen.getByRole('button', { name: /update project/i }));
+
+    await screen.findByRole('heading', { name: 'Solupers Hub v2' });
+
+    await user.click(screen.getByRole('button', { name: /remove project solupers hub v2/i }));
+    await waitFor(() => {
+      expect(screen.queryByRole('heading', { name: 'Solupers Hub v2' })).not.toBeInTheDocument();
+    });
+  }, 30000);
+
   it('renders Blogs tab in member profile (/team/9) and lets linked owner upload and publish blogs to main site', async () => {
     const user = userEvent.setup();
     const storedProfile = {

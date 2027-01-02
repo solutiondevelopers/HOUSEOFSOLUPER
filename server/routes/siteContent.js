@@ -216,11 +216,13 @@ export function createAdminSiteContentRouter({
   router.put('/:sectionKey', async (req, res) => {
     const sectionKey = (req.params.sectionKey || '').trim();
     if (
-      (sectionKey === 'legacyEras' || sectionKey === 'legacyJourney') &&
+      (sectionKey === 'legacyEras' ||
+        sectionKey === 'legacyJourney' ||
+        sectionKey === 'projects') &&
       req.user.role !== 'SUPERADMIN'
     ) {
       return res.status(403).json({
-        error: 'Only Superadmins can modify the Legacy Map.',
+        error: 'Only Superadmins can modify this section.',
       });
     }
     const checked = validateSectionUpdate(sectionKey, req.body);
@@ -295,11 +297,13 @@ export function createAdminSiteContentRouter({
   router.delete('/:sectionKey', async (req, res) => {
     const sectionKey = (req.params.sectionKey || '').trim();
     if (
-      (sectionKey === 'legacyEras' || sectionKey === 'legacyJourney') &&
+      (sectionKey === 'legacyEras' ||
+        sectionKey === 'legacyJourney' ||
+        sectionKey === 'projects') &&
       req.user.role !== 'SUPERADMIN'
     ) {
       return res.status(403).json({
-        error: 'Only Superadmins can modify the Legacy Map.',
+        error: 'Only Superadmins can modify this section.',
       });
     }
     if (!SITE_SECTION_KEYS.includes(sectionKey)) {

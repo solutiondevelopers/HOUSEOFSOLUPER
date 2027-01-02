@@ -4,6 +4,7 @@ import { EVENTS_DATA } from '../features/events/data/eventsData';
 import { GALLERY_DATA } from '../features/gallery/data/galleryData';
 import { JOURNEY_TIMELINE } from '../features/legacy/data/journeyTimelineData';
 import { LEADERSHIP_TIMELINE } from '../features/legacy/data/leadershipTimelineData';
+import { PROJECTS } from '../features/projects/data/projectsData';
 import {
   FOUNDERS_NOTES,
   INITIATIVES_DATA,
@@ -74,6 +75,20 @@ function buildDefaultSiteContent() {
     },
     legacyJourney: {
       items: JOURNEY_TIMELINE.map((item) => ({ ...item })),
+    },
+    projects: {
+      items: PROJECTS.map((item, idx) => ({
+        id: idx + 1,
+        title: item.title,
+        desc: item.desc,
+        tags: Array.isArray(item.tags) ? [...item.tags] : [],
+        ...(item.image ? { image: item.image } : {}),
+        ...(item.imageBg ? { imageBg: item.imageBg } : {}),
+        ...(item.imageClass ? { imageClass: item.imageClass } : {}),
+        ...(item.imageStyle ? { imageStyle: { ...item.imageStyle } } : {}),
+        ...(item.url ? { url: item.url } : {}),
+        iconName: item.icon?.type?.displayName || item.icon?.type?.name || 'Terminal',
+      })),
     },
   };
 }

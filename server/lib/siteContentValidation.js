@@ -18,6 +18,7 @@ export const SITE_SECTION_META = {
   clubSurveys: { title: 'Club Surveys Gallery' },
   legacyEras: { title: 'Presidential Map Eras' },
   legacyJourney: { title: 'Journey Timeline' },
+  projects: { title: 'Projects Arsenal' },
 };
 
 export const SITE_SECTION_KEYS = Object.keys(SITE_SECTION_META);
@@ -231,6 +232,39 @@ const legacyJourneyDataSchema = z
   })
   .strict();
 
+const projectItemSchema = z
+  .object({
+    id: z.union([z.number().int().positive(), safeText('Project ID', 1, 64)]).optional(),
+    title: safeText('Project title', 1, 120),
+    desc: safeText('Project description', 1, 1000, { allowNewlines: true }),
+    tags: z.array(safeText('Project tag', 1, 40)).max(15).default([]),
+    image: z
+      .string()
+      .transform((v) => v.trim())
+      .refine((v) => !v || isValidSiteImageUrl(v), {
+        message: 'Project image must be empty, an uploaded media URL, /images/... asset, or http(s) URL.',
+      })
+      .optional(),
+    imageBg: safeText('Image background class', 0, 80).optional(),
+    imageClass: safeText('Image class', 0, 200).optional(),
+    imageStyle: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
+    url: z
+      .string()
+      .transform((v) => v.trim())
+      .refine((v) => !v || isValidHttpOrHttpsUrl(v), {
+        message: 'Project URL must use http:// or https://.',
+      })
+      .optional(),
+    iconName: safeText('Icon name', 0, 40).optional(),
+  })
+  .strict();
+
+const projectsDataSchema = z
+  .object({
+    items: z.array(projectItemSchema).max(50),
+  })
+  .strict();
+
 const SECTION_DATA_SCHEMAS = {
   hero: heroDataSchema,
   notices: noticesDataSchema,
@@ -242,6 +276,7 @@ const SECTION_DATA_SCHEMAS = {
   clubSurveys: gallerySectionDataSchema,
   legacyEras: legacyErasDataSchema,
   legacyJourney: legacyJourneyDataSchema,
+  projects: projectsDataSchema,
 };
 
 export function validateSectionUpdate(sectionKey, body) {
