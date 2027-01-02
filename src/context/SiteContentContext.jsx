@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { fetchPublicPosts, fetchPublicSiteContent } from '../api/cms';
+import { COLLABORATIONS } from '../features/collaborations/data/collaborationsData';
 import { EVENTS_DATA } from '../features/events/data/eventsData';
 import { GALLERY_DATA } from '../features/gallery/data/galleryData';
 import { JOURNEY_TIMELINE } from '../features/legacy/data/journeyTimelineData';
@@ -89,6 +90,9 @@ function buildDefaultSiteContent() {
         ...(item.url ? { url: item.url } : {}),
         iconName: item.icon?.type?.displayName || item.icon?.type?.name || 'Terminal',
       })),
+    },
+    collaborations: {
+      items: COLLABORATIONS.map((item) => ({ ...item })),
     },
   };
 }

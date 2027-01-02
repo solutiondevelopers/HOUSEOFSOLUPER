@@ -686,6 +686,80 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
     });
   }, 30000);
 
+  it('shows Add/Edit/Remove Collab controls on /collabs strictly to SUPERADMIN', async () => {
+    const memberFetch = createProfileFetchRouter({
+      'GET /api/auth/me': () => jsonResponse(200, { user: memberUser, redirectTo: '/member' }),
+      'GET /api/site/content': () => jsonResponse(200, { sections: {} }),
+      'GET /api/posts': () => jsonResponse(200, { posts: [] }),
+    });
+
+    const { unmount: unmountMember } = renderAt('/collabs', memberFetch);
+    await screen.findByText(/our collaborations & community network/i, {}, { timeout: 4000 });
+    expect(screen.queryByRole('button', { name: /add new collab/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /edit collab/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /remove collab/i })).not.toBeInTheDocument();
+    unmountMember();
+
+    const adminFetch = createProfileFetchRouter({
+      'GET /api/auth/me': () => jsonResponse(200, { user: adminUser, redirectTo: '/admin' }),
+      'GET /api/site/content': () => jsonResponse(200, { sections: {} }),
+      'GET /api/posts': () => jsonResponse(200, { posts: [] }),
+    });
+
+    const { unmount: unmountAdmin } = renderAt('/collabs', adminFetch);
+    await screen.findByText(/our collaborations & community network/i, {}, { timeout: 4000 });
+    expect(screen.queryByRole('button', { name: /add new collab/i })).not.toBeInTheDocument();
+    unmountAdmin();
+
+    const superUser = {
+      id: 'usr-super-1',
+      username: 'super_admin',
+      displayName: 'Super Admin',
+      role: 'SUPERADMIN',
+    };
+
+    let savedSections = {};
+    const superFetch = createProfileFetchRouter({
+      'GET /api/auth/me': () => jsonResponse(200, { user: superUser, redirectTo: '/superadmin' }),
+      'GET /api/site/content': () => jsonResponse(200, { sections: savedSections }),
+      'GET /api/posts': () => jsonResponse(200, { posts: [] }),
+      'PUT /api/admin/site-content/collaborations': async (_url, init) => {
+        const body = JSON.parse(init.body);
+        savedSections = {
+          collaborations: {
+            sectionKey: 'collaborations',
+            title: 'Collaborations & Community Network',
+            data: body.data,
+          },
+        };
+        return jsonResponse(200, { section: savedSections.collaborations });
+      },
+    });
+
+    const user = userEvent.setup();
+    renderAt('/collabs', superFetch);
+    await user.click(await screen.findByRole('button', { name: /add new collab/i }, { timeout: 4000 }));
+    await user.type(screen.getByLabelText(/community \/ partner name/i), 'GDG Pune');
+    await user.type(screen.getByLabelText(/^description$/i), 'Local Google Developer Group.');
+    await user.type(screen.getByLabelText(/logo image/i), 'https://example.com/gdg.png');
+    await user.click(screen.getByRole('button', { name: /save collab/i }));
+
+    await screen.findByRole('heading', { name: 'GDG Pune' });
+
+    await user.click(screen.getByRole('button', { name: /edit collab gdg pune/i }));
+    const nameInput = await screen.findByLabelText(/community \/ partner name/i);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'GDG Cloud Pune');
+    await user.click(screen.getByRole('button', { name: /update collab/i }));
+
+    await screen.findByRole('heading', { name: 'GDG Cloud Pune' });
+
+    await user.click(screen.getByRole('button', { name: /remove collab gdg cloud pune/i }));
+    await waitFor(() => {
+      expect(screen.queryByRole('heading', { name: 'GDG Cloud Pune' })).not.toBeInTheDocument();
+    });
+  }, 30000);
+
   it('renders Blogs tab in member profile (/team/9) and lets linked owner upload and publish blogs to main site', async () => {
     const user = userEvent.setup();
     const storedProfile = {

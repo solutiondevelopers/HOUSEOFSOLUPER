@@ -218,7 +218,8 @@ export function createAdminSiteContentRouter({
     if (
       (sectionKey === 'legacyEras' ||
         sectionKey === 'legacyJourney' ||
-        sectionKey === 'projects') &&
+        sectionKey === 'projects' ||
+        sectionKey === 'collaborations') &&
       req.user.role !== 'SUPERADMIN'
     ) {
       return res.status(403).json({
@@ -299,7 +300,8 @@ export function createAdminSiteContentRouter({
     if (
       (sectionKey === 'legacyEras' ||
         sectionKey === 'legacyJourney' ||
-        sectionKey === 'projects') &&
+        sectionKey === 'projects' ||
+        sectionKey === 'collaborations') &&
       req.user.role !== 'SUPERADMIN'
     ) {
       return res.status(403).json({

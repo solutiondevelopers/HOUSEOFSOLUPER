@@ -751,4 +751,76 @@ test('ADMIN/SUPERADMIN can update club events, achievements, and surveys; MEMBER
     publicAfterProjects.sections.projects.data.items[0].title,
     'Solupers Portal',
   );
+
+  // Collaborations: MEMBER and ADMIN blocked (403), SUPERADMIN allowed (200), traversal rejected (400)
+  const collabsPayload = {
+    data: {
+      items: [
+        {
+          id: 'aws-sbg',
+          name: 'AWS SBG',
+          subtitle: 'AWS Student Builder Group',
+          desc: 'Cloud community.',
+          logo: '/images/collaborations/aws-logo.svg',
+          url: 'https://builder.aws.com',
+        },
+      ],
+    },
+    summary: 'Updated collabs',
+  };
+  assert.equal(
+    (
+      await fetch(`${baseUrl}/api/admin/site-content/collaborations`, {
+        method: 'PUT',
+        headers: { Cookie: memberCookie, 'Content-Type': 'application/json' },
+        body: JSON.stringify(collabsPayload),
+      })
+    ).status,
+    403,
+  );
+  assert.equal(
+    (
+      await fetch(`${baseUrl}/api/admin/site-content/collaborations`, {
+        method: 'PUT',
+        headers: { Cookie: adminCookie, 'Content-Type': 'application/json' },
+        body: JSON.stringify(collabsPayload),
+      })
+    ).status,
+    403,
+  );
+  assert.equal(
+    (
+      await fetch(`${baseUrl}/api/admin/site-content/collaborations`, {
+        method: 'PUT',
+        headers: { Cookie: superCookie, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          data: {
+            items: [
+              {
+                name: 'Bad',
+                desc: 'Traversal attempt',
+                logo: '/images/../secret.svg',
+              },
+            ],
+          },
+        }),
+      })
+    ).status,
+    400,
+  );
+  assert.equal(
+    (
+      await fetch(`${baseUrl}/api/admin/site-content/collaborations`, {
+        method: 'PUT',
+        headers: { Cookie: superCookie, 'Content-Type': 'application/json' },
+        body: JSON.stringify(collabsPayload),
+      })
+    ).status,
+    200,
+  );
+  const publicAfterCollabs = await (await fetch(`${baseUrl}/api/site/content`)).json();
+  assert.equal(
+    publicAfterCollabs.sections.collaborations.data.items[0].name,
+    'AWS SBG',
+  );
 });

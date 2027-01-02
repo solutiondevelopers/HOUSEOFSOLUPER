@@ -3,6 +3,7 @@ import { detectImageMimeType, isValidHttpOrHttpsUrl } from './profileValidation.
 
 const CONTROL_CHAR_REGEX = /\p{Cc}/u;
 const SAFE_STATIC_IMAGE_REGEX = /^\/images\/[a-zA-Z0-9._-]+$/;
+const SAFE_COLLAB_LOGO_REGEX = /^\/images\/(?!.*\.\.)[a-zA-Z0-9._/-]+$/;
 const SITE_MEDIA_URL_REGEX = /^\/api\/site\/media\/[a-zA-Z0-9_-]{4,64}(?:\?.*)?$/;
 
 export const MAX_SITE_MEDIA_BYTES = 1024 * 1024; // 1 MB
@@ -19,6 +20,7 @@ export const SITE_SECTION_META = {
   legacyEras: { title: 'Presidential Map Eras' },
   legacyJourney: { title: 'Journey Timeline' },
   projects: { title: 'Projects Arsenal' },
+  collaborations: { title: 'Collaborations & Community Network' },
 };
 
 export const SITE_SECTION_KEYS = Object.keys(SITE_SECTION_META);
@@ -265,6 +267,44 @@ const projectsDataSchema = z
   })
   .strict();
 
+const collabLogoSchema = z
+  .string()
+  .transform((v) => v.trim())
+  .refine(
+    (v) =>
+      SAFE_COLLAB_LOGO_REGEX.test(v) ||
+      SITE_MEDIA_URL_REGEX.test(v) ||
+      isValidHttpOrHttpsUrl(v),
+    {
+      message: 'Logo must be an uploaded media URL, /images/... asset, or http(s) URL.',
+    },
+  );
+
+const collaborationItemSchema = z
+  .object({
+    id: z.union([z.number().int().positive(), safeText('Collaboration ID', 1, 64)]).optional(),
+    name: safeText('Collaboration name', 1, 100),
+    subtitle: safeText('Subtitle', 0, 120).optional(),
+    desc: safeText('Description', 1, 600, { allowNewlines: true }),
+    logo: collabLogoSchema,
+    logoAlt: safeText('Logo alt text', 0, 200).optional(),
+    logoClassName: safeText('Logo class', 0, 120).optional(),
+    url: z
+      .string()
+      .transform((v) => v.trim())
+      .refine((v) => !v || isValidHttpOrHttpsUrl(v), {
+        message: 'Collaboration URL must use http:// or https://.',
+      })
+      .optional(),
+  })
+  .strict();
+
+const collaborationsDataSchema = z
+  .object({
+    items: z.array(collaborationItemSchema).max(50),
+  })
+  .strict();
+
 const SECTION_DATA_SCHEMAS = {
   hero: heroDataSchema,
   notices: noticesDataSchema,
@@ -277,6 +317,7 @@ const SECTION_DATA_SCHEMAS = {
   legacyEras: legacyErasDataSchema,
   legacyJourney: legacyJourneyDataSchema,
   projects: projectsDataSchema,
+  collaborations: collaborationsDataSchema,
 };
 
 export function validateSectionUpdate(sectionKey, body) {
