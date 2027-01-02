@@ -509,6 +509,8 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
     await screen.findByRole('heading', { name: /presidential map/i, level: 3 }, { timeout: 4000 });
     expect(screen.queryByRole('button', { name: /add new era/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /edit era/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /add milestone/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /edit milestone/i })).not.toBeInTheDocument();
     unmountMember();
 
     const adminFetch = createProfileFetchRouter({
@@ -521,6 +523,8 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
     await screen.findByRole('heading', { name: /presidential map/i, level: 3 }, { timeout: 4000 });
     expect(screen.queryByRole('button', { name: /add new era/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /edit era/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /add milestone/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /edit milestone/i })).not.toBeInTheDocument();
     unmountAdmin();
 
     const superUser = {
@@ -538,6 +542,7 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
       'PUT /api/admin/site-content/legacyEras': async (_url, init) => {
         const body = JSON.parse(init.body);
         savedSections = {
+          ...savedSections,
           legacyEras: {
             sectionKey: 'legacyEras',
             title: 'Presidential Map Eras',
@@ -545,6 +550,18 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
           },
         };
         return jsonResponse(200, { section: savedSections.legacyEras });
+      },
+      'PUT /api/admin/site-content/legacyJourney': async (_url, init) => {
+        const body = JSON.parse(init.body);
+        savedSections = {
+          ...savedSections,
+          legacyJourney: {
+            sectionKey: 'legacyJourney',
+            title: 'Journey Timeline',
+            data: body.data,
+          },
+        };
+        return jsonResponse(200, { section: savedSections.legacyJourney });
       },
     });
 
@@ -569,6 +586,24 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
     await user.click(screen.getByRole('button', { name: /update era/i }));
 
     await screen.findByText('Aarav Kulkarni & Meera Joshi');
+
+    // Add and edit a Journey Timeline milestone
+    await user.click(screen.getByRole('button', { name: /add milestone/i }));
+    await user.type(screen.getByLabelText(/^date$/i), 'September 2026');
+    await user.type(screen.getByLabelText(/^tag$/i), 'Summit');
+    await user.type(screen.getByLabelText(/milestone title/i), 'Annual Tech Summit');
+    await user.type(screen.getByLabelText(/^description$/i), 'First annual summit.');
+    await user.click(screen.getByRole('button', { name: /save milestone/i }));
+
+    await screen.findByRole('heading', { name: 'Annual Tech Summit' });
+
+    await user.click(screen.getByRole('button', { name: /edit milestone annual tech summit/i }));
+    const milestoneTitle = await screen.findByLabelText(/milestone title/i);
+    await user.clear(milestoneTitle);
+    await user.type(milestoneTitle, 'Solupers Tech Summit 2026');
+    await user.click(screen.getByRole('button', { name: /update milestone/i }));
+
+    await screen.findByRole('heading', { name: 'Solupers Tech Summit 2026' });
   });
 
   it('renders Blogs tab in member profile (/team/9) and lets linked owner upload and publish blogs to main site', async () => {

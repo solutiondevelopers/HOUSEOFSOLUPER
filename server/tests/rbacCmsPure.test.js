@@ -648,4 +648,56 @@ test('ADMIN/SUPERADMIN can update club events, achievements, and surveys; MEMBER
     publicAfterEra.sections.legacyEras.data.items[0].year,
     'Era IV President (Jan 2027 - June 2027)',
   );
+
+  // Journey Timeline: MEMBER and ADMIN blocked (403), SUPERADMIN allowed (200)
+  const journeyPayload = {
+    data: {
+      items: [
+        {
+          id: 'milestone-1',
+          date: 'September 2026',
+          title: 'Annual Tech Summit',
+          tag: 'Summit',
+          desc: 'Club-wide engineering summit.',
+          iconName: 'Trophy',
+        },
+      ],
+    },
+    summary: 'Added milestone',
+  };
+  assert.equal(
+    (
+      await fetch(`${baseUrl}/api/admin/site-content/legacyJourney`, {
+        method: 'PUT',
+        headers: { Cookie: memberCookie, 'Content-Type': 'application/json' },
+        body: JSON.stringify(journeyPayload),
+      })
+    ).status,
+    403,
+  );
+  assert.equal(
+    (
+      await fetch(`${baseUrl}/api/admin/site-content/legacyJourney`, {
+        method: 'PUT',
+        headers: { Cookie: adminCookie, 'Content-Type': 'application/json' },
+        body: JSON.stringify(journeyPayload),
+      })
+    ).status,
+    403,
+  );
+  assert.equal(
+    (
+      await fetch(`${baseUrl}/api/admin/site-content/legacyJourney`, {
+        method: 'PUT',
+        headers: { Cookie: superCookie, 'Content-Type': 'application/json' },
+        body: JSON.stringify(journeyPayload),
+      })
+    ).status,
+    200,
+  );
+  const publicAfterJourney = await (await fetch(`${baseUrl}/api/site/content`)).json();
+  assert.equal(
+    publicAfterJourney.sections.legacyJourney.data.items[0].title,
+    'Annual Tech Summit',
+  );
 });

@@ -215,9 +215,12 @@ export function createAdminSiteContentRouter({
 
   router.put('/:sectionKey', async (req, res) => {
     const sectionKey = (req.params.sectionKey || '').trim();
-    if (sectionKey === 'legacyEras' && req.user.role !== 'SUPERADMIN') {
+    if (
+      (sectionKey === 'legacyEras' || sectionKey === 'legacyJourney') &&
+      req.user.role !== 'SUPERADMIN'
+    ) {
       return res.status(403).json({
-        error: 'Only Superadmins can modify Presidential Map eras.',
+        error: 'Only Superadmins can modify the Legacy Map.',
       });
     }
     const checked = validateSectionUpdate(sectionKey, req.body);
@@ -291,9 +294,12 @@ export function createAdminSiteContentRouter({
 
   router.delete('/:sectionKey', async (req, res) => {
     const sectionKey = (req.params.sectionKey || '').trim();
-    if (sectionKey === 'legacyEras' && req.user.role !== 'SUPERADMIN') {
+    if (
+      (sectionKey === 'legacyEras' || sectionKey === 'legacyJourney') &&
+      req.user.role !== 'SUPERADMIN'
+    ) {
       return res.status(403).json({
-        error: 'Only Superadmins can modify Presidential Map eras.',
+        error: 'Only Superadmins can modify the Legacy Map.',
       });
     }
     if (!SITE_SECTION_KEYS.includes(sectionKey)) {
