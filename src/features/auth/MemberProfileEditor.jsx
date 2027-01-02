@@ -126,6 +126,7 @@ export default function MemberProfileEditor({
   const navigate = useNavigate();
   const { user } = useAuth();
   const { refreshTeam } = useTeam();
+  const isSuperAdmin = user?.role === 'SUPERADMIN';
 
   const [profile, setProfile] = useState(null);
   const [form, setForm] = useState(() => mapProfileToForm(null));
@@ -249,6 +250,7 @@ export default function MemberProfileEditor({
       const teamSectionChanged = form.teamSection !== initialTeamSection;
       const initialLeadRole = getInitialLeadRole(profile);
       const leadRoleChanged =
+        isSuperAdmin &&
         form.teamSection === 'Lead' &&
         Boolean(form.leadRole) &&
         form.leadRole !== initialLeadRole;
@@ -322,18 +324,24 @@ export default function MemberProfileEditor({
       }
 
       if (
-        (skippedTeamSection || skippedLeadRole) &&
-        (user?.role === 'ADMIN' || user?.role === 'SUPERADMIN') &&
+        ((skippedTeamSection && (user?.role === 'ADMIN' || isSuperAdmin)) ||
+          (skippedLeadRole && isSuperAdmin)) &&
         profile?.id
       ) {
         const adminPatch = {
-          ...(skippedTeamSection ? resolveTeamSectionPatch(form.teamSection) : {}),
-          ...(skippedLeadRole && form.leadRole ? { role: form.leadRole } : {}),
+          ...(skippedTeamSection && (user?.role === 'ADMIN' || isSuperAdmin)
+            ? resolveTeamSectionPatch(form.teamSection)
+            : {}),
+          ...(skippedLeadRole && isSuperAdmin && form.leadRole ? { role: form.leadRole } : {}),
         };
         const adminRes = await updateAdminProfile(profile.id, adminPatch);
         updatedFromAdmin = adminRes?.profile || null;
-        skippedTeamSection = false;
-        skippedLeadRole = false;
+        if (skippedTeamSection && (user?.role === 'ADMIN' || isSuperAdmin)) {
+          skippedTeamSection = false;
+        }
+        if (skippedLeadRole && isSuperAdmin) {
+          skippedLeadRole = false;
+        }
       }
 
       const updated = updatedFromAdmin || res?.profile || null;
@@ -655,7 +663,7 @@ export default function MemberProfileEditor({
           </p>
         </div>
 
-        {form.teamSection === 'Lead' && (
+        {isSuperAdmin && form.teamSection === 'Lead' && (
           <div>
             <label
               htmlFor="edit-profile-lead-role"
@@ -677,7 +685,7 @@ export default function MemberProfileEditor({
               ))}
             </select>
             <p className={`text-[10px] mt-1 ${mutedText}`}>
-              Displayed as your Lead title on the Team page.
+              Superadmin only · displayed as your Lead title on the Team page.
             </p>
           </div>
         )}

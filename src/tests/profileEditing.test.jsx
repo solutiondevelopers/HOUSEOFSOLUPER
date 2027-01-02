@@ -190,15 +190,13 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
       await user.click(screen.getByRole('button', { name: /add competency/i }));
       await user.click(screen.getByRole('button', { name: /remove core competency agile/i }));
 
-      // Change Team Section dropdown: Member -> Lead (Lead Role appears) -> Chief Lead (hidden)
+      // Change Team Section dropdown: MEMBER cannot see Lead Role dropdown even when Lead is selected
       const teamSectionSelect = screen.getByLabelText(/team section/i);
       await user.selectOptions(teamSectionSelect, 'Member');
       expect(teamSectionSelect).toHaveValue('Member');
       expect(screen.queryByLabelText(/lead role/i)).not.toBeInTheDocument();
       await user.selectOptions(teamSectionSelect, 'Lead');
-      const leadRoleSelect = await screen.findByLabelText(/lead role/i);
-      await user.selectOptions(leadRoleSelect, 'Technical Lead');
-      // Switching to Chief Lead hides the Lead Role dropdown cleanly
+      expect(screen.queryByLabelText(/lead role/i)).not.toBeInTheDocument();
       await user.selectOptions(teamSectionSelect, 'Chief Lead');
       expect(screen.queryByLabelText(/lead role/i)).not.toBeInTheDocument();
 

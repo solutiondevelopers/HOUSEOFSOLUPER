@@ -121,6 +121,12 @@ export function createMemberProfileRouter({
       });
     }
 
+    if (parsed.data.leadRole !== undefined && req.user.role !== 'SUPERADMIN') {
+      return res.status(403).json({
+        error: 'Only Superadmins can choose or change Lead roles.',
+      });
+    }
+
     const existing = await prisma.soluperProfile.findUnique({
       where: { userId: req.user.id },
       select: { id: true, social: true, status: true, roleGroup: true },

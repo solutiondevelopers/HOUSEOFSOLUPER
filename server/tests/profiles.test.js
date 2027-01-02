@@ -236,11 +236,13 @@ let server;
 let baseUrl;
 let aliceUser;
 let bobUser;
+let superUser;
 
 before(async () => {
   prisma = createProfilesMockPrisma();
-  const [adminHash, aliceHash, bobHash, unlinkedHash] = await Promise.all([
+  const [adminHash, superHash, aliceHash, bobHash, unlinkedHash] = await Promise.all([
     hashPassword('AdminStrong!2026'),
+    hashPassword('SuperStrong!2026'),
     hashPassword('AliceStrong!2026'),
     hashPassword('BobStrong!2026'),
     hashPassword('UnlinkedStrong!2026'),
@@ -252,6 +254,15 @@ before(async () => {
       displayName: 'Portal Admin Account',
       passwordHash: adminHash,
       role: 'ADMIN',
+      isActive: true,
+    },
+  });
+  superUser = await prisma.user.create({
+    data: {
+      username: 'profile_superadmin',
+      displayName: 'Portal Superadmin Account',
+      passwordHash: superHash,
+      role: 'SUPERADMIN',
       isActive: true,
     },
   });
@@ -739,13 +750,37 @@ test('member can choose Team Section (Jr., Lead, Chief Lead, Past) via teamSecti
   }
 });
 
-test('Lead Solupers can select one of the 10 Lead roles via leadRole; non-Leads and invalid roles are rejected', async () => {
+test('only SUPERADMIN can select one of the 10 Lead roles via leadRole; MEMBER, ADMIN, non-Leads, and invalid roles are rejected', async () => {
   const aliceCookie = await loginAs(baseUrl, 'alice_member', 'AliceStrong!2026');
+  const adminCookie = await loginAs(baseUrl, 'profile_admin', 'AdminStrong!2026');
+  const superCookie = await loginAs(baseUrl, 'profile_superadmin', 'SuperStrong!2026');
 
-  // Invalid leadRole rejected
-  const invalidRes = await fetch(`${baseUrl}/api/member/profile`, {
+  // Link superadmin to profile #7 (unused by other tests)
+  await prisma.soluperProfile.update({
+    where: { id: 7 },
+    data: { userId: superUser.id },
+  });
+
+  // MEMBER blocked with 403
+  const memberRes = await fetch(`${baseUrl}/api/member/profile`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', Cookie: aliceCookie },
+    body: JSON.stringify({ teamSection: 'Lead', leadRole: 'Technical Lead' }),
+  });
+  assert.equal(memberRes.status, 403);
+
+  // ADMIN blocked with 403
+  const adminRes = await fetch(`${baseUrl}/api/member/profile`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+    body: JSON.stringify({ teamSection: 'Lead', leadRole: 'Technical Lead' }),
+  });
+  assert.equal(adminRes.status, 403);
+
+  // Invalid leadRole rejected for SUPERADMIN
+  const invalidRes = await fetch(`${baseUrl}/api/member/profile`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: superCookie },
     body: JSON.stringify({ teamSection: 'Lead', leadRole: 'Supreme Boss' }),
   });
   assert.equal(invalidRes.status, 400);
@@ -753,12 +788,12 @@ test('Lead Solupers can select one of the 10 Lead roles via leadRole; non-Leads 
   // leadRole rejected when not in Lead section
   const nonLeadRes = await fetch(`${baseUrl}/api/member/profile`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', Cookie: aliceCookie },
+    headers: { 'Content-Type': 'application/json', Cookie: superCookie },
     body: JSON.stringify({ teamSection: 'Jr.', leadRole: 'Technical Lead' }),
   });
   assert.equal(nonLeadRes.status, 400);
 
-  // Valid leadRole updates profile.role for Lead Solupers
+  // Valid leadRole updates profile.role for SUPERADMIN in Lead Solupers
   for (const role of [
     'President',
     'Technical Lead',
@@ -773,7 +808,7 @@ test('Lead Solupers can select one of the 10 Lead roles via leadRole; non-Leads 
   ]) {
     const res = await fetch(`${baseUrl}/api/member/profile`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', Cookie: aliceCookie },
+      headers: { 'Content-Type': 'application/json', Cookie: superCookie },
       body: JSON.stringify({ teamSection: 'Lead', leadRole: role }),
     });
     assert.equal(res.status, 200);
