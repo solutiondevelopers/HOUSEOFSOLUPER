@@ -52,7 +52,9 @@ export const TeamPage = ({ theme, onSoluperClick }) => {
       return String(a.name || '').localeCompare(String(b.name || ''));
     });
   const juniors = filteredSolupers.filter(s => s.status === 'Active' && s.roleGroup === 'Jr.');
-  const members = filteredSolupers.filter(s => s.status === 'Active' && s.roleGroup === 'Member');
+  const members = filteredSolupers.filter(
+    s => s.status === 'Active' && (s.roleGroup === 'Member' || !s.roleGroup),
+  );
   const pastSolupers = filteredSolupers.filter(s => s.status === 'Past');
 
   return (

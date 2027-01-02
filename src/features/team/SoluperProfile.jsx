@@ -193,7 +193,7 @@ export const SoluperProfile = ({
       };
     }
 
-    if (soluper.roleGroup === 'Member') {
+    if (soluper.roleGroup === 'Member' || (!soluper.roleGroup && soluper.status !== 'Past')) {
       return {
         headerGradient: 'from-slate-900 via-zinc-900 to-neutral-950',
         accentBorder: 'border-slate-500/40',

@@ -284,6 +284,54 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
     expect(adminProfiles[0].roleGroup).toBe('Lead');
   });
 
+  it('falls back cleanly when older backend rejects roleGroup "Member" and still lists profile under Members', async () => {
+    const user = userEvent.setup();
+    let adminProfiles = [
+      { ...SOLUPERS_DATA[0], userId: null, linkedUser: null },
+    ];
+    let seenRoleGroups = [];
+
+    const fetchMock = createProfileFetchRouter({
+      'GET /api/auth/me': () => jsonResponse(200, { user: adminUser, redirectTo: '/admin' }),
+      'GET /api/admin/dashboard': () =>
+        jsonResponse(200, {
+          summary: { totalUsers: 2, activeAdmins: 1, activeMembers: 1, activeSessions: 1, openEscalations: 0 },
+        }),
+      'GET /api/admin/users': () =>
+        jsonResponse(200, { users: [adminUser, memberUser] }),
+      'GET /api/admin/escalations': () => jsonResponse(200, { escalations: [] }),
+      'GET /api/admin/profiles': () => jsonResponse(200, { profiles: adminProfiles }),
+      'PATCH /api/admin/profiles/9': async (_url, init) => {
+        const body = JSON.parse(init.body);
+        seenRoleGroups.push(body.roleGroup);
+        if (body.roleGroup === 'Member') {
+          return jsonResponse(400, {
+            error: 'Invalid option: expected one of "Chief Lead"|"Lead"|"Jr."',
+          });
+        }
+        adminProfiles = [{ ...adminProfiles[0], ...body }];
+        return jsonResponse(200, { profile: adminProfiles[0] });
+      },
+      'GET /api/team': () => jsonResponse(200, { profiles: adminProfiles }),
+    });
+
+    const { unmount } = renderAt('/admin', fetchMock);
+    const roleGroupSelect = await screen.findByLabelText(/role group for hariom sandve/i, {}, { timeout: 4000 });
+    await user.selectOptions(roleGroupSelect, 'Member');
+    await user.click(screen.getAllByRole('button', { name: /^save$/i })[0]);
+
+    await screen.findByText(/updated profile #9.*as member/i);
+    expect(seenRoleGroups).toEqual(['Member', null]);
+    expect(adminProfiles[0].roleGroup).toBeNull();
+    expect(roleGroupSelect).toHaveValue('Member');
+    unmount();
+
+    // Verify TeamPage shows Active profile with roleGroup=null under Members tab
+    renderAt('/team', fetchMock);
+    await user.click(await screen.findByRole('button', { name: /^members$/i }, { timeout: 4000 }));
+    await screen.findByText('Hariom Sandve');
+  }, 15000);
+
   it('loads public /team and /team/:id from API with achievement image placeholder and falls back to static data when waking up', async () => {
     const editedProfiles = SOLUPERS_DATA.map((p) =>
       p.id === 9

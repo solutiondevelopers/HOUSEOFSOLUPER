@@ -19,6 +19,7 @@ const LEAD_ROLE_OPTIONS = [
   'Media Lead',
 ];
 const STATUS_OPTIONS = ['Active', 'Past'];
+const ROLE_GROUP_COMPAT_ERROR = /expected one of\s*"Chief Lead"\s*\|\s*"Lead"\s*\|\s*"Jr\."/i;
 
 function normalizeAchievements(list) {
   return Array.isArray(list)
@@ -60,7 +61,7 @@ export default function AdminProfilesPanel({
             {
               userId: p.userId || '',
               role: p.role || '',
-              roleGroup: p.roleGroup || '',
+              roleGroup: p.roleGroup || (p.status !== 'Past' ? 'Member' : ''),
               category: p.category || '',
               status: p.status || 'Active',
               featured: Boolean(p.featured),
@@ -106,18 +107,36 @@ export default function AdminProfilesPanel({
     if (onSuccess) onSuccess('');
 
     try {
-      await updateAdminProfile(profile.id, {
+      const payload = {
         userId: draft.userId ? draft.userId : null,
         role: draft.role.trim(),
         roleGroup: draft.roleGroup ? draft.roleGroup : null,
         category: draft.category.trim(),
         status: draft.status,
         featured: Boolean(draft.featured),
-      });
+      };
+      let usedMemberCompat = false;
+      try {
+        await updateAdminProfile(profile.id, payload);
+      } catch (innerErr) {
+        if (
+          payload.roleGroup === 'Member' &&
+          ROLE_GROUP_COMPAT_ERROR.test(innerErr?.message || '')
+        ) {
+          await updateAdminProfile(profile.id, { ...payload, roleGroup: null });
+          usedMemberCompat = true;
+        } else {
+          throw innerErr;
+        }
+      }
       await loadProfiles();
       await refreshTeam();
       if (onSuccess) {
-        onSuccess(`Updated profile #${profile.id} (${profile.name}).`);
+        onSuccess(
+          usedMemberCompat
+            ? `Updated profile #${profile.id} (${profile.name}) as Member.`
+            : `Updated profile #${profile.id} (${profile.name}).`,
+        );
       }
     } catch (err) {
       if (err?.status === 401 && onSessionExpired) {

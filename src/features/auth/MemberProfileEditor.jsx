@@ -57,11 +57,14 @@ function getInitialLeadRole(profile) {
   return LEAD_ROLE_OPTIONS.includes(currentRole) ? currentRole : '';
 }
 
+const ROLE_GROUP_COMPAT_ERROR = /expected one of\s*"Chief Lead"\s*\|\s*"Lead"\s*\|\s*"Jr\."/i;
+
 function getTeamSectionFromProfile(profile) {
-  if (profile?.status === 'Past') return 'Past';
-  if (profile?.roleGroup === 'Chief Lead') return 'Chief Lead';
-  if (profile?.roleGroup === 'Jr.') return 'Jr.';
-  if (profile?.roleGroup === 'Member') return 'Member';
+  if (!profile) return 'Lead';
+  if (profile.status === 'Past') return 'Past';
+  if (profile.roleGroup === 'Chief Lead') return 'Chief Lead';
+  if (profile.roleGroup === 'Jr.') return 'Jr.';
+  if (profile.roleGroup === 'Member' || !profile.roleGroup) return 'Member';
   return 'Lead';
 }
 
@@ -334,7 +337,19 @@ export default function MemberProfileEditor({
             : {}),
           ...(skippedLeadRole && isSuperAdmin && form.leadRole ? { role: form.leadRole } : {}),
         };
-        const adminRes = await updateAdminProfile(profile.id, adminPatch);
+        let adminRes;
+        try {
+          adminRes = await updateAdminProfile(profile.id, adminPatch);
+        } catch (innerErr) {
+          if (
+            adminPatch.roleGroup === 'Member' &&
+            ROLE_GROUP_COMPAT_ERROR.test(innerErr?.message || '')
+          ) {
+            adminRes = await updateAdminProfile(profile.id, { ...adminPatch, roleGroup: null });
+          } else {
+            throw innerErr;
+          }
+        }
         updatedFromAdmin = adminRes?.profile || null;
         if (skippedTeamSection && (user?.role === 'ADMIN' || isSuperAdmin)) {
           skippedTeamSection = false;
