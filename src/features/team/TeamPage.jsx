@@ -5,6 +5,32 @@ import { CATEGORIES } from './data/solupersData';
 import { useTeam } from '../../context/teamState';
 import { DirectoryCard } from './DirectoryCard';
 
+const LEAD_ROLE_SEQUENCE = [
+  ['president'],
+  ['technical lead'],
+  ['command lead', 'operational lead'],
+  ['documentation lead', 'doccumentation lead'],
+  ['event lead'],
+  ['legal lead'],
+  ['research lead', 'project & research lead'],
+  ['accountability lead', 'accontibility lead'],
+  ['finance lead'],
+  ['media lead'],
+];
+
+function getLeadRoleRank(role) {
+  const normalized = String(role || '').trim().toLowerCase();
+  if (!normalized) return LEAD_ROLE_SEQUENCE.length;
+
+  for (let i = 0; i < LEAD_ROLE_SEQUENCE.length; i += 1) {
+    if (LEAD_ROLE_SEQUENCE[i].some((alias) => normalized === alias || normalized.includes(alias))) {
+      return i;
+    }
+  }
+
+  return LEAD_ROLE_SEQUENCE.length;
+}
+
 export const TeamPage = ({ theme, onSoluperClick }) => {
   const { profiles } = useTeam();
   const [activeCategory, setActiveCategory] = useState("All");
@@ -18,7 +44,13 @@ export const TeamPage = ({ theme, onSoluperClick }) => {
   });
 
   const chiefLeads = filteredSolupers.filter(s => s.status === 'Active' && s.roleGroup === 'Chief Lead');
-  const leads = filteredSolupers.filter(s => s.status === 'Active' && s.roleGroup === 'Lead');
+  const leads = filteredSolupers
+    .filter(s => s.status === 'Active' && s.roleGroup === 'Lead')
+    .sort((a, b) => {
+      const rankDiff = getLeadRoleRank(a.role) - getLeadRoleRank(b.role);
+      if (rankDiff !== 0) return rankDiff;
+      return String(a.name || '').localeCompare(String(b.name || ''));
+    });
   const juniors = filteredSolupers.filter(s => s.status === 'Active' && s.roleGroup === 'Jr.');
   const pastSolupers = filteredSolupers.filter(s => s.status === 'Past');
 

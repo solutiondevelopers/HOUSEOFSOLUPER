@@ -414,4 +414,47 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
       URL.revokeObjectURL = origRevokeObjectURL;
     }
   }, 15000);
+
+  it('orders Lead Solupers on /team in the exact 10-role sequence', async () => {
+    const unorderedLeads = [
+      { ...SOLUPERS_DATA[2], id: 101, name: 'Member Media', role: 'Media Lead', status: 'Active', roleGroup: 'Lead' },
+      { ...SOLUPERS_DATA[2], id: 102, name: 'Member Finance', role: 'Finance Lead', status: 'Active', roleGroup: 'Lead' },
+      { ...SOLUPERS_DATA[2], id: 103, name: 'Member Accountability', role: 'Accountability Lead', status: 'Active', roleGroup: 'Lead' },
+      { ...SOLUPERS_DATA[2], id: 104, name: 'Member Research', role: 'Research Lead', status: 'Active', roleGroup: 'Lead' },
+      { ...SOLUPERS_DATA[2], id: 105, name: 'Member Legal', role: 'Legal Lead', status: 'Active', roleGroup: 'Lead' },
+      { ...SOLUPERS_DATA[2], id: 106, name: 'Member Event', role: 'Event Lead', status: 'Active', roleGroup: 'Lead' },
+      { ...SOLUPERS_DATA[2], id: 107, name: 'Member Docs', role: 'Documentation Lead', status: 'Active', roleGroup: 'Lead' },
+      { ...SOLUPERS_DATA[2], id: 108, name: 'Member Command', role: 'Command Lead', status: 'Active', roleGroup: 'Lead' },
+      { ...SOLUPERS_DATA[2], id: 109, name: 'Member Tech', role: 'Technical Lead', status: 'Active', roleGroup: 'Lead' },
+      { ...SOLUPERS_DATA[2], id: 110, name: 'Member President', role: 'President', status: 'Active', roleGroup: 'Lead' },
+    ];
+
+    const fetchMock = createProfileFetchRouter({
+      'GET /api/auth/me': () => jsonResponse(401, { error: 'Authentication required.' }),
+      'GET /api/team': () => jsonResponse(200, { profiles: unorderedLeads }),
+    });
+
+    renderAt('/team', fetchMock);
+    await screen.findByText('Member President', {}, { timeout: 4000 });
+
+    const expectedOrder = [
+      'Member President',
+      'Member Tech',
+      'Member Command',
+      'Member Docs',
+      'Member Event',
+      'Member Legal',
+      'Member Research',
+      'Member Accountability',
+      'Member Finance',
+      'Member Media',
+    ];
+
+    const headings = expectedOrder.map((name) => screen.getByText(name));
+    for (let i = 0; i < headings.length - 1; i += 1) {
+      expect(
+        headings[i].compareDocumentPosition(headings[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
+  });
 });
