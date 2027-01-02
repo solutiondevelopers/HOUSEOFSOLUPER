@@ -473,7 +473,8 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
 
     const { unmount: unmountMemberEvents } = renderAt('/events', memberFetch);
     await screen.findByText(/events protocol/i, {}, { timeout: 4000 });
-    expect(screen.queryByRole('button', { name: /add event photo/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /add event/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /edit event/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /change photo/i })).not.toBeInTheDocument();
     unmountMemberEvents();
 
@@ -490,7 +491,8 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
     });
 
     const { unmount: unmountAdminEvents } = renderAt('/events', adminFetch);
-    await screen.findByRole('button', { name: /add event photo/i }, { timeout: 4000 });
+    await screen.findByRole('button', { name: /^add event$/i }, { timeout: 4000 });
+    expect(screen.getAllByRole('button', { name: /edit event/i }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('button', { name: /change photo/i }).length).toBeGreaterThan(0);
     unmountAdminEvents();
 

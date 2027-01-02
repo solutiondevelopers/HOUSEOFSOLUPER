@@ -7,6 +7,7 @@ import {
   Calendar,
   ImagePlus,
   Loader2,
+  Pencil,
   Plus,
 } from 'lucide-react';
 import { saveAdminSiteSection } from '../../api/cms';
@@ -43,6 +44,7 @@ export const EventsPage = ({ theme }) => {
   const [statusMsg, setStatusMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingIndex, setEditingIndex] = useState(null);
   const [eventDraft, setEventDraft] = useState(EMPTY_EVENT_DRAFT);
 
   const fileInputRefs = useRef({});
@@ -125,7 +127,35 @@ export const EventsPage = ({ theme }) => {
     }
   };
 
-  const handleCreateEvent = async (e) => {
+  const openAddModal = () => {
+    setErrorMsg('');
+    setEditingIndex(null);
+    setEventDraft(EMPTY_EVENT_DRAFT);
+    setShowAddModal(true);
+  };
+
+  const openEditModal = (evt, idx) => {
+    setErrorMsg('');
+    setEditingIndex(idx);
+    setEventDraft({
+      title: evt.title || '',
+      date: evt.date || '',
+      time: evt.time || '',
+      location: evt.location || '',
+      desc: evt.desc || '',
+      tag: evt.tag || 'Event',
+      status: evt.status || 'Coming Soon',
+      image: evt.image || '',
+    });
+    setShowAddModal(true);
+  };
+
+  const closeModal = () => {
+    setShowAddModal(false);
+    setEditingIndex(null);
+  };
+
+  const handleSaveEvent = async (e) => {
     e.preventDefault();
     if (!eventDraft.title.trim() || !eventDraft.image.trim()) {
       setErrorMsg('Please enter an event title and upload an image.');
@@ -135,33 +165,66 @@ export const EventsPage = ({ theme }) => {
     setErrorMsg('');
     setStatusMsg('');
     try {
-      const newEvent = {
-        id: `evt-${Date.now()}`,
-        title: eventDraft.title.trim(),
-        date: eventDraft.date.trim() || 'TBA',
-        time: eventDraft.time.trim() || 'TBA',
-        location: eventDraft.location.trim() || 'TBA',
-        desc: eventDraft.desc.trim() || eventDraft.title.trim(),
-        tag: eventDraft.tag.trim() || 'Event',
-        status: eventDraft.status.trim() || 'Coming Soon',
-        image: eventDraft.image.trim(),
-      };
-      await saveAdminSiteSection('events', {
-        data: { items: [newEvent, ...events] },
-        summary: `Added event "${newEvent.title}"`,
-      });
-      if (cms?.refreshSiteContent) {
-        await cms.refreshSiteContent();
+      if (editingIndex !== null) {
+        const target = events[editingIndex];
+        const updatedEvent = {
+          id: target?.id ?? `evt-${Date.now()}`,
+          title: eventDraft.title.trim(),
+          date: eventDraft.date.trim() || 'TBA',
+          time: eventDraft.time.trim() || 'TBA',
+          location: eventDraft.location.trim() || 'TBA',
+          desc: eventDraft.desc.trim() || eventDraft.title.trim(),
+          tag: eventDraft.tag.trim() || 'Event',
+          status: eventDraft.status.trim() || 'Coming Soon',
+          image: eventDraft.image.trim(),
+        };
+        const nextItems = events.map((item, idx) =>
+          idx === editingIndex ? updatedEvent : item,
+        );
+        await saveAdminSiteSection('events', {
+          data: { items: nextItems },
+          summary: `Updated event "${updatedEvent.title}"`,
+        });
+        if (cms?.refreshSiteContent) {
+          await cms.refreshSiteContent();
+        }
+        setEventDraft(EMPTY_EVENT_DRAFT);
+        closeModal();
+        setStatusMsg(`Updated event "${updatedEvent.title}".`);
+      } else {
+        const newEvent = {
+          id: `evt-${Date.now()}`,
+          title: eventDraft.title.trim(),
+          date: eventDraft.date.trim() || 'TBA',
+          time: eventDraft.time.trim() || 'TBA',
+          location: eventDraft.location.trim() || 'TBA',
+          desc: eventDraft.desc.trim() || eventDraft.title.trim(),
+          tag: eventDraft.tag.trim() || 'Event',
+          status: eventDraft.status.trim() || 'Coming Soon',
+          image: eventDraft.image.trim(),
+        };
+        await saveAdminSiteSection('events', {
+          data: { items: [newEvent, ...events] },
+          summary: `Added event "${newEvent.title}"`,
+        });
+        if (cms?.refreshSiteContent) {
+          await cms.refreshSiteContent();
+        }
+        setEventDraft(EMPTY_EVENT_DRAFT);
+        closeModal();
+        setStatusMsg(`Added event "${newEvent.title}".`);
       }
-      setEventDraft(EMPTY_EVENT_DRAFT);
-      setShowAddModal(false);
-      setStatusMsg(`Added event "${newEvent.title}".`);
     } catch (err) {
       if (err?.status === 401 && refreshSession) {
         await refreshSession(err.code === 'ADMIN_IDLE_TIMEOUT' ? err.message : undefined);
         return;
       }
-      setErrorMsg(formatSaveError(err, 'Failed to add event.'));
+      setErrorMsg(
+        formatSaveError(
+          err,
+          editingIndex !== null ? 'Failed to update event.' : 'Failed to add event.',
+        ),
+      );
     } finally {
       setBusyKey('');
     }
@@ -184,15 +247,11 @@ export const EventsPage = ({ theme }) => {
             <div className="flex justify-center">
               <button
                 type="button"
-                onClick={() => {
-                  setErrorMsg('');
-                  setEventDraft(EMPTY_EVENT_DRAFT);
-                  setShowAddModal(true);
-                }}
+                onClick={openAddModal}
                 className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-600 hover:bg-amber-500 text-white inline-flex items-center gap-1.5 shadow-md"
               >
                 <Plus className="w-4 h-4" />
-                <span>Add Event Photo</span>
+                <span>Add Event</span>
               </button>
             </div>
             {errorMsg && (
@@ -210,7 +269,7 @@ export const EventsPage = ({ theme }) => {
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
-          {events.map((evt) => {
+          {events.map((evt, idx) => {
             const isRegistered = registeredIds.includes(evt.id);
             return (
               <RevealOnScroll key={evt.id}>
@@ -276,6 +335,19 @@ export const EventsPage = ({ theme }) => {
                           : (theme === 'bot' ? 'INIT_REGISTRATION' : 'Register Now')}
                       </Button>
                     </div>
+                    {isAdmin && (
+                      <div className="mt-3 pt-3 border-t border-slate-700/20">
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(evt, idx)}
+                          aria-label={`Edit event ${evt.title}`}
+                          className="w-full px-3 py-1.5 text-[11px] font-bold uppercase border border-amber-500/40 text-amber-500 rounded-lg hover:bg-amber-500/10 inline-flex items-center justify-center gap-1.5"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          <span>Edit Event</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               </RevealOnScroll>
@@ -286,20 +358,22 @@ export const EventsPage = ({ theme }) => {
 
       {isAdmin && showAddModal && (
         <div
-          onClick={() => setShowAddModal(false)}
+          onClick={closeModal}
           className="fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <form
-            onSubmit={handleCreateEvent}
+            onSubmit={handleSaveEvent}
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-lg rounded-2xl border border-slate-700 bg-slate-950 text-white p-6 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold">Add Event with Photo</h3>
+              <h3 className="text-lg font-bold">
+                {editingIndex !== null ? 'Edit Event' : 'Add Event'}
+              </h3>
               <button
                 type="button"
-                onClick={() => setShowAddModal(false)}
-                aria-label="Close add event dialog"
+                onClick={closeModal}
+                aria-label="Close event dialog"
                 className="p-1.5 rounded-full text-slate-400 hover:text-white"
               >
                 <X className="w-5 h-5" />
@@ -399,7 +473,7 @@ export const EventsPage = ({ theme }) => {
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setShowAddModal(false)}
+                onClick={closeModal}
                 className="px-4 py-2 rounded-xl text-xs font-bold uppercase border border-slate-700 text-slate-300 hover:bg-slate-800"
               >
                 Cancel
@@ -409,7 +483,11 @@ export const EventsPage = ({ theme }) => {
                 disabled={busyKey === 'create-event' || busyKey === 'modal-image'}
                 className="px-4 py-2 rounded-xl text-xs font-bold uppercase bg-amber-600 hover:bg-amber-500 text-white disabled:opacity-50"
               >
-                {busyKey === 'create-event' ? 'Saving...' : 'Save Event'}
+                {busyKey === 'create-event'
+                  ? 'Saving...'
+                  : editingIndex !== null
+                    ? 'Update Event'
+                    : 'Save Event'}
               </button>
             </div>
           </form>
