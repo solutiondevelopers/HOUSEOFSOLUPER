@@ -13,9 +13,11 @@ import {
 } from 'lucide-react';
 import {
   fetchMyProfile,
+  updateAdminProfile,
   updateMyProfile,
   uploadMyProfilePhoto,
 } from '../../api/team';
+import { useAuth } from '../../context/authState';
 import { useTeam } from '../../context/teamState';
 import { prepareProfilePhoto } from '../../shared/utils/imageUpload';
 import { isRenderableImageUrl, resolveAchievementImageUrl } from '../../shared/utils/navigation';
@@ -28,6 +30,27 @@ const DEFAULT_CORE_COMPETENCIES = [
   'Team Leadership',
 ];
 const MAX_CORE_COMPETENCIES = 20;
+
+const TEAM_SECTION_OPTIONS = [
+  { value: 'Jr.', label: 'Jr. Solupers' },
+  { value: 'Lead', label: 'Lead Solupers' },
+  { value: 'Chief Lead', label: 'Chief Lead Solupers' },
+  { value: 'Past', label: 'Past Solupers' },
+];
+
+function getTeamSectionFromProfile(profile) {
+  if (profile?.status === 'Past') return 'Past';
+  if (profile?.roleGroup === 'Chief Lead') return 'Chief Lead';
+  if (profile?.roleGroup === 'Jr.') return 'Jr.';
+  return 'Lead';
+}
+
+function resolveTeamSectionPatch(teamSection) {
+  if (teamSection === 'Past') {
+    return { status: 'Past' };
+  }
+  return { status: 'Active', roleGroup: teamSection };
+}
 
 function sanitizeSocialInput(raw) {
   if (typeof raw !== 'string') return '';
@@ -52,6 +75,7 @@ function mapProfileToForm(profile) {
     name: profile?.name || '',
     location: profile?.location || '',
     bio: profile?.bio || '',
+    teamSection: getTeamSectionFromProfile(profile),
     skills: Array.isArray(profile?.skills)
       ? profile.skills.map((s) => ({
           name: s?.name || '',
@@ -79,6 +103,7 @@ export default function MemberProfileEditor({
   onSessionExpired,
 }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { refreshTeam } = useTeam();
 
   const [profile, setProfile] = useState(null);
@@ -199,6 +224,8 @@ export default function MemberProfileEditor({
 
       const initialCompetencies = getInitialCompetencies(profile);
       const competenciesChanged = !arraysEqual(form.coreCompetencies, initialCompetencies);
+      const initialTeamSection = getTeamSectionFromProfile(profile);
+      const teamSectionChanged = form.teamSection !== initialTeamSection;
 
       const basePayload = {
         name: form.name.trim(),
@@ -220,37 +247,71 @@ export default function MemberProfileEditor({
         })),
       };
 
-      const payload = competenciesChanged
-        ? { ...basePayload, coreCompetencies: form.coreCompetencies }
-        : basePayload;
+      const fullPayload = {
+        ...basePayload,
+        ...(competenciesChanged ? { coreCompetencies: form.coreCompetencies } : {}),
+        ...(teamSectionChanged ? { teamSection: form.teamSection } : {}),
+      };
 
       let res;
       let skippedCompetencies = false;
-      try {
-        res = await updateMyProfile(payload);
-      } catch (innerErr) {
-        if (
-          competenciesChanged &&
-          /Unrecognized key:\s*"coreCompetencies"/i.test(innerErr?.message || '')
-        ) {
-          res = await updateMyProfile(basePayload);
-          skippedCompetencies = true;
-        } else {
+      let skippedTeamSection = false;
+      let updatedFromAdmin = null;
+      const attemptPayload = { ...fullPayload };
+
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        try {
+          res = await updateMyProfile(attemptPayload);
+          break;
+        } catch (innerErr) {
+          const msg = innerErr?.message || '';
+          if (
+            Object.prototype.hasOwnProperty.call(attemptPayload, 'coreCompetencies') &&
+            /Unrecognized key:\s*"coreCompetencies"/i.test(msg)
+          ) {
+            delete attemptPayload.coreCompetencies;
+            skippedCompetencies = true;
+            continue;
+          }
+          if (
+            Object.prototype.hasOwnProperty.call(attemptPayload, 'teamSection') &&
+            /Unrecognized key:\s*"teamSection"/i.test(msg)
+          ) {
+            delete attemptPayload.teamSection;
+            skippedTeamSection = true;
+            continue;
+          }
           throw innerErr;
         }
       }
 
-      const updated = res?.profile || null;
+      if (
+        skippedTeamSection &&
+        (user?.role === 'ADMIN' || user?.role === 'SUPERADMIN') &&
+        profile?.id
+      ) {
+        const adminRes = await updateAdminProfile(
+          profile.id,
+          resolveTeamSectionPatch(form.teamSection),
+        );
+        updatedFromAdmin = adminRes?.profile || null;
+        skippedTeamSection = false;
+      }
+
+      const updated = updatedFromAdmin || res?.profile || null;
       setProfile(updated);
       setForm(mapProfileToForm(updated));
       await refreshTeam();
-      if (skippedCompetencies) {
-        setSuccessMsg('Profile changes saved and published to the team pages.');
+
+      const pendingNotes = [];
+      if (skippedCompetencies) pendingNotes.push('Core Competencies');
+      if (skippedTeamSection) pendingNotes.push('Team Section');
+
+      setSuccessMsg('Profile changes saved and published to the team pages.');
+      if (pendingNotes.length > 0) {
         setWarningMsg(
-          'Your other profile edits were saved. To save Core Competencies too, trigger a Manual Deploy on Render from main.',
+          `Your other profile edits were saved. To save ${pendingNotes.join(' and ')} too, trigger a Manual Deploy on Render from main.`,
         );
-      } else {
-        setSuccessMsg('Profile changes saved and published to the team pages.');
       }
     } catch (err) {
       if (err?.status === 401 && onSessionExpired) {
@@ -494,7 +555,7 @@ export default function MemberProfileEditor({
       </div>
 
       {/* Core Public Fields */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <label
             htmlFor="edit-profile-name"
@@ -529,6 +590,30 @@ export default function MemberProfileEditor({
             onChange={(e) => setForm({ ...form, location: e.target.value })}
             className={`w-full px-3 py-2 text-xs border focus:outline-none ${inputClass}`}
           />
+        </div>
+
+        <div>
+          <label
+            htmlFor="edit-profile-team-section"
+            className={`block text-[11px] uppercase tracking-wider mb-1 ${mutedText}`}
+          >
+            Team Section
+          </label>
+          <select
+            id="edit-profile-team-section"
+            value={form.teamSection}
+            onChange={(e) => setForm({ ...form, teamSection: e.target.value })}
+            className={`w-full px-3 py-2 text-xs border focus:outline-none ${inputClass}`}
+          >
+            {TEAM_SECTION_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+          <p className={`text-[10px] mt-1 ${mutedText}`}>
+            Choose which tab your profile appears under in the Team section.
+          </p>
         </div>
       </div>
 

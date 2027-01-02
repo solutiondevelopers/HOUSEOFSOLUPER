@@ -149,7 +149,13 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
           if (body.social?.github === 'ftp://invalid') {
             return jsonResponse(400, { error: 'Social links must use a valid http:// or https:// URL.' });
           }
-          storedProfile = { ...storedProfile, ...body };
+          const sectionUpdate =
+            body.teamSection === 'Past'
+              ? { status: 'Past' }
+              : body.teamSection
+                ? { status: 'Active', roleGroup: body.teamSection }
+                : {};
+          storedProfile = { ...storedProfile, ...body, ...sectionUpdate };
           return jsonResponse(200, { profile: storedProfile });
         },
         'GET /api/team': () => jsonResponse(200, { profiles: [storedProfile, ...SOLUPERS_DATA.slice(1)] }),
@@ -183,6 +189,10 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
       await user.click(screen.getByRole('button', { name: /add competency/i }));
       await user.click(screen.getByRole('button', { name: /remove core competency agile/i }));
 
+      // Change Team Section dropdown
+      const teamSectionSelect = screen.getByLabelText(/team section/i);
+      await user.selectOptions(teamSectionSelect, 'Chief Lead');
+
       // Error message displays when backend rejects invalid link
       const githubInput = screen.getByLabelText(/github url/i);
       await user.clear(githubInput);
@@ -203,6 +213,8 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
       expect(storedProfile.skills.some((s) => s.name === 'Rust')).toBe(true);
       expect(storedProfile.coreCompetencies).toContain('Cloud DevOps');
       expect(storedProfile.coreCompetencies).not.toContain('Agile');
+      expect(storedProfile.status).toBe('Active');
+      expect(storedProfile.roleGroup).toBe('Chief Lead');
     } finally {
       HTMLCanvasElement.prototype.getContext = origGetContext;
       HTMLCanvasElement.prototype.toBlob = origToBlob;

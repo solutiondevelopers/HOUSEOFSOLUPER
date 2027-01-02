@@ -6,6 +6,7 @@ import {
   detectImageMimeType,
   hasProtectedProfileFields,
   memberProfilePatchSchema,
+  resolveTeamSectionUpdate,
   serializePublicProfile,
 } from '../lib/profileValidation.js';
 import { requireAuth as defaultRequireAuth } from '../middleware/auth.js';
@@ -135,6 +136,9 @@ export function createMemberProfileRouter({
     if (parsed.data.name !== undefined) updates.name = parsed.data.name;
     if (parsed.data.bio !== undefined) updates.bio = parsed.data.bio;
     if (parsed.data.location !== undefined) updates.location = parsed.data.location;
+    if (parsed.data.teamSection !== undefined) {
+      Object.assign(updates, resolveTeamSectionUpdate(parsed.data.teamSection));
+    }
     if (parsed.data.skills !== undefined) updates.skills = parsed.data.skills;
     if (parsed.data.personalAchievements !== undefined) {
       updates.personalAchievements = parsed.data.personalAchievements;

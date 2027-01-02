@@ -675,3 +675,47 @@ test('member can save and update coreCompetencies without leaking into social ob
     'Leadership',
   ]);
 });
+
+test('member can choose Team Section (Jr., Lead, Chief Lead, Past) via teamSection without unlocking raw roleGroup/status', async () => {
+  const aliceCookie = await loginAs(baseUrl, 'alice_member', 'AliceStrong!2026');
+
+  // Invalid teamSection value rejected
+  const invalidRes = await fetch(`${baseUrl}/api/member/profile`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: aliceCookie },
+    body: JSON.stringify({ teamSection: 'Founder' }),
+  });
+  assert.equal(invalidRes.status, 400);
+
+  // Raw protected fields remain strictly forbidden
+  const rawRoleGroupRes = await fetch(`${baseUrl}/api/member/profile`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: aliceCookie },
+    body: JSON.stringify({ roleGroup: 'Chief Lead' }),
+  });
+  assert.equal(rawRoleGroupRes.status, 403);
+
+  // Valid transitions map cleanly to status + roleGroup
+  for (const [section, expectedStatus, expectedRoleGroup] of [
+    ['Jr.', 'Active', 'Jr.'],
+    ['Chief Lead', 'Active', 'Chief Lead'],
+    ['Past', 'Past', 'Chief Lead'],
+    ['Lead', 'Active', 'Lead'],
+  ]) {
+    const res = await fetch(`${baseUrl}/api/member/profile`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: aliceCookie },
+      body: JSON.stringify({ teamSection: section }),
+    });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.profile.status, expectedStatus);
+    assert.equal(body.profile.roleGroup, expectedRoleGroup);
+
+    const publicRes = await fetch(`${baseUrl}/api/team/9`);
+    assert.equal(publicRes.status, 200);
+    const publicBody = await publicRes.json();
+    assert.equal(publicBody.profile.status, expectedStatus);
+    assert.equal(publicBody.profile.roleGroup, expectedRoleGroup);
+  }
+});
