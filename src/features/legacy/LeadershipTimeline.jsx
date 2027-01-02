@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Activity, CheckCircle2, Loader2, Plus, Trash2, X } from 'lucide-react';
+import { Activity, CheckCircle2, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { saveAdminSiteSection } from '../../api/cms';
 import { useAuth } from '../../context/authState';
 import { useSiteContent } from '../../context/siteContentState';
@@ -19,6 +19,7 @@ export const LeadershipTimeline = ({ theme }) => {
   const eras = cms?.siteContent?.legacyEras?.items || LEADERSHIP_TIMELINE;
 
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingIndex, setEditingIndex] = useState(null);
   const [eraDraft, setEraDraft] = useState(EMPTY_ERA_DRAFT);
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
@@ -42,7 +43,31 @@ export const LeadershipTimeline = ({ theme }) => {
     }
   };
 
-  const handleAddEra = async (e) => {
+  const openAddModal = () => {
+    setErrorMsg('');
+    setEditingIndex(null);
+    setEraDraft(EMPTY_ERA_DRAFT);
+    setShowAddModal(true);
+  };
+
+  const openEditModal = (item, idx) => {
+    setErrorMsg('');
+    setEditingIndex(idx);
+    setEraDraft({
+      year: item.year || '',
+      leader: item.leader || '',
+      role: item.role || 'President',
+      desc: item.desc || '',
+    });
+    setShowAddModal(true);
+  };
+
+  const closeModal = () => {
+    setShowAddModal(false);
+    setEditingIndex(null);
+  };
+
+  const handleSaveEra = async (e) => {
     e.preventDefault();
     if (!eraDraft.year.trim() || !eraDraft.leader.trim() || !eraDraft.role.trim() || !eraDraft.desc.trim()) {
       setErrorMsg('Please fill in Era period, leader name(s), role, and description.');
@@ -53,13 +78,6 @@ export const LeadershipTimeline = ({ theme }) => {
     setErrorMsg('');
     setStatusMsg('');
     try {
-      const newEra = {
-        id: `era-${Date.now()}`,
-        year: eraDraft.year.trim(),
-        leader: eraDraft.leader.trim(),
-        role: eraDraft.role.trim(),
-        desc: eraDraft.desc.trim(),
-      };
       const normalizedExisting = eras.map((item, idx) => ({
         id: item.id ?? idx + 1,
         year: item.year,
@@ -67,16 +85,47 @@ export const LeadershipTimeline = ({ theme }) => {
         role: item.role,
         desc: item.desc,
       }));
-      await persistEras([newEra, ...normalizedExisting], `Added era "${newEra.year}"`);
-      setEraDraft(EMPTY_ERA_DRAFT);
-      setShowAddModal(false);
-      setStatusMsg(`Added new era "${newEra.year}".`);
+
+      if (editingIndex !== null) {
+        const target = normalizedExisting[editingIndex];
+        const updatedEra = {
+          id: target?.id ?? `era-${Date.now()}`,
+          year: eraDraft.year.trim(),
+          leader: eraDraft.leader.trim(),
+          role: eraDraft.role.trim(),
+          desc: eraDraft.desc.trim(),
+        };
+        const nextItems = normalizedExisting.map((item, idx) =>
+          idx === editingIndex ? updatedEra : item,
+        );
+        await persistEras(nextItems, `Updated era "${updatedEra.year}"`);
+        setEraDraft(EMPTY_ERA_DRAFT);
+        closeModal();
+        setStatusMsg(`Updated era "${updatedEra.year}".`);
+      } else {
+        const newEra = {
+          id: `era-${Date.now()}`,
+          year: eraDraft.year.trim(),
+          leader: eraDraft.leader.trim(),
+          role: eraDraft.role.trim(),
+          desc: eraDraft.desc.trim(),
+        };
+        await persistEras([newEra, ...normalizedExisting], `Added era "${newEra.year}"`);
+        setEraDraft(EMPTY_ERA_DRAFT);
+        closeModal();
+        setStatusMsg(`Added new era "${newEra.year}".`);
+      }
     } catch (err) {
       if (err?.status === 401 && refreshSession) {
         await refreshSession(err.code === 'ADMIN_IDLE_TIMEOUT' ? err.message : undefined);
         return;
       }
-      setErrorMsg(formatSaveError(err, 'Failed to add new era.'));
+      setErrorMsg(
+        formatSaveError(
+          err,
+          editingIndex !== null ? 'Failed to update era.' : 'Failed to add new era.',
+        ),
+      );
     } finally {
       setSaving(false);
     }
@@ -135,11 +184,7 @@ export const LeadershipTimeline = ({ theme }) => {
         {isSuperAdmin && (
           <button
             type="button"
-            onClick={() => {
-              setErrorMsg('');
-              setEraDraft(EMPTY_ERA_DRAFT);
-              setShowAddModal(true);
-            }}
+            onClick={openAddModal}
             className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-600 hover:bg-amber-500 text-white inline-flex items-center gap-1.5 shadow-md"
           >
             <Plus className="w-4 h-4" />
@@ -174,17 +219,31 @@ export const LeadershipTimeline = ({ theme }) => {
                   <span className={`text-xs sm:text-sm ${theme === 'bot' ? 'text-green-700' : 'text-slate-500'}`}>// {item.role}</span>
                 </div>
 
-                {isSuperAdmin && eras.length > 1 && (
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={() => handleRemoveEra(idx)}
-                    aria-label={`Remove era ${item.year}`}
-                    className="self-start sm:self-auto px-2.5 py-1 text-[10px] font-bold uppercase border border-red-500/30 text-red-400 rounded-lg hover:bg-red-500/10 inline-flex items-center gap-1 disabled:opacity-50"
-                  >
-                    <Trash2 className="w-3 h-3" />
-                    <span>Remove</span>
-                  </button>
+                {isSuperAdmin && (
+                  <div className="flex items-center gap-2 self-start sm:self-auto">
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() => openEditModal(item, idx)}
+                      aria-label={`Edit era ${item.year}`}
+                      className="px-2.5 py-1 text-[10px] font-bold uppercase border border-amber-500/40 text-amber-500 rounded-lg hover:bg-amber-500/10 inline-flex items-center gap-1 disabled:opacity-50"
+                    >
+                      <Pencil className="w-3 h-3" />
+                      <span>Edit</span>
+                    </button>
+                    {eras.length > 1 && (
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => handleRemoveEra(idx)}
+                        aria-label={`Remove era ${item.year}`}
+                        className="px-2.5 py-1 text-[10px] font-bold uppercase border border-red-500/30 text-red-400 rounded-lg hover:bg-red-500/10 inline-flex items-center gap-1 disabled:opacity-50"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        <span>Remove</span>
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
               <p className={`${theme === 'bot' ? 'text-green-800 font-mono text-xs sm:text-sm' : 'text-slate-400 text-xs sm:text-sm'}`}>{item.desc}</p>
@@ -193,23 +252,25 @@ export const LeadershipTimeline = ({ theme }) => {
         </div>
       </div>
 
-      {/* Superadmin Add New Era Modal */}
+      {/* Superadmin Add / Edit Era Modal */}
       {isSuperAdmin && showAddModal && (
         <div
-          onClick={() => setShowAddModal(false)}
+          onClick={closeModal}
           className="fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <form
-            onSubmit={handleAddEra}
+            onSubmit={handleSaveEra}
             onClick={(e) => e.stopPropagation()}
             className={`w-full max-w-lg border p-6 space-y-4 shadow-2xl ${modalClass}`}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold">Add New Era to Legacy Map</h3>
+              <h3 className="text-lg font-bold">
+                {editingIndex !== null ? 'Edit Era in Legacy Map' : 'Add New Era to Legacy Map'}
+              </h3>
               <button
                 type="button"
-                onClick={() => setShowAddModal(false)}
-                aria-label="Close add era dialog"
+                onClick={closeModal}
+                aria-label="Close era dialog"
                 className="p-1.5 rounded-full text-slate-400 hover:text-amber-500"
               >
                 <X className="w-5 h-5" />
@@ -286,7 +347,7 @@ export const LeadershipTimeline = ({ theme }) => {
               <button
                 type="button"
                 disabled={saving}
-                onClick={() => setShowAddModal(false)}
+                onClick={closeModal}
                 className="px-4 py-2 rounded-xl text-xs font-bold uppercase border border-slate-500/40 hover:bg-slate-500/10 disabled:opacity-50"
               >
                 Cancel
@@ -297,7 +358,9 @@ export const LeadershipTimeline = ({ theme }) => {
                 className="px-4 py-2 rounded-xl text-xs font-bold uppercase bg-amber-600 hover:bg-amber-500 text-white inline-flex items-center gap-1.5 disabled:opacity-50"
               >
                 {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                <span>{saving ? 'Saving...' : 'Save Era'}</span>
+                <span>
+                  {saving ? 'Saving...' : editingIndex !== null ? 'Update Era' : 'Save Era'}
+                </span>
               </button>
             </div>
           </form>

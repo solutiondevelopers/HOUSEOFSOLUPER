@@ -508,6 +508,7 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
     const { unmount: unmountMember } = renderAt('/legacy', memberFetch);
     await screen.findByRole('heading', { name: /presidential map/i, level: 3 }, { timeout: 4000 });
     expect(screen.queryByRole('button', { name: /add new era/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /edit era/i })).not.toBeInTheDocument();
     unmountMember();
 
     const adminFetch = createProfileFetchRouter({
@@ -519,6 +520,7 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
     const { unmount: unmountAdmin } = renderAt('/legacy', adminFetch);
     await screen.findByRole('heading', { name: /presidential map/i, level: 3 }, { timeout: 4000 });
     expect(screen.queryByRole('button', { name: /add new era/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /edit era/i })).not.toBeInTheDocument();
     unmountAdmin();
 
     const superUser = {
@@ -558,6 +560,15 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
 
     await screen.findByText('Era IV President (Jan 2027 - June 2027)');
     await screen.findByText('Aarav & Meera');
+
+    // Edit the newly added era via Edit button
+    await user.click(screen.getByRole('button', { name: /edit era era iv president/i }));
+    const leaderInput = await screen.findByLabelText(/leader name/i);
+    await user.clear(leaderInput);
+    await user.type(leaderInput, 'Aarav Kulkarni & Meera Joshi');
+    await user.click(screen.getByRole('button', { name: /update era/i }));
+
+    await screen.findByText('Aarav Kulkarni & Meera Joshi');
   });
 
   it('renders Blogs tab in member profile (/team/9) and lets linked owner upload and publish blogs to main site', async () => {
