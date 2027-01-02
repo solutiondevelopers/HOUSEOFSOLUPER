@@ -6,6 +6,18 @@ import { resolveAchievementImageUrl } from '../../shared/utils/navigation';
 import AchievementListEditor from '../team/AchievementListEditor';
 
 const ROLE_GROUP_OPTIONS = ['', 'Chief Lead', 'Lead', 'Jr.', 'Member'];
+const LEAD_ROLE_OPTIONS = [
+  'President',
+  'Technical Lead',
+  'Command Lead',
+  'Documentation Lead',
+  'Event Lead',
+  'Legal Lead',
+  'Research Lead',
+  'Accountability Lead',
+  'Finance Lead',
+  'Media Lead',
+];
 const STATUS_OPTIONS = ['Active', 'Past'];
 
 function normalizeAchievements(list) {
@@ -291,15 +303,34 @@ export default function AdminProfilesPanel({
 
                   <div>
                     <label className={`block text-[10px] uppercase tracking-wider mb-1 ${mutedText}`}>
-                      Role
+                      {draft.roleGroup === 'Lead' ? 'Lead Role' : 'Role'}
                     </label>
-                    <input
-                      type="text"
-                      aria-label={`Role for ${profile.name}`}
-                      value={draft.role || ''}
-                      onChange={(e) => updateDraft(profile.id, 'role', e.target.value)}
-                      className={`w-full px-2.5 py-1.5 text-xs border focus:outline-none ${inputClass}`}
-                    />
+                    {draft.roleGroup === 'Lead' ? (
+                      <select
+                        aria-label={`Lead role for ${profile.name}`}
+                        value={draft.role || ''}
+                        onChange={(e) => updateDraft(profile.id, 'role', e.target.value)}
+                        className={`w-full px-2.5 py-1.5 text-xs border focus:outline-none ${inputClass}`}
+                      >
+                        <option value="">Select Lead role...</option>
+                        {draft.role && !LEAD_ROLE_OPTIONS.includes(draft.role) && (
+                          <option value={draft.role}>{draft.role}</option>
+                        )}
+                        {LEAD_ROLE_OPTIONS.map((leadRole) => (
+                          <option key={leadRole} value={leadRole}>
+                            {leadRole}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        aria-label={`Role for ${profile.name}`}
+                        value={draft.role || ''}
+                        onChange={(e) => updateDraft(profile.id, 'role', e.target.value)}
+                        className={`w-full px-2.5 py-1.5 text-xs border focus:outline-none ${inputClass}`}
+                      />
+                    )}
                   </div>
 
                   <div>

@@ -268,11 +268,20 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
     const statusSelect = screen.getByLabelText(/status for hariom sandve/i);
     await user.selectOptions(statusSelect, 'Past');
 
+    // Switching Role Group to Lead reveals the 10-role Lead Role dropdown
+    const roleGroupSelect = screen.getByLabelText(/role group for hariom sandve/i);
+    await user.selectOptions(roleGroupSelect, 'Lead');
+    const leadRoleSelect = screen.getByLabelText(/lead role for hariom sandve/i);
+    await user.selectOptions(leadRoleSelect, 'Technical Lead');
+    expect(leadRoleSelect).toHaveValue('Technical Lead');
+
     const saveButtons = screen.getAllByRole('button', { name: /^save$/i });
     await user.click(saveButtons[0]);
 
     await screen.findByText(/updated profile #9/i);
     await screen.findByText(/linked to @hariom/i);
+    expect(adminProfiles[0].role).toBe('Technical Lead');
+    expect(adminProfiles[0].roleGroup).toBe('Lead');
   });
 
   it('loads public /team and /team/:id from API with achievement image placeholder and falls back to static data when waking up', async () => {
