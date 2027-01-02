@@ -15,7 +15,7 @@ const EMPTY_ERA_DRAFT = {
 export const LeadershipTimeline = ({ theme }) => {
   const { user, refreshSession } = useAuth();
   const cms = useSiteContent();
-  const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
+  const isSuperAdmin = user?.role === 'SUPERADMIN';
   const eras = cms?.siteContent?.legacyEras?.items || LEADERSHIP_TIMELINE;
 
   const [showAddModal, setShowAddModal] = useState(false);
@@ -83,7 +83,7 @@ export const LeadershipTimeline = ({ theme }) => {
   };
 
   const handleRemoveEra = async (index) => {
-    if (!isAdmin || eras.length <= 1) return;
+    if (!isSuperAdmin || eras.length <= 1) return;
     setSaving(true);
     setErrorMsg('');
     setStatusMsg('');
@@ -132,7 +132,7 @@ export const LeadershipTimeline = ({ theme }) => {
           <Activity className="w-5 h-5 sm:w-6 sm:h-6" /> Presidential Map
         </h3>
 
-        {isAdmin && (
+        {isSuperAdmin && (
           <button
             type="button"
             onClick={() => {
@@ -148,13 +148,13 @@ export const LeadershipTimeline = ({ theme }) => {
         )}
       </div>
 
-      {isAdmin && errorMsg && (
+      {isSuperAdmin && errorMsg && (
         <div role="alert" className="mb-6 p-3 rounded-xl border border-red-500/30 bg-red-500/10 text-red-400 text-xs">
           {errorMsg}
         </div>
       )}
 
-      {isAdmin && statusMsg && (
+      {isSuperAdmin && statusMsg && (
         <div role="status" className="mb-6 p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 text-xs flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
           <span>{statusMsg}</span>
@@ -174,7 +174,7 @@ export const LeadershipTimeline = ({ theme }) => {
                   <span className={`text-xs sm:text-sm ${theme === 'bot' ? 'text-green-700' : 'text-slate-500'}`}>// {item.role}</span>
                 </div>
 
-                {isAdmin && eras.length > 1 && (
+                {isSuperAdmin && eras.length > 1 && (
                   <button
                     type="button"
                     disabled={saving}
@@ -193,8 +193,8 @@ export const LeadershipTimeline = ({ theme }) => {
         </div>
       </div>
 
-      {/* Admin / Superadmin Add New Era Modal */}
-      {isAdmin && showAddModal && (
+      {/* Superadmin Add New Era Modal */}
+      {isSuperAdmin && showAddModal && (
         <div
           onClick={() => setShowAddModal(false)}
           className="fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"

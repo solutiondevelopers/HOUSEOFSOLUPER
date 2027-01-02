@@ -561,7 +561,7 @@ test('ADMIN/SUPERADMIN can update club events, achievements, and surveys; MEMBER
   assert.equal(publicJson.sections.clubAchievements.data.items[0].title, 'SIH Winners');
   assert.equal(publicJson.sections.clubSurveys.data.items[0].title, 'SIH Winners');
 
-  // Legacy Map Eras: MEMBER blocked (403), ADMIN allowed (200)
+  // Legacy Map Eras: MEMBER and ADMIN blocked (403), SUPERADMIN allowed (200)
   const eraPayload = {
     data: {
       items: [
@@ -588,7 +588,14 @@ test('ADMIN/SUPERADMIN can update club events, achievements, and surveys; MEMBER
     headers: { Cookie: adminCookie, 'Content-Type': 'application/json' },
     body: JSON.stringify(eraPayload),
   });
-  assert.equal(adminEraRes.status, 200);
+  assert.equal(adminEraRes.status, 403);
+
+  const superEraRes = await fetch(`${baseUrl}/api/admin/site-content/legacyEras`, {
+    method: 'PUT',
+    headers: { Cookie: superCookie, 'Content-Type': 'application/json' },
+    body: JSON.stringify(eraPayload),
+  });
+  assert.equal(superEraRes.status, 200);
 
   const publicAfterEra = await (await fetch(`${baseUrl}/api/site/content`)).json();
   assert.equal(
