@@ -265,6 +265,44 @@ export function validateSectionUpdate(sectionKey, body) {
   };
 }
 
+const optionalBlogSourceNameSchema = z
+  .string()
+  .transform((v) => v.trim())
+  .refine((v) => v.length <= 120, {
+    message: 'Source name must be at most 120 characters.',
+  })
+  .refine((v) => !CONTROL_CHAR_REGEX.test(v), {
+    message: 'Source name contains invalid control characters.',
+  })
+  .transform((v) => (v ? v : null));
+
+const optionalBlogSourceUrlSchema = z
+  .string()
+  .transform((v) => v.trim())
+  .refine((v) => v.length <= 500, {
+    message: 'Source URL must be at most 500 characters.',
+  })
+  .refine((v) => v === '' || isValidHttpOrHttpsUrl(v), {
+    message: 'Source URL must use a valid http:// or https:// address.',
+  })
+  .transform((v) => (v ? v : null));
+
+const blogTagsSchema = z
+  .array(safeText('Tag', 1, 32))
+  .max(6, 'You can add up to 6 tags.')
+  .transform((arr) => {
+    const seen = new Set();
+    const out = [];
+    for (const item of arr) {
+      const key = item.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(item);
+      }
+    }
+    return out;
+  });
+
 export const createBlogPostSchema = z
   .object({
     title: safeText('Post title', 3, 160),
@@ -275,6 +313,9 @@ export const createBlogPostSchema = z
       .union([z.literal(''), imageRefSchema])
       .optional()
       .transform((val) => (val ? val : null)),
+    sourceName: z.union([z.null(), optionalBlogSourceNameSchema]).optional().transform((v) => v ?? null),
+    sourceUrl: z.union([z.null(), optionalBlogSourceUrlSchema]).optional().transform((v) => v ?? null),
+    tags: blogTagsSchema.optional().default([]),
     status: z.enum(['DRAFT', 'SUBMITTED', 'PUBLISHED']).default('DRAFT'),
   })
   .strict();
@@ -289,6 +330,9 @@ export const updateBlogPostSchema = z
       .union([z.literal(''), z.null(), imageRefSchema])
       .optional()
       .transform((val) => (val === undefined ? undefined : val || null)),
+    sourceName: z.union([z.null(), optionalBlogSourceNameSchema]).optional(),
+    sourceUrl: z.union([z.null(), optionalBlogSourceUrlSchema]).optional(),
+    tags: blogTagsSchema.optional(),
     status: z.enum(['DRAFT', 'SUBMITTED', 'PUBLISHED']).optional(),
   })
   .strict()

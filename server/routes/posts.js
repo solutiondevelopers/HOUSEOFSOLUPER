@@ -20,6 +20,9 @@ const POST_SELECT = {
   summary: true,
   content: true,
   coverImageUrl: true,
+  sourceName: true,
+  sourceUrl: true,
+  tags: true,
   status: true,
   authorUserId: true,
   reviewedByUserId: true,
@@ -120,12 +123,6 @@ export function createMemberPostsRouter({
     }
 
     const isPrivileged = req.user.role === 'ADMIN' || req.user.role === 'SUPERADMIN';
-    if (!isPrivileged && parsed.data.status === 'PUBLISHED') {
-      return res.status(403).json({
-        error: 'Members can save DRAFT or share SUBMITTED content for review, not publish directly.',
-      });
-    }
-
     const slug = makePostSlug(parsed.data.title);
     const now = new Date();
 
@@ -138,10 +135,14 @@ export function createMemberPostsRouter({
           summary: parsed.data.summary,
           content: parsed.data.content,
           coverImageUrl: parsed.data.coverImageUrl ?? null,
+          sourceName: parsed.data.sourceName ?? null,
+          sourceUrl: parsed.data.sourceUrl ?? null,
+          tags: parsed.data.tags || [],
           status: parsed.data.status,
           authorUserId: req.user.id,
           publishedAt: parsed.data.status === 'PUBLISHED' ? now : null,
-          reviewedByUserId: parsed.data.status === 'PUBLISHED' ? req.user.id : null,
+          reviewedByUserId:
+            parsed.data.status === 'PUBLISHED' && isPrivileged ? req.user.id : null,
         },
         select: POST_SELECT,
       });
@@ -195,18 +196,15 @@ export function createMemberPostsRouter({
       return res.status(403).json({ error: 'You can only edit your own blog drafts.' });
     }
 
-    if (!isPrivileged && parsed.data.status === 'PUBLISHED') {
-      return res.status(403).json({
-        error: 'Members cannot directly publish posts.',
-      });
-    }
-
     const updates = {};
     if (parsed.data.title !== undefined) updates.title = parsed.data.title;
     if (parsed.data.targetSection !== undefined) updates.targetSection = parsed.data.targetSection;
     if (parsed.data.summary !== undefined) updates.summary = parsed.data.summary;
     if (parsed.data.content !== undefined) updates.content = parsed.data.content;
     if (parsed.data.coverImageUrl !== undefined) updates.coverImageUrl = parsed.data.coverImageUrl;
+    if (parsed.data.sourceName !== undefined) updates.sourceName = parsed.data.sourceName;
+    if (parsed.data.sourceUrl !== undefined) updates.sourceUrl = parsed.data.sourceUrl;
+    if (parsed.data.tags !== undefined) updates.tags = parsed.data.tags;
     if (parsed.data.status !== undefined) {
       updates.status = parsed.data.status;
       if (parsed.data.status === 'PUBLISHED' && !existing.publishedAt) {

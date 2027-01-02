@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Mail, Trophy, Cpu, Activity, User, MapPin, Briefcase, Calendar, UserCheck, UserMinus, Linkedin, Github, Twitter, ExternalLink } from 'lucide-react';
+import { ArrowLeft, BookOpen, Mail, Trophy, Cpu, Activity, User, MapPin, Briefcase, Calendar, UserCheck, UserMinus, Linkedin, Github, Twitter, ExternalLink } from 'lucide-react';
 import { AchievementsGallery } from './AchievementsGallery';
+import { ProfileBlogsSection } from './ProfileBlogsSection';
 import { isValidExternalUrl, scrollToContact } from '../../shared/utils/navigation';
 
 export const SoluperProfile = ({
@@ -8,14 +9,17 @@ export const SoluperProfile = ({
   theme,
   onBack,
   canEditAchievements = false,
+  canManageBlogs = false,
   isAuthenticated = false,
   onSaveAchievements,
+  onRefreshProfile,
   onSessionExpired,
 }) => {
-  const [view, setView] = useState('overview'); // 'overview' or 'achievements'
+  const [view, setView] = useState('overview'); // 'overview', 'achievements', or 'blogs'
   const achievementCount = Array.isArray(soluper.personalAchievements)
     ? soluper.personalAchievements.length
     : 0;
+  const blogCount = Array.isArray(soluper.blogs) ? soluper.blogs.length : 0;
 
   const getProfileDesign = () => {
     const role = soluper.role.toLowerCase();
@@ -281,7 +285,7 @@ export const SoluperProfile = ({
                   </div>
 
                   {/* Buttons */}
-                  <div className="flex gap-3 flex-shrink-0">
+                  <div className="flex flex-wrap gap-3 flex-shrink-0">
                     <button
                       type="button"
                       onClick={scrollToContact}
@@ -297,7 +301,8 @@ export const SoluperProfile = ({
                     </button>
 
                     <button
-                      onClick={() => setView(view === 'overview' ? 'achievements' : 'overview')}
+                      type="button"
+                      onClick={() => setView(view === 'achievements' ? 'overview' : 'achievements')}
                       className={`px-5 py-2.5 rounded-full font-black text-xs uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 flex items-center gap-2 border shadow-sm ${theme === 'bot'
                         ? 'bg-black border border-green-500 text-green-400 font-mono rounded-none'
                         : (view === 'achievements'
@@ -306,9 +311,25 @@ export const SoluperProfile = ({
                         }`}
                     >
                       <Trophy className="w-4 h-4" />
-                      {view === 'overview'
-                        ? `Achievements${achievementCount > 0 ? ` (${achievementCount})` : ''}`
-                        : 'Overview'}
+                      {view === 'achievements'
+                        ? 'Overview'
+                        : `Achievements${achievementCount > 0 ? ` (${achievementCount})` : ''}`}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setView(view === 'blogs' ? 'overview' : 'blogs')}
+                      className={`px-5 py-2.5 rounded-full font-black text-xs uppercase tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 flex items-center gap-2 border shadow-sm ${theme === 'bot'
+                        ? 'bg-black border border-green-500 text-green-400 font-mono rounded-none'
+                        : (view === 'blogs'
+                          ? (theme === 'light' ? 'bg-[#8a6500] hover:bg-[#705200] text-white border-[#8a6500] hover:shadow-[0_0_15px_rgba(138,101,0,0.25)]' : 'bg-[#D4AF37] hover:bg-[#c59f2e] text-black border-[#D4AF37] hover:shadow-[0_0_15px_rgba(212,175,55,0.25)]')
+                          : (theme === 'light' ? 'bg-transparent hover:bg-[#8a6500]/10 text-[#8a6500] border-[#8a6500]/50' : 'bg-transparent hover:bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/50'))
+                        }`}
+                    >
+                      <BookOpen className="w-4 h-4" />
+                      {view === 'blogs'
+                        ? 'Overview'
+                        : `Blogs${blogCount > 0 ? ` (${blogCount})` : ''}`}
                     </button>
                   </div>
                 </div>
@@ -481,7 +502,7 @@ export const SoluperProfile = ({
                     </div>
                   </div>
                 </div>
-              ) : (
+              ) : view === 'achievements' ? (
                 <AchievementsGallery
                   soluper={soluper}
                   theme={theme}
@@ -492,6 +513,17 @@ export const SoluperProfile = ({
                   isAuthenticated={isAuthenticated}
                   onSaveAchievements={onSaveAchievements}
                   onSessionExpired={onSessionExpired}
+                />
+              ) : (
+                <ProfileBlogsSection
+                  soluper={soluper}
+                  theme={theme}
+                  canManage={canManageBlogs}
+                  onRefreshProfile={onRefreshProfile}
+                  onSessionExpired={onSessionExpired}
+                  cardClass={cardClass}
+                  textClass={textClass}
+                  subTextClass={subTextClass}
                 />
               )}
             </div>

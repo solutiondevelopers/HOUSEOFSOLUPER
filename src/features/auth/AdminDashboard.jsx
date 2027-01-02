@@ -19,6 +19,7 @@ import {
 import { useAuth } from '../../context/authState';
 import AdminPostsModerationPanel from './AdminPostsModerationPanel';
 import AdminProfilesPanel from './AdminProfilesPanel';
+import MemberPostsPanel from './MemberPostsPanel';
 import SiteContentEditor from './SiteContentEditor';
 
 const ESCALATION_STATUSES = [
@@ -460,6 +461,8 @@ export default function AdminDashboard({ theme = 'dark' }) {
               onSuccess={setActionMsg}
               onError={setError}
             />
+
+            <MemberPostsPanel theme={theme} onSessionExpired={refreshSession} />
 
             <AdminPostsModerationPanel
               theme={theme}

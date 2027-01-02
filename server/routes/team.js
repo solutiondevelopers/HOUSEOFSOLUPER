@@ -53,15 +53,46 @@ export function createTeamRouter({ prisma = defaultPrisma } = {}) {
 
     const record = await prisma.soluperProfile.findUnique({
       where: { id: profileId },
-      select: PROFILE_PUBLIC_SELECT,
+      select: { ...PROFILE_PUBLIC_SELECT, userId: true },
     });
 
     if (!record) {
       return res.status(404).json({ error: 'Team profile not found.' });
     }
 
+    const blogs =
+      record.userId && prisma.blogPost?.findMany
+        ? await prisma.blogPost.findMany({
+            where: {
+              authorUserId: record.userId,
+              status: 'PUBLISHED',
+              isDeleted: false,
+            },
+            orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+            select: {
+              id: true,
+              title: true,
+              slug: true,
+              targetSection: true,
+              summary: true,
+              content: true,
+              coverImageUrl: true,
+              sourceName: true,
+              sourceUrl: true,
+              tags: true,
+              publishedAt: true,
+              author: {
+                select: { id: true, username: true, displayName: true, role: true },
+              },
+            },
+          })
+        : [];
+
     return res.status(200).json({
-      profile: serializePublicProfile(record),
+      profile: {
+        ...serializePublicProfile(record),
+        blogs,
+      },
     });
   });
 

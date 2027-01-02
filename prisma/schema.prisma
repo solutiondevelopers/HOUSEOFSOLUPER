@@ -241,6 +241,9 @@ model BlogPost {
   summary          String     @db.VarChar(400)
   content          String
   coverImageUrl    String?    @db.VarChar(500)
+  sourceName       String?    @db.VarChar(120)
+  sourceUrl        String?    @db.VarChar(500)
+  tags             String[]   @default([])
   status           PostStatus @default(DRAFT)
   authorUserId     String
   reviewedByUserId String?

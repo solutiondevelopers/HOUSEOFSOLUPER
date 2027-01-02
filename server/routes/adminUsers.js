@@ -220,6 +220,12 @@ export function createAdminUsersRouter({
           }
 
           if (parsed.data.password !== undefined) {
+            if (target.role === 'SUPERADMIN' && target.id !== req.user.id) {
+              throw new HttpError(
+                403,
+                'One SUPERADMIN cannot change or reset the password of another SUPERADMIN.',
+              );
+            }
             const passwordResult = validatePasswordStrength(
               parsed.data.password,
               target.username,

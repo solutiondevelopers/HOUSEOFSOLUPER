@@ -10,6 +10,7 @@ function createProfilesMockPrisma() {
   const sessions = [];
   const auditLogs = [];
   const profiles = [];
+  const blogPosts = [];
   let seq = 1;
 
   const pickFields = (row, select) => {
@@ -187,7 +188,24 @@ function createProfilesMockPrisma() {
         return pickFields(attachUserToProfile(target), select);
       },
     },
-    _state: { users, sessions, auditLogs, profiles },
+    blogPost: {
+      findMany: async ({ where = {}, orderBy, select } = {}) => {
+        let list = blogPosts.filter((p) => {
+          if (where.authorUserId !== undefined && p.authorUserId !== where.authorUserId) return false;
+          if (where.status !== undefined && p.status !== where.status) return false;
+          if (where.isDeleted !== undefined && p.isDeleted !== where.isDeleted) return false;
+          return true;
+        });
+        if (Array.isArray(orderBy)) {
+          list = list.slice().reverse();
+        }
+        return list.map((p) => {
+          const author = users.find((u) => u.id === p.authorUserId) || null;
+          return pickFields({ ...p, author }, select);
+        });
+      },
+    },
+    _state: { users, sessions, auditLogs, profiles, blogPosts },
   };
 
   return client;
@@ -763,4 +781,55 @@ test('Lead Solupers can select one of the 10 Lead roles via leadRole; non-Leads 
     assert.equal(body.profile.roleGroup, 'Lead');
     assert.equal(body.profile.status, 'Active');
   }
+});
+
+test('GET /api/team/:id returns linked author published blogs with source/tags without exposing userId', async () => {
+  const aliceUser = await prisma.user.findUnique({ where: { username: 'alice_member' }, select: { id: true } });
+  prisma._state.blogPosts.push(
+    {
+      id: 'blog-pub-1',
+      title: 'Alice Architecture Notes',
+      slug: 'alice-architecture-notes',
+      targetSection: 'blogs',
+      summary: 'Deep dive on API gateway caching.',
+      content: 'Full technical details on Cloudflare and Postgres.',
+      coverImageUrl: '/api/site/media/cmed_blog_1',
+      sourceName: 'Solupers Tech Journal',
+      sourceUrl: 'https://houseofsolupers.com/journal',
+      tags: ['Architecture', 'Edge'],
+      status: 'PUBLISHED',
+      authorUserId: aliceUser.id,
+      isDeleted: false,
+      publishedAt: new Date('2027-01-01T10:00:00.000Z'),
+      createdAt: new Date('2027-01-01T09:50:00.000Z'),
+    },
+    {
+      id: 'blog-draft-1',
+      title: 'Alice Secret Draft',
+      slug: 'alice-secret-draft',
+      targetSection: 'blogs',
+      summary: 'Unpublished draft summary.',
+      content: 'Should not appear on public team profile.',
+      coverImageUrl: null,
+      sourceName: null,
+      sourceUrl: null,
+      tags: [],
+      status: 'DRAFT',
+      authorUserId: aliceUser.id,
+      isDeleted: false,
+      publishedAt: null,
+      createdAt: new Date('2027-01-01T09:55:00.000Z'),
+    },
+  );
+
+  const res = await fetch(`${baseUrl}/api/team/9`);
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal('userId' in body.profile, false);
+  assert.ok(Array.isArray(body.profile.blogs));
+  assert.equal(body.profile.blogs.length, 1);
+  assert.equal(body.profile.blogs[0].title, 'Alice Architecture Notes');
+  assert.equal(body.profile.blogs[0].sourceName, 'Solupers Tech Journal');
+  assert.equal(body.profile.blogs[0].sourceUrl, 'https://houseofsolupers.com/journal');
+  assert.deepEqual(body.profile.blogs[0].tags, ['Architecture', 'Edge']);
 });

@@ -1274,3 +1274,62 @@ test('POST /api/member/password rate limiter enforces 10 requests per 15 min per
   });
   assert.equal(unauthRes.status, 401);
 });
+
+test('one SUPERADMIN cannot change or reset another SUPERADMIN password, while own password reset still works', async () => {
+  const rootSuperLogin = await loginAs(baseUrl, 'root_superadmin', SUPER_PASS);
+  assert.equal(rootSuperLogin.res.status, 200);
+  const rootCookie = extractCookiePair(rootSuperLogin.res).cookiePair;
+
+  const peerPass = 'PeerSuper!Strong99';
+  const createPeerRes = await fetch(`${baseUrl}/api/admin/users`, {
+    method: 'POST',
+    headers: { Cookie: rootCookie, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: 'peer_superadmin',
+      displayName: 'Peer Superadmin',
+      password: peerPass,
+      role: 'SUPERADMIN',
+    }),
+  });
+  assert.equal(createPeerRes.status, 201);
+  const peerUser = (await createPeerRes.json()).user;
+
+  const peerLogin = await loginAs(baseUrl, 'peer_superadmin', peerPass);
+  assert.equal(peerLogin.res.status, 200);
+  const peerCookie = extractCookiePair(peerLogin.res).cookiePair;
+
+  // Another SUPERADMIN trying to change peer SUPERADMIN's password -> 403 Forbidden
+  const blockedReset = await fetch(`${baseUrl}/api/admin/users/${peerUser.id}`, {
+    method: 'PATCH',
+    headers: { Cookie: rootCookie, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: 'HijackedPeer!Pass123' }),
+  });
+  assert.equal(blockedReset.status, 403);
+
+  // Even bundling role + password in one request targeting a peer SUPERADMIN must fail 403
+  const blockedCombined = await fetch(`${baseUrl}/api/admin/users/${peerUser.id}`, {
+    method: 'PATCH',
+    headers: { Cookie: rootCookie, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ role: 'MEMBER', password: 'HijackedPeer!Pass123' }),
+  });
+  assert.equal(blockedCombined.status, 403);
+
+  // Peer SUPERADMIN's session and original password remain untouched
+  const peerMeStillValid = await fetch(`${baseUrl}/api/auth/me`, {
+    headers: { Cookie: peerCookie },
+  });
+  assert.equal(peerMeStillValid.status, 200);
+  const peerOriginalLogin = await loginAs(baseUrl, 'peer_superadmin', peerPass);
+  assert.equal(peerOriginalLogin.res.status, 200);
+
+  // A SUPERADMIN can still reset their OWN password
+  const newOwnPass = 'PeerOwnNew!Pass456';
+  const ownReset = await fetch(`${baseUrl}/api/admin/users/${peerUser.id}`, {
+    method: 'PATCH',
+    headers: { Cookie: peerCookie, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: newOwnPass }),
+  });
+  assert.equal(ownReset.status, 200);
+  const ownRelogin = await loginAs(baseUrl, 'peer_superadmin', newOwnPass);
+  assert.equal(ownRelogin.res.status, 200);
+});

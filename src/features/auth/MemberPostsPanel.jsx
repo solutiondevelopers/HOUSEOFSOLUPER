@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { FileEdit, ImagePlus, PlusCircle, Send, Trash2 } from 'lucide-react';
+import { ExternalLink, FileEdit, ImagePlus, PlusCircle, Send, Trash2 } from 'lucide-react';
 import {
   createMemberPost,
   deleteMemberPost,
@@ -7,36 +7,78 @@ import {
   updateMemberPost,
   uploadSiteMedia,
 } from '../../api/cms';
+import { useSiteContent } from '../../context/siteContentState';
+import {
+  isRenderableImageUrl,
+  isValidExternalUrl,
+  resolveAchievementImageUrl,
+} from '../../shared/utils/navigation';
 import { getPortalThemeClasses } from './portalStyles';
 
 const TARGET_SECTION_OPTIONS = [
-  { value: 'blogs', label: "Soluper's Blogs (Starting Page)" },
+  { value: 'blogs', label: "Soluper's Blogs (Main Starting Page)" },
   { value: 'studio', label: "Soluper's Studio" },
   { value: 'tracks', label: 'Tracks' },
   { value: 'community', label: 'Community' },
 ];
 
-export default function MemberPostsPanel({ theme = 'dark', onSessionExpired }) {
+function parseTagsInput(raw) {
+  const seen = new Set();
+  const list = [];
+  for (const part of String(raw || '').split(',')) {
+    const clean = part.trim();
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      list.push(clean.slice(0, 32));
+    }
+    if (list.length >= 6) break;
+  }
+  return list;
+}
+
+export default function MemberPostsPanel({
+  theme = 'dark',
+  onSessionExpired,
+  mode = 'full',
+  defaultTargetSection = 'blogs',
+  onSuccess,
+  onCancel,
+}) {
+  const cms = useSiteContent();
   const { cardClass, subCardClass, inputClass, mutedText, primaryBtnClass } =
     getPortalThemeClasses(theme);
 
   const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(mode === 'full');
   const [saving, setSaving] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
-  const [form, setForm] = useState({
-    title: '',
-    targetSection: 'blogs',
-    summary: '',
-    content: '',
-    coverImageUrl: '',
-  });
+  const buildEmptyForm = useCallback(
+    () => ({
+      title: '',
+      targetSection: defaultTargetSection || 'blogs',
+      summary: '',
+      content: '',
+      coverImageUrl: '',
+      sourceName: '',
+      sourceUrl: '',
+      tagsText: '',
+    }),
+    [defaultTargetSection],
+  );
+
+  const [form, setForm] = useState(buildEmptyForm);
 
   const loadPosts = useCallback(async () => {
+    if (mode !== 'full') {
+      setLoading(false);
+      return;
+    }
     try {
       const res = await fetchMyPosts();
       setPosts(res?.posts || []);
@@ -45,11 +87,10 @@ export default function MemberPostsPanel({ theme = 'dark', onSessionExpired }) {
         await onSessionExpired();
         return;
       }
-      // Graceful fallback when posts endpoint is mocked/not wired
     } finally {
       setLoading(false);
     }
-  }, [onSessionExpired]);
+  }, [mode, onSessionExpired]);
 
   useEffect(() => {
     loadPosts();
@@ -57,13 +98,7 @@ export default function MemberPostsPanel({ theme = 'dark', onSessionExpired }) {
 
   const resetForm = () => {
     setEditingId(null);
-    setForm({
-      title: '',
-      targetSection: 'blogs',
-      summary: '',
-      content: '',
-      coverImageUrl: '',
-    });
+    setForm(buildEmptyForm());
   };
 
   const handleCoverUpload = async (file) => {
@@ -73,7 +108,10 @@ export default function MemberPostsPanel({ theme = 'dark', onSessionExpired }) {
     try {
       const res = await uploadSiteMedia(file);
       if (res?.media?.url) {
-        setForm((p) => ({ ...p, coverImageUrl: res.media.url }));
+        setForm((p) => ({
+          ...p,
+          coverImageUrl: resolveAchievementImageUrl(res.media.url),
+        }));
       }
     } catch (err) {
       setError(err?.message || 'Unable to upload cover image.');
@@ -88,32 +126,44 @@ export default function MemberPostsPanel({ theme = 'dark', onSessionExpired }) {
     setMessage('');
     try {
       const payload = {
-        ...form,
+        title: form.title,
+        targetSection: form.targetSection,
+        summary: form.summary,
+        content: form.content,
+        coverImageUrl: form.coverImageUrl,
+        sourceName: form.sourceName,
+        sourceUrl: form.sourceUrl,
+        tags: parseTagsInput(form.tagsText),
         status: statusChoice,
       };
-      if (editingId) {
-        await updateMemberPost(editingId, payload);
+      const response = editingId
+        ? await updateMemberPost(editingId, payload)
+        : await createMemberPost(payload);
+
+      if (statusChoice === 'PUBLISHED') {
         setMessage(
-          statusChoice === 'SUBMITTED'
-            ? 'Shared content submitted for Superadmin/Admin review.'
-            : 'Updated draft saved.',
+          editingId
+            ? 'Updated blog published to the main site.'
+            : 'Published directly to the main site.',
         );
       } else {
-        await createMemberPost(payload);
-        setMessage(
-          statusChoice === 'SUBMITTED'
-            ? 'Submitted blog/content for starting public page review.'
-            : 'Saved new public blog draft.',
-        );
+        setMessage(editingId ? 'Updated draft saved.' : 'Saved new blog draft.');
       }
+
       resetForm();
+      if (cms?.refreshPublicPosts) {
+        await cms.refreshPublicPosts();
+      }
       await loadPosts();
+      if (onSuccess) {
+        await onSuccess(response?.post || null);
+      }
     } catch (err) {
       if (err?.status === 401 && onSessionExpired) {
         await onSessionExpired();
         return;
       }
-      setError(err?.message || 'Unable to save blog draft.');
+      setError(err?.message || 'Unable to save blog.');
     } finally {
       setSaving(false);
     }
@@ -126,7 +176,13 @@ export default function MemberPostsPanel({ theme = 'dark', onSessionExpired }) {
       await deleteMemberPost(post.id);
       if (editingId === post.id) resetForm();
       setMessage(`Deleted "${post.title}".`);
+      if (cms?.refreshPublicPosts) {
+        await cms.refreshPublicPosts();
+      }
       await loadPosts();
+      if (onSuccess) {
+        await onSuccess(null);
+      }
     } catch (err) {
       if (err?.status === 401 && onSessionExpired) {
         await onSessionExpired();
@@ -144,6 +200,9 @@ export default function MemberPostsPanel({ theme = 'dark', onSessionExpired }) {
       summary: post.summary || '',
       content: post.content || '',
       coverImageUrl: post.coverImageUrl || '',
+      sourceName: post.sourceName || '',
+      sourceUrl: post.sourceUrl || '',
+      tagsText: Array.isArray(post.tags) ? post.tags.join(', ') : '',
     });
     setMessage('');
     setError('');
@@ -155,11 +214,13 @@ export default function MemberPostsPanel({ theme = 'dark', onSessionExpired }) {
         <div className="flex items-center gap-2">
           <FileEdit className="w-4 h-4 text-amber-500" />
           <h2 className="text-base font-bold uppercase tracking-wider">
-            Public Blogs &amp; Starting-Page Content Drafts
+            {mode === 'composer'
+              ? 'Write & Upload Blog'
+              : 'Public Blogs & Starting-Page Content'}
           </h2>
         </div>
         <p className={`text-xs mt-1 ${mutedText}`}>
-          Draft technical blogs or share updates for Soluper&apos;s Blogs, Studio, Tracks, or Community.
+          Create and publish blogs with cover image, description, source attribution, and tags straight to the main site.
         </p>
       </div>
 
@@ -194,7 +255,7 @@ export default function MemberPostsPanel({ theme = 'dark', onSessionExpired }) {
 
         <div>
           <label className={`block text-[11px] uppercase tracking-wider mb-1 ${mutedText}`}>
-            Starting Public Page Section
+            Target Page Section
           </label>
           <select
             aria-label="Target public section"
@@ -212,51 +273,105 @@ export default function MemberPostsPanel({ theme = 'dark', onSessionExpired }) {
 
         <div className="md:col-span-2">
           <label className={`block text-[11px] uppercase tracking-wider mb-1 ${mutedText}`}>
-            Short Summary
+            Description / Short Summary
           </label>
           <input
             type="text"
             aria-label="Blog post summary"
-            placeholder="Brief teaser shown in the feed..."
+            placeholder="Brief description shown in the blog feed..."
             value={form.summary}
             onChange={(e) => setForm((p) => ({ ...p, summary: e.target.value }))}
             className={`w-full px-3 py-2 text-xs border focus:outline-none ${inputClass}`}
           />
         </div>
 
-        <div className="md:col-span-2 flex flex-col sm:flex-row gap-2 sm:items-end">
-          <div className="flex-1">
-            <label className={`block text-[11px] uppercase tracking-wider mb-1 ${mutedText}`}>
-              Cover Photo URL (optional)
+        <div className="md:col-span-2 space-y-2">
+          <div className="flex flex-col sm:flex-row gap-2 sm:items-end">
+            <div className="flex-1">
+              <label className={`block text-[11px] uppercase tracking-wider mb-1 ${mutedText}`}>
+                Cover Image URL (optional)
+              </label>
+              <input
+                type="text"
+                aria-label="Cover image URL"
+                placeholder="/api/site/media/... or https://..."
+                value={form.coverImageUrl}
+                onChange={(e) => setForm((p) => ({ ...p, coverImageUrl: e.target.value }))}
+                className={`w-full px-3 py-2 text-xs border focus:outline-none ${inputClass}`}
+              />
+            </div>
+            <label className="px-3 py-2 text-xs font-bold uppercase border border-amber-500/40 text-amber-500 rounded-xl cursor-pointer inline-flex items-center gap-1.5">
+              <ImagePlus className="w-3.5 h-3.5" />
+              {uploadingCover ? 'Uploading...' : 'Upload Image'}
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="hidden"
+                onChange={(e) => handleCoverUpload(e.target.files?.[0])}
+              />
             </label>
-            <input
-              type="text"
-              placeholder="/api/site/media/... or https://..."
-              value={form.coverImageUrl}
-              onChange={(e) => setForm((p) => ({ ...p, coverImageUrl: e.target.value }))}
-              className={`w-full px-3 py-2 text-xs border focus:outline-none ${inputClass}`}
-            />
           </div>
-          <label className="px-3 py-2 text-xs font-bold uppercase border border-amber-500/40 text-amber-500 rounded-xl cursor-pointer inline-flex items-center gap-1.5">
-            <ImagePlus className="w-3.5 h-3.5" />
-            {uploadingCover ? 'Uploading...' : 'Upload Photo'}
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              className="hidden"
-              onChange={(e) => handleCoverUpload(e.target.files?.[0])}
+          {isRenderableImageUrl(form.coverImageUrl) && (
+            <img
+              src={form.coverImageUrl}
+              alt="Blog cover preview"
+              className="w-full max-h-48 object-cover rounded-xl border border-current/15"
             />
+          )}
+        </div>
+
+        <div>
+          <label className={`block text-[11px] uppercase tracking-wider mb-1 ${mutedText}`}>
+            Source Name / Reference (optional)
           </label>
+          <input
+            type="text"
+            aria-label="Blog source name"
+            maxLength={120}
+            placeholder="e.g. Original Research, MDN Docs, GitHub Blog"
+            value={form.sourceName}
+            onChange={(e) => setForm((p) => ({ ...p, sourceName: e.target.value }))}
+            className={`w-full px-3 py-2 text-xs border focus:outline-none ${inputClass}`}
+          />
+        </div>
+
+        <div>
+          <label className={`block text-[11px] uppercase tracking-wider mb-1 ${mutedText}`}>
+            Source Link URL (optional)
+          </label>
+          <input
+            type="url"
+            aria-label="Blog source URL"
+            maxLength={500}
+            placeholder="https://..."
+            value={form.sourceUrl}
+            onChange={(e) => setForm((p) => ({ ...p, sourceUrl: e.target.value }))}
+            className={`w-full px-3 py-2 text-xs border focus:outline-none ${inputClass}`}
+          />
         </div>
 
         <div className="md:col-span-2">
           <label className={`block text-[11px] uppercase tracking-wider mb-1 ${mutedText}`}>
-            Full Article / Shared Content
+            Tags (comma-separated, up to 6)
+          </label>
+          <input
+            type="text"
+            aria-label="Blog tags"
+            placeholder="React, Postgres, Architecture"
+            value={form.tagsText}
+            onChange={(e) => setForm((p) => ({ ...p, tagsText: e.target.value }))}
+            className={`w-full px-3 py-2 text-xs border focus:outline-none ${inputClass}`}
+          />
+        </div>
+
+        <div className="md:col-span-2">
+          <label className={`block text-[11px] uppercase tracking-wider mb-1 ${mutedText}`}>
+            Full Blog Article
           </label>
           <textarea
-            rows={4}
+            rows={5}
             aria-label="Blog post content"
-            placeholder="Write your article or starting-page dispatch..."
+            placeholder="Write your full article, steps, code insights, and takeaways..."
             value={form.content}
             onChange={(e) => setForm((p) => ({ ...p, content: e.target.value }))}
             className={`w-full px-3 py-2 text-xs border focus:outline-none ${inputClass}`}
@@ -267,7 +382,17 @@ export default function MemberPostsPanel({ theme = 'dark', onSessionExpired }) {
       <div className="flex flex-wrap items-center gap-2.5">
         <button
           type="button"
-          disabled={saving}
+          disabled={saving || uploadingCover}
+          onClick={() => handleSubmitPost('PUBLISHED')}
+          className={`px-4 py-2 text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 disabled:opacity-50 ${primaryBtnClass}`}
+        >
+          <Send className="w-3.5 h-3.5" />
+          Publish to Main Site
+        </button>
+
+        <button
+          type="button"
+          disabled={saving || uploadingCover}
           onClick={() => handleSubmitPost('DRAFT')}
           className="px-4 py-2 text-xs font-bold uppercase border border-amber-500/40 text-amber-500 rounded-xl hover:bg-amber-500/10 inline-flex items-center gap-1.5 disabled:opacity-50"
         >
@@ -275,82 +400,92 @@ export default function MemberPostsPanel({ theme = 'dark', onSessionExpired }) {
           {editingId ? 'Save Draft Changes' : 'Save Draft'}
         </button>
 
-        <button
-          type="button"
-          disabled={saving}
-          onClick={() => handleSubmitPost('SUBMITTED')}
-          className={`px-4 py-2 text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 disabled:opacity-50 ${primaryBtnClass}`}
-        >
-          <Send className="w-3.5 h-3.5" />
-          Share for Starting Page
-        </button>
-
-        {editingId && (
+        {(editingId || onCancel) && (
           <button
             type="button"
-            onClick={resetForm}
+            onClick={editingId ? resetForm : onCancel}
             className="px-3 py-2 text-xs font-bold uppercase border border-slate-500/40 rounded-xl"
           >
-            Cancel Edit
+            {editingId ? 'Cancel Edit' : 'Cancel'}
           </button>
         )}
       </div>
 
-      <div className="pt-3 border-t border-slate-500/20 space-y-2.5">
-        <h3 className={`text-xs font-bold uppercase tracking-wider ${mutedText}`}>
-          My Drafts &amp; Shared Content ({posts.length})
-        </h3>
-        {loading ? (
-          <p className={`text-xs ${mutedText}`}>Loading your drafts...</p>
-        ) : posts.length === 0 ? (
-          <p className={`text-xs ${mutedText}`}>No blog drafts or shared posts yet.</p>
-        ) : (
-          <div className="space-y-2.5">
-            {posts.map((post) => (
-              <div
-                key={post.id}
-                className={`p-3 border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 ${subCardClass}`}
-              >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold truncate">{post.title}</span>
-                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 border border-amber-500/30 text-amber-500 rounded-full">
-                      {post.status}
-                    </span>
-                    <span className={`text-[10px] uppercase ${mutedText}`}>
-                      #{post.targetSection}
-                    </span>
+      {mode === 'full' && (
+        <div className="pt-3 border-t border-slate-500/20 space-y-2.5">
+          <h3 className={`text-xs font-bold uppercase tracking-wider ${mutedText}`}>
+            My Drafts &amp; Published Blogs ({posts.length})
+          </h3>
+          {loading ? (
+            <p className={`text-xs ${mutedText}`}>Loading your posts...</p>
+          ) : posts.length === 0 ? (
+            <p className={`text-xs ${mutedText}`}>No blogs uploaded yet.</p>
+          ) : (
+            <div className="space-y-2.5">
+              {posts.map((post) => (
+                <div
+                  key={post.id}
+                  className={`p-3 border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 ${subCardClass}`}
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-semibold truncate">{post.title}</span>
+                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 border border-amber-500/30 text-amber-500 rounded-full">
+                        {post.status}
+                      </span>
+                      <span className={`text-[10px] uppercase ${mutedText}`}>
+                        #{post.targetSection}
+                      </span>
+                    </div>
+                    <p className={`text-xs truncate ${mutedText}`}>{post.summary}</p>
+                    {(post.sourceName || isValidExternalUrl(post.sourceUrl)) && (
+                      <div className={`text-[11px] flex items-center gap-1 ${mutedText}`}>
+                        <span>Source:</span>
+                        {isValidExternalUrl(post.sourceUrl) ? (
+                          <a
+                            href={post.sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-amber-500 underline"
+                          >
+                            <span>{post.sourceName || post.sourceUrl}</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        ) : (
+                          <span>{post.sourceName}</span>
+                        )}
+                      </div>
+                    )}
+                    {post.reviewNote && (
+                      <p className="text-[11px] text-amber-500">
+                        Review note: {post.reviewNote}
+                      </p>
+                    )}
                   </div>
-                  <p className={`text-xs mt-1 truncate ${mutedText}`}>{post.summary}</p>
-                  {post.reviewNote && (
-                    <p className="text-[11px] mt-1 text-amber-500">
-                      Review note: {post.reviewNote}
-                    </p>
-                  )}
-                </div>
 
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => startEdit(post)}
-                    className="px-2.5 py-1 text-[11px] font-bold uppercase border border-slate-500/40 rounded-lg hover:bg-slate-500/10"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(post)}
-                    aria-label={`Delete post ${post.title}`}
-                    className="px-2.5 py-1 text-[11px] font-bold uppercase border border-red-500/40 text-red-400 rounded-lg hover:bg-red-500/10 inline-flex items-center gap-1"
-                  >
-                    <Trash2 className="w-3 h-3" /> Delete
-                  </button>
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => startEdit(post)}
+                      className="px-2.5 py-1 text-[11px] font-bold uppercase border border-slate-500/40 rounded-lg hover:bg-slate-500/10"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(post)}
+                      aria-label={`Delete post ${post.title}`}
+                      className="px-2.5 py-1 text-[11px] font-bold uppercase border border-red-500/40 text-red-400 rounded-lg hover:bg-red-500/10 inline-flex items-center gap-1"
+                    >
+                      <Trash2 className="w-3 h-3" /> Delete
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

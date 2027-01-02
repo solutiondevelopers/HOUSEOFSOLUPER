@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "BlogPost"
+  ADD COLUMN "sourceName" VARCHAR(120),
+  ADD COLUMN "sourceUrl" VARCHAR(500),
+  ADD COLUMN "tags" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];

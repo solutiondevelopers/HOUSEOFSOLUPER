@@ -33,6 +33,7 @@ import { useAuth } from '../../context/authState';
 import { useSiteContent } from '../../context/siteContentState';
 import AdminPostsModerationPanel from './AdminPostsModerationPanel';
 import AdminProfilesPanel from './AdminProfilesPanel';
+import MemberPostsPanel from './MemberPostsPanel';
 import MemberProfileEditor from './MemberProfileEditor';
 import { getPortalThemeClasses } from './portalStyles';
 import SiteContentEditor from './SiteContentEditor';
@@ -207,6 +208,10 @@ export default function SuperAdminDashboard({ theme = 'dark' }) {
     e.preventDefault();
     setError('');
     setActionMsg('');
+    if (account.role === 'SUPERADMIN' && account.id !== user?.id) {
+      setError('One SUPERADMIN cannot change or reset the password of another SUPERADMIN.');
+      return;
+    }
     try {
       await updateAdminUser(account.id, { password: resetPasswordValue });
       setResetTargetId(null);
@@ -445,7 +450,10 @@ export default function SuperAdminDashboard({ theme = 'dark' }) {
                   </div>
 
                   <div className="space-y-2.5 max-h-[28rem] overflow-y-auto pr-1">
-                    {users.map((account) => (
+                    {users.map((account) => {
+                      const isPeerSuperAdmin =
+                        account.role === 'SUPERADMIN' && account.id !== user?.id;
+                      return (
                       <div key={account.id} className={`p-3 border space-y-2 ${subCardClass}`}>
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                           <div>
@@ -484,11 +492,18 @@ export default function SuperAdminDashboard({ theme = 'dark' }) {
                             </button>
                             <button
                               type="button"
+                              disabled={isPeerSuperAdmin}
+                              title={
+                                isPeerSuperAdmin
+                                  ? 'One SUPERADMIN cannot change another SUPERADMIN password'
+                                  : 'Reset password'
+                              }
                               onClick={() => {
+                                if (isPeerSuperAdmin) return;
                                 setResetTargetId((prev) => (prev === account.id ? null : account.id));
                                 setResetPasswordValue('');
                               }}
-                              className="px-2.5 py-1 text-[11px] font-bold uppercase border border-slate-500/40 rounded-lg inline-flex items-center gap-1"
+                              className="px-2.5 py-1 text-[11px] font-bold uppercase border border-slate-500/40 rounded-lg inline-flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               <KeyRound className="w-3 h-3" /> Reset
                             </button>
@@ -503,7 +518,7 @@ export default function SuperAdminDashboard({ theme = 'dark' }) {
                           </div>
                         </div>
 
-                        {resetTargetId === account.id && (
+                        {resetTargetId === account.id && !isPeerSuperAdmin && (
                           <form
                             onSubmit={(e) => handlePasswordReset(e, account)}
                             className="flex gap-2 pt-2 border-t border-slate-500/20"
@@ -526,7 +541,8 @@ export default function SuperAdminDashboard({ theme = 'dark' }) {
                           </form>
                         )}
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -768,7 +784,10 @@ export default function SuperAdminDashboard({ theme = 'dark' }) {
             )}
 
             {activeTab === 'profile' && (
-              <MemberProfileEditor theme={theme} onSessionExpired={refreshSession} />
+              <div className="space-y-6">
+                <MemberProfileEditor theme={theme} onSessionExpired={refreshSession} />
+                <MemberPostsPanel theme={theme} onSessionExpired={refreshSession} />
+              </div>
             )}
           </>
         )}

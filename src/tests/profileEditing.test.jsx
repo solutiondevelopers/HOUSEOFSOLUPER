@@ -559,4 +559,78 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
     await screen.findByText('Era IV President (Jan 2027 - June 2027)');
     await screen.findByText('Aarav & Meera');
   });
+
+  it('renders Blogs tab in member profile (/team/9) and lets linked owner upload and publish blogs to main site', async () => {
+    const user = userEvent.setup();
+    const storedProfile = {
+      ...SOLUPERS_DATA.find((p) => p.id === 9),
+      blogs: [
+        {
+          id: 'pub-profile-1',
+          title: 'Existing Profile Dispatch',
+          slug: 'existing-profile-dispatch',
+          targetSection: 'blogs',
+          summary: 'Previously published article from Hariom.',
+          content: 'Full existing profile article content.',
+          coverImageUrl: null,
+          sourceName: 'Solupers Archive',
+          sourceUrl: 'https://houseofsolupers.com/archive',
+          tags: ['Community'],
+          publishedAt: '2027-01-01T08:00:00.000Z',
+          author: { id: memberUser.id, username: memberUser.username, displayName: memberUser.displayName, role: 'MEMBER' },
+        },
+      ],
+    };
+
+    const myPosts = [...storedProfile.blogs];
+    const fetchMock = createProfileFetchRouter({
+      'GET /api/auth/me': () => jsonResponse(200, { user: memberUser, redirectTo: '/member' }),
+      'GET /api/member/profile': () => jsonResponse(200, { profile: storedProfile }),
+      'GET /api/team/9': () => jsonResponse(200, { profile: storedProfile }),
+      'GET /api/posts': () => jsonResponse(200, { posts: storedProfile.blogs }),
+      'GET /api/site/content': () => jsonResponse(200, { sections: {} }),
+      'GET /api/member/posts': () => jsonResponse(200, { posts: [...myPosts] }),
+      'POST /api/member/posts': (_url, init) => {
+        const body = JSON.parse(init.body);
+        const created = {
+          id: 'pub-profile-2',
+          slug: 'new-member-profile-blog',
+          ...body,
+          publishedAt: '2027-01-01T12:00:00.000Z',
+          author: { id: memberUser.id, username: memberUser.username, displayName: memberUser.displayName, role: 'MEMBER' },
+        };
+        myPosts.unshift(created);
+        storedProfile.blogs = [created, ...storedProfile.blogs];
+        return jsonResponse(201, { post: created });
+      },
+    });
+
+    renderAt('/team/9', fetchMock);
+    await screen.findByText('Hariom Sandve', {}, { timeout: 4000 });
+
+    await user.click(screen.getByRole('button', { name: /blogs/i }));
+    expect(await screen.findByText('Existing Profile Dispatch')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /solupers archive/i })).toHaveAttribute(
+      'href',
+      'https://houseofsolupers.com/archive',
+    );
+
+    await user.click(screen.getByRole('button', { name: /add \/ manage blog/i }));
+    await user.type(screen.getByLabelText(/blog post title/i), 'New Member Profile Blog');
+    await user.type(
+      screen.getByLabelText(/blog post summary/i),
+      'Summary written from member profile.',
+    );
+    await user.type(screen.getByLabelText(/blog source name/i), 'Medium Engineering');
+    await user.type(screen.getByLabelText(/blog source url/i), 'https://medium.com/solupers');
+    await user.type(screen.getByLabelText(/blog tags/i), 'React, UI');
+    await user.type(
+      screen.getByLabelText(/blog post content/i),
+      'Complete walkthrough authored inside profile.',
+    );
+    await user.click(screen.getByRole('button', { name: /publish to main site/i }));
+
+    expect(await screen.findByText(/Published directly to the main site/i)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'New Member Profile Blog' })).toBeInTheDocument();
+  }, 15000);
 });

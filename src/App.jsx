@@ -1,5 +1,5 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
-import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { matchPath, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowLeft, Loader2 } from 'lucide-react';
@@ -136,6 +136,18 @@ const SoluperProfileRoute = ({ theme, onBack }) => {
     };
   }, [user]);
 
+  const refreshCurrentProfile = useCallback(async () => {
+    try {
+      const data = await fetchTeamProfileById(id);
+      if (data?.profile) {
+        setLiveState({ id, profile: data.profile, notFound: false });
+      }
+      await refreshTeam();
+    } catch {
+      // Keep current rendered profile if refresh fails temporarily
+    }
+  }, [id, refreshTeam]);
+
   const activeLive = liveState.id === id ? liveState : null;
   if (activeLive?.notFound) {
     return <Navigate to="/team" replace />;
@@ -183,8 +195,10 @@ const SoluperProfileRoute = ({ theme, onBack }) => {
       theme={theme}
       onBack={onBack}
       canEditAchievements={canEditAchievements}
+      canManageBlogs={isOwner}
       isAuthenticated={Boolean(user)}
       onSaveAchievements={handleSaveAchievements}
+      onRefreshProfile={refreshCurrentProfile}
       onSessionExpired={refreshSession}
     />
   );
@@ -282,11 +296,14 @@ function AppShell({ skipLoadingScreen = false }) {
 
   const isProfileRoute = location.pathname.startsWith('/team/');
   const isWorkspaceRoute = WORKSPACE_PATHS.has(location.pathname);
+  const blogDetailMatch = matchPath('/blogs/:slug', location.pathname);
+  const activeBlogSlug = blogDetailMatch?.params?.slug || null;
+  const isWorkspaceShellRoute = isWorkspaceRoute || Boolean(activeBlogSlug);
   const isBlankPortalRoute = BLANK_CANVAS_PORTAL_PATHS.has(location.pathname);
   const isCollabsRoute = location.pathname === '/collabs';
   const showBackButton =
     !isProfileRoute &&
-    !isWorkspaceRoute &&
+    !isWorkspaceShellRoute &&
     !PORTAL_PATHS.has(location.pathname) &&
     location.pathname !== '/about' &&
     (pageHistory.length > 0 || isCollabsRoute);
@@ -294,13 +311,15 @@ function AppShell({ skipLoadingScreen = false }) {
   return (
     <div className={`min-h-screen transition-colors duration-500 overflow-x-hidden ${theme === 'bot' ? 'bg-black selection:bg-green-500/30' : (theme === 'light' ? 'bg-slate-50 selection:bg-amber-500/30' : 'bg-slate-950 selection:bg-amber-500/30')}`}>
       <GlobalStyles theme={theme} />
-      {!isWorkspaceRoute && !isBlankPortalRoute && <Background3D theme={theme} />}
+      {!isWorkspaceShellRoute && !isBlankPortalRoute && <Background3D theme={theme} />}
       {loading && <LoadingScreen theme={theme} onComplete={handleLoadingComplete} toggleTheme={toggleTheme} />}
-      {!loading && isWorkspaceRoute && (
+      {!loading && isWorkspaceShellRoute && (
         <WorkspaceShell
           theme={theme}
           toggleTheme={toggleTheme}
           onNavigate={handleNavigate}
+          onBack={handleBack}
+          activeBlogSlug={activeBlogSlug}
           activeSection={
             location.pathname === '/studio'
               ? 'studio'
@@ -314,7 +333,7 @@ function AppShell({ skipLoadingScreen = false }) {
           }
         />
       )}
-      {!loading && !isWorkspaceRoute && (
+      {!loading && !isWorkspaceShellRoute && (
         <>
           <Navbar theme={theme} toggleTheme={toggleTheme} onNavigate={handleNavigate} />
           <main className="relative z-10 animate-fade-in">

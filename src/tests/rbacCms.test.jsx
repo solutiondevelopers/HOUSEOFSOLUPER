@@ -1,6 +1,6 @@
 import React from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App.jsx';
@@ -311,14 +311,17 @@ describe('3-Tier RBAC, Superadmin Governance, Site Content Editing & Member Blog
     });
 
     renderAt('/member', fetchMock);
-    expect(await screen.findByText(/Public Blogs & Starting-Page Content Drafts/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Public Blogs & Starting-Page Content/i)).toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/blog post title/i), 'My Soluper Architecture Note');
     await user.type(screen.getByLabelText(/blog post summary/i), 'Quick architecture overview.');
+    await user.type(screen.getByLabelText(/blog source name/i), 'Solupers Lab');
+    await user.type(screen.getByLabelText(/blog source url/i), 'https://houseofsolupers.com/lab');
+    await user.type(screen.getByLabelText(/blog tags/i), 'Postgres, RBAC');
     await user.type(screen.getByLabelText(/blog post content/i), 'Detailed engineering notes inside.');
-    await user.click(screen.getByRole('button', { name: /share for starting page/i }));
+    await user.click(screen.getByRole('button', { name: /publish to main site/i }));
 
-    expect(await screen.findByText(/Submitted blog\/content for starting public page review/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Published directly to the main site/i)).toBeInTheDocument();
     expect(await screen.findByText('My Soluper Architecture Note')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Delete post My Soluper Architecture Note/i }));
@@ -414,5 +417,255 @@ describe('3-Tier RBAC, Superadmin Governance, Site Content Editing & Member Blog
       await screen.findByText(/Profile changes saved and published to the team pages/i),
     ).toBeInTheDocument();
     expect(linkedProfile.bio).toBe('Updated superadmin bio');
+  });
+
+  it('prevents one SUPERADMIN from resetting another SUPERADMIN password in SuperAdminDashboard', async () => {
+    const selfSuperUser = {
+      id: 'user-sa-self',
+      username: 'hariom_sa',
+      displayName: 'Hariom Sandve',
+      role: 'SUPERADMIN',
+      isActive: true,
+    };
+    const peerSuperUser = {
+      id: 'user-sa-peer',
+      username: 'parth_sa',
+      displayName: 'Parth Chaudhari',
+      role: 'SUPERADMIN',
+      isActive: true,
+    };
+    const memberUser = {
+      id: 'user-m1',
+      username: 'member_one',
+      displayName: 'Member One',
+      role: 'MEMBER',
+      isActive: true,
+    };
+
+    const fetchMock = createCmsRouter({
+      'GET /api/auth/me': () => jsonResponse(200, { user: selfSuperUser, redirectTo: '/superadmin' }),
+      'GET /api/superadmin/overview': () =>
+        jsonResponse(200, {
+          summary: {
+            activeSuperAdmins: 2,
+            activeAdmins: 0,
+            activeMembers: 1,
+            unrevertedAdminRevisions: 0,
+            deletedItemsTotal: 0,
+            auditCount: 0,
+          },
+        }),
+      'GET /api/admin/users': () =>
+        jsonResponse(200, { users: [selfSuperUser, peerSuperUser, memberUser] }),
+      'GET /api/superadmin/revisions': () => jsonResponse(200, { revisions: [] }),
+      'GET /api/superadmin/audit-logs': () => jsonResponse(200, { logs: [] }),
+      'GET /api/superadmin/deleted': () =>
+        jsonResponse(200, {
+          deletedPosts: [],
+          deletedSections: [],
+          deletedMedia: [],
+          removedUsers: [],
+        }),
+      'GET /api/admin/escalations': () => jsonResponse(200, { escalations: [] }),
+    });
+
+    renderAt('/superadmin', fetchMock);
+    expect(await screen.findByText(/full governance & audit console/i)).toBeInTheDocument();
+
+    const peerBadge = await screen.findByText('@parth_sa');
+    const peerRow = peerBadge.closest('.flex.flex-col');
+    const selfRow = screen.getByText('@hariom_sa').closest('.flex.flex-col');
+    const memberRow = screen.getByText('@member_one').closest('.flex.flex-col');
+
+    expect(within(peerRow).getByRole('button', { name: /reset/i })).toBeDisabled();
+    expect(within(selfRow).getByRole('button', { name: /reset/i })).toBeEnabled();
+    expect(within(memberRow).getByRole('button', { name: /reset/i })).toBeEnabled();
+  });
+
+  it('shows main-page + upload blog button strictly after login for MEMBER, ADMIN, and SUPERADMIN and publishes directly', async () => {
+    const user = userEvent.setup();
+    const publishedList = [];
+
+    // 1. Logged-out visitor on / must NOT see + Upload Blog button
+    const anonRouter = createCmsRouter({
+      'GET /api/auth/me': () => jsonResponse(401, { error: 'Unauthorized' }),
+      'GET /api/posts': () => jsonResponse(200, { posts: publishedList }),
+    });
+    const anonView = renderAt('/', anonRouter);
+    expect(await screen.findByText(/Soluper.*Blogs/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /upload blog/i })).not.toBeInTheDocument();
+    anonView.unmount();
+
+    // 2. Signed-in MEMBER sees + button, opens composer modal, and publishes directly with source + tags
+    const memberUser = {
+      id: 'user-m1',
+      username: 'jane_member',
+      displayName: 'Jane Member',
+      role: 'MEMBER',
+    };
+    const memberRouter = createCmsRouter({
+      'GET /api/auth/me': () => jsonResponse(200, { user: memberUser, redirectTo: '/member' }),
+      'GET /api/posts': () => jsonResponse(200, { posts: [...publishedList] }),
+      'POST /api/member/posts': (_u, init) => {
+        const body = JSON.parse(init.body);
+        const created = {
+          id: 'post-direct-1',
+          slug: 'edge-cache-patterns',
+          ...body,
+          publishedAt: '2027-01-01T12:00:00.000Z',
+          author: memberUser,
+        };
+        publishedList.unshift(created);
+        return jsonResponse(201, { post: created });
+      },
+    });
+    const memberView = renderAt('/', memberRouter);
+    const plusBtn = await screen.findByRole('button', { name: /upload blog/i });
+    await user.click(plusBtn);
+
+    const dialog = await screen.findByRole('dialog', { name: /upload blog/i });
+    await user.type(within(dialog).getByLabelText(/blog post title/i), 'Edge Cache Patterns');
+    await user.type(
+      within(dialog).getByLabelText(/blog post summary/i),
+      'Practical caching design for React and Express.',
+    );
+    await user.type(within(dialog).getByLabelText(/blog source name/i), 'Cloudflare Blog');
+    await user.type(
+      within(dialog).getByLabelText(/blog source url/i),
+      'https://blog.cloudflare.com',
+    );
+    await user.type(within(dialog).getByLabelText(/blog tags/i), 'Edge, Caching');
+    await user.type(
+      within(dialog).getByLabelText(/blog post content/i),
+      'Full technical breakdown for Solupers engineers.',
+    );
+    await user.click(within(dialog).getByRole('button', { name: /publish to main site/i }));
+
+    expect(await screen.findByText('Edge Cache Patterns')).toBeInTheDocument();
+    const sourceLink = screen.getByRole('link', { name: /cloudflare blog/i });
+    expect(sourceLink).toHaveAttribute('href', 'https://blog.cloudflare.com');
+    expect(screen.getByText('#Edge')).toBeInTheDocument();
+    memberView.unmount();
+
+    // 3. ADMIN and SUPERADMIN also see + Upload Blog button on main page
+    for (const role of ['ADMIN', 'SUPERADMIN']) {
+      const roleUser = {
+        id: `u-${role}`,
+        username: `${role.toLowerCase()}_u`,
+        displayName: role,
+        role,
+      };
+      const router = createCmsRouter({
+        'GET /api/auth/me': () => jsonResponse(200, { user: roleUser }),
+        'GET /api/posts': () => jsonResponse(200, { posts: [...publishedList] }),
+      });
+      const v = renderAt('/', router);
+      expect(await screen.findByRole('button', { name: /upload blog/i })).toBeInTheDocument();
+      v.unmount();
+    }
+  });
+
+  it('keeps main hero visible and aligns up to 3 compact blog cards in a corner section with pagination and reader modal', async () => {
+    const user = userEvent.setup();
+    const fourPosts = [1, 2, 3, 4].map((num) => ({
+      id: `post-compact-${num}`,
+      slug: `compact-post-${num}`,
+      targetSection: 'blogs',
+      title: `Compact Dispatch ${num}`,
+      summary: `Short summary for dispatch ${num}.`,
+      content: `Full detailed article content for dispatch ${num}.`,
+      sourceName: `Source ${num}`,
+      sourceUrl: `https://example.com/${num}`,
+      tags: [`Tag${num}`],
+      status: 'PUBLISHED',
+      isDeleted: false,
+      publishedAt: `2027-01-0${num}T10:00:00.000Z`,
+      author: { displayName: `Author ${num}`, username: `author_${num}` },
+    }));
+
+    const router = createCmsRouter({
+      'GET /api/auth/me': () => jsonResponse(401, { error: 'Unauthorized' }),
+      'GET /api/posts': () => jsonResponse(200, { posts: fourPosts }),
+    });
+
+    renderAt('/', router);
+
+    // Hero stays visible rather than being replaced by giant full-width cards
+    const portfolioBtn = await screen.findByRole('button', { name: /solupers portfolio/i });
+    expect(portfolioBtn).toBeInTheDocument();
+
+    // Compact corner section is positioned at the top-left (before hero, justify-start) with 3 cards in 1 row
+    const cornerSection = await screen.findByRole('region', { name: /latest blogs/i });
+    expect(cornerSection.parentElement).toHaveClass('justify-start');
+    expect(
+      Boolean(cornerSection.compareDocumentPosition(portfolioBtn) & Node.DOCUMENT_POSITION_FOLLOWING),
+    ).toBe(true);
+    expect(within(cornerSection).getByText('Compact Dispatch 1')).toBeInTheDocument();
+    expect(within(cornerSection).getByText('Compact Dispatch 2')).toBeInTheDocument();
+    expect(within(cornerSection).getByText('Compact Dispatch 3')).toBeInTheDocument();
+    expect(within(cornerSection).queryByText('Compact Dispatch 4')).not.toBeInTheDocument();
+
+    // Clicking Next advances to page 2 showing the 4th card
+    await user.click(within(cornerSection).getByRole('button', { name: /next blogs/i }));
+    expect(within(cornerSection).getByText('Compact Dispatch 4')).toBeInTheDocument();
+    expect(within(cornerSection).queryByText('Compact Dispatch 1')).not.toBeInTheDocument();
+
+    // Clicking Read Full Post navigates to a dedicated full blog page (/blogs/:slug)
+    await user.click(within(cornerSection).getByRole('button', { name: /read full post/i }));
+    await waitFor(() => {
+      expect(screen.getByTestId('location-probe')).toHaveAttribute(
+        'data-pathname',
+        '/blogs/compact-post-4',
+      );
+    });
+    expect(await screen.findByRole('heading', { name: 'Compact Dispatch 4' })).toBeInTheDocument();
+    expect(screen.getByText('Full detailed article content for dispatch 4.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /source 4/i })).toHaveAttribute(
+      'href',
+      'https://example.com/4',
+    );
+    expect(screen.getByText('#Tag4')).toBeInTheDocument();
+
+    // Clicking Back returns cleanly to the main starting page (/)
+    await user.click(screen.getByRole('button', { name: /back/i }));
+    await waitFor(() => {
+      expect(screen.getByTestId('location-probe')).toHaveAttribute('data-pathname', '/');
+    });
+  });
+
+  it('loads a dedicated blog page directly by slug via GET /api/posts/:slug', async () => {
+    const directPost = {
+      id: 'post-direct-slug',
+      slug: 'direct-visit-dispatch',
+      targetSection: 'blogs',
+      title: 'Direct Link Dispatch',
+      summary: 'Loaded directly by URL slug.',
+      content: 'Paragraph one of direct link article.\n\nParagraph two with deeper details.',
+      coverImageUrl: '/api/site/media/test-cover-1',
+      sourceName: 'Solupers Docs',
+      sourceUrl: 'https://houseofsolupers.com/docs',
+      tags: ['Architecture', 'DeepDive'],
+      status: 'PUBLISHED',
+      isDeleted: false,
+      publishedAt: '2027-01-02T10:00:00.000Z',
+      author: { displayName: 'Hariom Sandve', username: 'hariom' },
+    };
+
+    const router = createCmsRouter({
+      'GET /api/auth/me': () => jsonResponse(401, { error: 'Unauthorized' }),
+      'GET /api/posts': () => jsonResponse(200, { posts: [] }),
+      'GET /api/posts/direct-visit-dispatch': () => jsonResponse(200, { post: directPost }),
+    });
+
+    renderAt('/blogs/direct-visit-dispatch', router);
+
+    expect(await screen.findByRole('heading', { name: 'Direct Link Dispatch' })).toBeInTheDocument();
+    expect(screen.getByText(/Paragraph one of direct link article/i)).toBeInTheDocument();
+    expect(screen.getByText(/Paragraph two with deeper details/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /solupers docs/i })).toHaveAttribute(
+      'href',
+      'https://houseofsolupers.com/docs',
+    );
+    expect(screen.getByText('#DeepDive')).toBeInTheDocument();
   });
 });

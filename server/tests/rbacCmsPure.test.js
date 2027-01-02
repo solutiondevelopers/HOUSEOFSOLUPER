@@ -405,19 +405,65 @@ test('ADMIN updates Solupers Portfolio content + uploads media, MEMBER is blocke
   assert.equal((await publicRes2.json()).sections.hero.data.line1, 'SOLVE FUTURE');
 });
 
-test('MEMBER drafts/shares/soft-deletes blog post; SUPERADMIN sees deleted post and can retrieve or purge it', async () => {
+test('MEMBER can directly publish blogs with source/tags, soft-delete own post, and SUPERADMIN can restore or purge', async () => {
+  // Invalid source URL is rejected with 400
+  const badSource = await fetch(`${baseUrl}/api/member/posts`, {
+    method: 'POST',
+    headers: { Cookie: memberCookie, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      title: 'Bad Source Test',
+      targetSection: 'blogs',
+      summary: 'Testing invalid source URL validation.',
+      content: 'Long enough valid article body content.',
+      sourceUrl: 'javascript:alert(1)',
+      status: 'PUBLISHED',
+    }),
+  });
+  assert.equal(badSource.status, 400);
+
+  // MEMBER can publish directly to main site with sourceName, sourceUrl, and tags
   const directPub = await fetch(`${baseUrl}/api/member/posts`, {
     method: 'POST',
     headers: { Cookie: memberCookie, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      title: 'Bypass Attempt',
+      title: 'Member Direct Engineering Post',
       targetSection: 'blogs',
-      summary: 'Trying to publish directly.',
-      content: 'Should return 403.',
+      summary: 'Published directly by a club member for everyone to read.',
+      content: 'Detailed member article body explaining Postgres & cloud architecture.',
+      sourceName: 'Solupers Field Research',
+      sourceUrl: 'https://houseofsolupers.com/notes',
+      tags: ['Postgres', 'Architecture'],
       status: 'PUBLISHED',
     }),
   });
-  assert.equal(directPub.status, 403);
+  assert.equal(directPub.status, 201);
+  const directJson = await directPub.json();
+  assert.equal(directJson.post.status, 'PUBLISHED');
+  assert.equal(directJson.post.sourceName, 'Solupers Field Research');
+  assert.equal(directJson.post.sourceUrl, 'https://houseofsolupers.com/notes');
+  assert.deepEqual(directJson.post.tags, ['Postgres', 'Architecture']);
+
+  const afterDirectPub = await (await fetch(`${baseUrl}/api/posts?section=blogs`)).json();
+  assert.ok(afterDirectPub.posts.some((p) => p.id === directJson.post.id));
+
+  // MEMBER still cannot access Admin/Superadmin moderation endpoints
+  const forbiddenMod = await fetch(`${baseUrl}/api/admin/posts/${directJson.post.id}/moderate`, {
+    method: 'PATCH',
+    headers: { Cookie: memberCookie, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: 'REJECTED' }),
+  });
+  assert.equal(forbiddenMod.status, 403);
+
+  // Clean up direct post so rest of lifecycle check starts from 1 post flow cleanly
+  await fetch(`${baseUrl}/api/member/posts/${directJson.post.id}`, {
+    method: 'DELETE',
+    headers: { Cookie: memberCookie },
+  });
+  await fetch(`${baseUrl}/api/superadmin/purge`, {
+    method: 'DELETE',
+    headers: { Cookie: superCookie, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ entityType: 'BLOG_POST', id: directJson.post.id }),
+  });
 
   const submitRes = await fetch(`${baseUrl}/api/member/posts`, {
     method: 'POST',

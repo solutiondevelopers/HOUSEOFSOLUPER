@@ -9,6 +9,14 @@ export async function fetchPublicPosts(section) {
   return requestJson(`/api/posts${qs}`, { method: 'GET' }, 'Failed to load published posts.');
 }
 
+export async function fetchPublicPostBySlug(slug) {
+  return requestJson(
+    `/api/posts/${encodeURIComponent(slug)}`,
+    { method: 'GET' },
+    'Failed to load blog post.',
+  );
+}
+
 export async function uploadSiteMedia(file) {
   const response = await fetch('/api/site/media', {
     method: 'POST',

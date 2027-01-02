@@ -1,7 +1,15 @@
 import React from 'react';
+import { BlogDetailPage } from './BlogDetailPage';
 import { WorkspaceContentPage } from './WorkspaceContentPage';
 
-export const WorkspaceShell = ({ theme, toggleTheme, onNavigate, activeSection }) => {
+export const WorkspaceShell = ({
+  theme,
+  toggleTheme,
+  onNavigate,
+  onBack,
+  activeSection,
+  activeBlogSlug = null,
+}) => {
   const canvasBg =
     theme === 'bot'
       ? 'bg-black text-green-400'
@@ -16,13 +24,24 @@ export const WorkspaceShell = ({ theme, toggleTheme, onNavigate, activeSection }
       }`}
     >
       <main className="flex-1 min-w-0 flex flex-col">
-        <WorkspaceContentPage
-          key={activeSection}
-          sectionId={activeSection}
-          theme={theme}
-          toggleTheme={toggleTheme}
-          onNavigate={onNavigate}
-        />
+        {activeBlogSlug ? (
+          <BlogDetailPage
+            key={activeBlogSlug}
+            slug={activeBlogSlug}
+            theme={theme}
+            toggleTheme={toggleTheme}
+            onNavigate={onNavigate}
+            onBack={onBack}
+          />
+        ) : (
+          <WorkspaceContentPage
+            key={activeSection}
+            sectionId={activeSection}
+            theme={theme}
+            toggleTheme={toggleTheme}
+            onNavigate={onNavigate}
+          />
+        )}
       </main>
     </div>
   );
