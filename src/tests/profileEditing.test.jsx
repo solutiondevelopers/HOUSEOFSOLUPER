@@ -482,12 +482,32 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
     await screen.findByText(/digital museum/i, {}, { timeout: 4000 });
     expect(screen.queryByRole('button', { name: /add club achievement photo/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /change photo/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /edit achievement/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /remove achievement/i })).not.toBeInTheDocument();
+    const memberUserEvt = userEvent.setup();
+    await memberUserEvt.click(screen.getByRole('button', { name: /^surveys$/i }));
+    expect(screen.queryByRole('button', { name: /add survey/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /edit survey/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /remove survey/i })).not.toBeInTheDocument();
     unmountMemberGallery();
 
+    let savedSections = {};
     const adminFetch = createProfileFetchRouter({
       'GET /api/auth/me': () => jsonResponse(200, { user: adminUser, redirectTo: '/admin' }),
-      'GET /api/site/content': () => jsonResponse(200, { sections: {} }),
+      'GET /api/site/content': () => jsonResponse(200, { sections: savedSections }),
       'GET /api/posts': () => jsonResponse(200, { posts: [] }),
+      'PUT /api/admin/site-content/clubSurveys': async (_url, init) => {
+        const body = JSON.parse(init.body);
+        savedSections = {
+          ...savedSections,
+          clubSurveys: {
+            sectionKey: 'clubSurveys',
+            title: 'Club Surveys',
+            data: body.data,
+          },
+        };
+        return jsonResponse(200, { section: savedSections.clubSurveys });
+      },
     });
 
     const { unmount: unmountAdminEvents } = renderAt('/events', adminFetch);
@@ -500,11 +520,30 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
     renderAt('/gallery', adminFetch);
     await screen.findByRole('button', { name: /add club achievement photo/i }, { timeout: 4000 });
     expect(screen.getAllByRole('button', { name: /change photo/i }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: /edit achievement/i }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: /remove achievement/i }).length).toBeGreaterThan(0);
 
     await user.click(screen.getByRole('button', { name: /^surveys$/i }));
-    await screen.findByRole('button', { name: /add survey photo album/i });
+    await screen.findByRole('button', { name: /^add survey$/i });
     expect(screen.getAllByRole('button', { name: /change photo/i }).length).toBeGreaterThan(0);
-  });
+    const editButtons = screen.getAllByRole('button', { name: /edit survey/i });
+    expect(editButtons.length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: /remove survey/i }).length).toBeGreaterThan(0);
+
+    // Edit the first survey and verify it updates via PUT /api/admin/site-content/clubSurveys
+    await user.click(editButtons[0]);
+    const titleInput = await screen.findByLabelText(/survey title/i);
+    await user.clear(titleInput);
+    await user.type(titleInput, 'Updated Campus Survey');
+    await user.click(screen.getByRole('button', { name: /update survey/i }));
+    await screen.findByRole('heading', { name: 'Updated Campus Survey' });
+
+    // Remove the updated survey and verify it disappears
+    await user.click(screen.getByRole('button', { name: /remove survey updated campus survey/i }));
+    await waitFor(() => {
+      expect(screen.queryByRole('heading', { name: 'Updated Campus Survey' })).not.toBeInTheDocument();
+    });
+  }, 30000);
 
   it('shows Add New Era on /legacy strictly to SUPERADMIN (hidden from MEMBER and ADMIN) and saves new era to top of Presidential Map', async () => {
     const memberFetch = createProfileFetchRouter({

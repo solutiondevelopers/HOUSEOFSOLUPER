@@ -16,6 +16,8 @@ import {
   ImagePlus,
   Loader2,
   Plus,
+  Pencil,
+  Trash2,
   X,
   CheckCircle2,
 } from 'lucide-react';
@@ -52,6 +54,7 @@ export const GalleryPage = ({ theme }) => {
   const [statusMsg, setStatusMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingAlbumId, setEditingAlbumId] = useState(null);
   const [albumDraft, setAlbumDraft] = useState(EMPTY_ALBUM_DRAFT);
 
   const coverInputsRef = useRef({});
@@ -61,7 +64,9 @@ export const GalleryPage = ({ theme }) => {
   const surveys = cms?.siteContent?.clubSurveys?.items || GALLERY_DATA.surveys;
   const data = activeTab === 'achievements' ? achievements : surveys;
   const sectionKey = activeTab === 'achievements' ? 'clubAchievements' : 'clubSurveys';
-  const featuredAlbum = achievements[0] || GALLERY_DATA.achievements[0];
+  const itemLabel = activeTab === 'achievements' ? 'Achievement' : 'Survey';
+  const itemLabelLower = itemLabel.toLowerCase();
+  const featuredAlbum = achievements[0] || null;
   const selectedAlbum =
     data.find((item) => item.id === selectedAlbumId) ||
     achievements.find((item) => item.id === selectedAlbumId) ||
@@ -243,46 +248,142 @@ export const GalleryPage = ({ theme }) => {
     }
   };
 
-  const handleCreateAlbum = async (event) => {
+  const openAddModal = () => {
+    setErrorMsg('');
+    setStatusMsg('');
+    setEditingAlbumId(null);
+    setAlbumDraft(EMPTY_ALBUM_DRAFT);
+    setShowAddModal(true);
+  };
+
+  const openEditModal = (item) => {
+    setErrorMsg('');
+    setStatusMsg('');
+    setEditingAlbumId(item.id);
+    setAlbumDraft({
+      title: item.title || '',
+      desc: item.desc || '',
+      date: item.date || '',
+      location: item.location || '',
+      badge: item.badge || '',
+      cover: item.cover || '',
+    });
+    setShowAddModal(true);
+  };
+
+  const closeModal = () => {
+    setShowAddModal(false);
+    setEditingAlbumId(null);
+    setAlbumDraft(EMPTY_ALBUM_DRAFT);
+  };
+
+  const handleSaveAlbum = async (event) => {
     event.preventDefault();
-    if (!albumDraft.title.trim() || !albumDraft.cover.trim()) {
-      setErrorMsg('Please enter an album title and upload a cover photo.');
+    const title = albumDraft.title.trim();
+    const cover = albumDraft.cover.trim();
+    if (!title || !cover) {
+      setErrorMsg(`Please enter a ${itemLabelLower} title and upload a cover photo.`);
       return;
     }
-    setBusyKey('create-album');
+    setBusyKey('save-album');
     setErrorMsg('');
     setStatusMsg('');
     try {
-      const newId = `${activeTab}-${Date.now()}`;
-      const newAlbum = {
-        id: newId,
-        title: albumDraft.title.trim(),
-        desc: albumDraft.desc.trim(),
-        date: albumDraft.date.trim(),
-        location: albumDraft.location.trim(),
-        badge:
-          albumDraft.badge.trim() ||
-          (activeTab === 'achievements' ? 'Club Achievement' : 'Club Survey'),
-        badgeType: activeTab === 'achievements' ? 'winner' : 'survey',
-        cover: albumDraft.cover.trim(),
-        photos: [albumDraft.cover.trim()],
-        sizeClass: 'md:col-span-1 lg:col-span-2',
-        icon: activeTab === 'achievements' ? 'trophy' : 'clipboard',
-      };
-      await persistSection(
-        sectionKey,
-        [newAlbum, ...data],
-        `Added ${activeTab === 'achievements' ? 'achievement' : 'survey'} album "${newAlbum.title}"`,
-      );
-      setAlbumDraft(EMPTY_ALBUM_DRAFT);
-      setShowAddModal(false);
-      setStatusMsg(`Added "${newAlbum.title}".`);
+      if (editingAlbumId !== null) {
+        const nextItems = data.map((item) => {
+          if (item.id !== editingAlbumId) return item;
+          const existingPhotos = Array.isArray(item.photos) ? item.photos : [];
+          const nextPhotos =
+            existingPhotos.includes(cover)
+              ? existingPhotos
+              : [cover, ...existingPhotos];
+          return {
+            ...item,
+            title,
+            desc: albumDraft.desc.trim(),
+            date: albumDraft.date.trim(),
+            location: albumDraft.location.trim(),
+            badge:
+              albumDraft.badge.trim() ||
+              item.badge ||
+              (activeTab === 'achievements' ? 'Club Achievement' : 'Club Survey'),
+            cover,
+            photos: nextPhotos.length > 0 ? nextPhotos : [cover],
+          };
+        });
+        await persistSection(
+          sectionKey,
+          nextItems,
+          `Updated ${itemLabelLower} "${title}"`,
+        );
+        closeModal();
+        setStatusMsg(`Updated "${title}".`);
+      } else {
+        const newId = `${activeTab}-${Date.now()}`;
+        const newAlbum = {
+          id: newId,
+          title,
+          desc: albumDraft.desc.trim(),
+          date: albumDraft.date.trim(),
+          location: albumDraft.location.trim(),
+          badge:
+            albumDraft.badge.trim() ||
+            (activeTab === 'achievements' ? 'Club Achievement' : 'Club Survey'),
+          badgeType: activeTab === 'achievements' ? 'winner' : 'survey',
+          cover,
+          photos: [cover],
+          sizeClass: 'md:col-span-1 lg:col-span-2',
+          icon: activeTab === 'achievements' ? 'trophy' : 'clipboard',
+        };
+        await persistSection(
+          sectionKey,
+          [newAlbum, ...data],
+          `Added ${itemLabelLower} "${newAlbum.title}"`,
+        );
+        closeModal();
+        setStatusMsg(`Added "${newAlbum.title}".`);
+      }
     } catch (err) {
       if (err?.status === 401 && refreshSession) {
         await refreshSession(err.code === 'ADMIN_IDLE_TIMEOUT' ? err.message : undefined);
         return;
       }
-      setErrorMsg(formatSaveError(err, 'Failed to add album.'));
+      setErrorMsg(
+        formatSaveError(
+          err,
+          editingAlbumId !== null
+            ? `Failed to update ${itemLabelLower}.`
+            : `Failed to add ${itemLabelLower}.`,
+        ),
+      );
+    } finally {
+      setBusyKey('');
+    }
+  };
+
+  const handleRemoveAlbum = async (item) => {
+    if (!isAdmin) return;
+    setBusyKey(`remove-${item.id}`);
+    setErrorMsg('');
+    setStatusMsg('');
+    try {
+      const nextItems = data.filter((entry) => entry.id !== item.id);
+      await persistSection(
+        sectionKey,
+        nextItems,
+        `Removed ${itemLabelLower} "${item.title}"`,
+      );
+      if (selectedAlbumId === item.id) {
+        setIsLightboxOpen(false);
+        setSelectedAlbumId(null);
+      }
+      setStatusMsg(`Removed "${item.title}".`);
+    } catch (err) {
+      if (err?.status === 401 && refreshSession) {
+        await refreshSession(err.code === 'ADMIN_IDLE_TIMEOUT' ? err.message : undefined);
+        return;
+      }
+      setErrorMsg(formatSaveError(err, `Failed to remove ${itemLabelLower}.`));
     } finally {
       setBusyKey('');
     }
@@ -333,18 +434,14 @@ export const GalleryPage = ({ theme }) => {
             <div className="flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
-                onClick={() => {
-                  setErrorMsg('');
-                  setAlbumDraft(EMPTY_ALBUM_DRAFT);
-                  setShowAddModal(true);
-                }}
+                onClick={openAddModal}
                 className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-600 hover:bg-amber-500 text-white inline-flex items-center gap-1.5 shadow-md"
               >
                 <Plus className="w-4 h-4" />
                 <span>
                   {activeTab === 'achievements'
                     ? 'Add Club Achievement Photo'
-                    : 'Add Survey Photo Album'}
+                    : 'Add Survey'}
                 </span>
               </button>
             </div>
@@ -417,8 +514,8 @@ export const GalleryPage = ({ theme }) => {
                   )}
                 </div>
 
-                {/* Photo count indicator & Admin Change Cover */}
-                <div className="absolute top-4 right-4 z-20 flex items-center gap-1.5">
+                {/* Photo count indicator & Admin Actions */}
+                <div className="absolute top-4 right-4 z-20 flex flex-wrap justify-end items-center gap-1.5 max-w-[70%]">
                   {isAdmin && (
                     <>
                       <input
@@ -451,6 +548,36 @@ export const GalleryPage = ({ theme }) => {
                           <ImagePlus className="w-3 h-3" />
                         )}
                         <span>{busyKey === `cover-${item.id}` ? 'Saving...' : 'Change Photo'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Edit ${itemLabelLower} ${item.title}`}
+                        disabled={busyKey === `remove-${item.id}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openEditModal(item);
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-slate-900/90 hover:bg-slate-800 text-white border border-white/20 shadow-md disabled:opacity-50"
+                      >
+                        <Pencil className="w-3 h-3" />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${itemLabelLower} ${item.title}`}
+                        disabled={busyKey === `remove-${item.id}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleRemoveAlbum(item);
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-red-600/90 hover:bg-red-500 text-white shadow-md disabled:opacity-50"
+                      >
+                        {busyKey === `remove-${item.id}` ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-3 h-3" />
+                        )}
+                        <span>Remove</span>
                       </button>
                     </>
                   )}
@@ -492,6 +619,7 @@ export const GalleryPage = ({ theme }) => {
         </div>
 
         {/* Featured Hero Section */}
+        {featuredAlbum && (
         <div className="mb-16 animate-[fade-in_0.6s_ease-out]">
           <div className={`relative overflow-hidden rounded-[24px] border transition-all duration-300 ${theme === 'bot'
             ? 'bg-black/90 border-green-900'
@@ -564,6 +692,7 @@ export const GalleryPage = ({ theme }) => {
             </div>
           </div>
         </div>
+        )}
 
       </div>
 
@@ -582,37 +711,46 @@ export const GalleryPage = ({ theme }) => {
         onDeletePhoto={handleDeleteAlbumPhoto}
       />
 
-      {/* Admin / Superadmin Add Club Achievement or Survey Album Modal */}
+      {/* Admin / Superadmin Add or Edit Club Achievement / Survey Modal */}
       {isAdmin && showAddModal && (
         <div
-          onClick={() => setShowAddModal(false)}
+          onClick={closeModal}
           className="fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <form
-            onSubmit={handleCreateAlbum}
+            onSubmit={handleSaveAlbum}
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-lg rounded-2xl border border-slate-700 bg-slate-950 text-white p-6 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold">
-                {activeTab === 'achievements'
-                  ? 'Add Club Achievement Photo'
-                  : 'Add Club Survey Photo Album'}
+                {editingAlbumId !== null
+                  ? `Edit ${itemLabel}`
+                  : activeTab === 'achievements'
+                    ? 'Add Club Achievement Photo'
+                    : 'Add Survey'}
               </h3>
               <button
                 type="button"
-                onClick={() => setShowAddModal(false)}
-                aria-label="Close add album dialog"
+                onClick={closeModal}
+                aria-label={`Close ${editingAlbumId !== null ? 'edit' : 'add'} ${itemLabelLower} dialog`}
                 className="p-1.5 rounded-full text-slate-400 hover:text-white"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
+            {errorMsg && (
+              <div role="alert" className="p-2.5 rounded-xl border border-red-500/30 bg-red-500/10 text-red-400 text-xs">
+                {errorMsg}
+              </div>
+            )}
+
             <input
               type="text"
               required
               maxLength={160}
+              aria-label={`${itemLabel} title`}
               placeholder="Title"
               value={albumDraft.title}
               onChange={(e) => setAlbumDraft((prev) => ({ ...prev, title: e.target.value }))}
@@ -621,6 +759,7 @@ export const GalleryPage = ({ theme }) => {
             <textarea
               rows={2}
               maxLength={600}
+              aria-label={`${itemLabel} description`}
               placeholder="Description"
               value={albumDraft.desc}
               onChange={(e) => setAlbumDraft((prev) => ({ ...prev, desc: e.target.value }))}
@@ -630,6 +769,7 @@ export const GalleryPage = ({ theme }) => {
               <input
                 type="text"
                 maxLength={60}
+                aria-label={`${itemLabel} date`}
                 placeholder="Date (e.g. 2026)"
                 value={albumDraft.date}
                 onChange={(e) => setAlbumDraft((prev) => ({ ...prev, date: e.target.value }))}
@@ -638,6 +778,7 @@ export const GalleryPage = ({ theme }) => {
               <input
                 type="text"
                 maxLength={140}
+                aria-label={`${itemLabel} location`}
                 placeholder="Location"
                 value={albumDraft.location}
                 onChange={(e) => setAlbumDraft((prev) => ({ ...prev, location: e.target.value }))}
@@ -646,7 +787,8 @@ export const GalleryPage = ({ theme }) => {
               <input
                 type="text"
                 maxLength={80}
-                placeholder="Badge (e.g. Winner)"
+                aria-label={`${itemLabel} badge`}
+                placeholder={activeTab === 'achievements' ? 'Badge (e.g. Winner)' : 'Badge (e.g. Field Survey)'}
                 value={albumDraft.badge}
                 onChange={(e) => setAlbumDraft((prev) => ({ ...prev, badge: e.target.value }))}
                 className="px-3 py-2 text-xs rounded-xl border border-slate-700 bg-slate-900 text-white focus:outline-none focus:border-amber-500"
@@ -658,7 +800,7 @@ export const GalleryPage = ({ theme }) => {
                 ref={modalCoverInputRef}
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
-                aria-label="Upload new album cover photo"
+                aria-label={`Upload ${itemLabelLower} cover photo`}
                 onChange={handleModalCoverSelect}
                 className="sr-only"
               />
@@ -679,7 +821,7 @@ export const GalleryPage = ({ theme }) => {
                 {albumDraft.cover && (
                   <img
                     src={albumDraft.cover}
-                    alt="New album cover"
+                    alt={`${itemLabel} cover preview`}
                     className="w-16 h-10 object-cover rounded-lg border border-slate-700"
                   />
                 )}
@@ -689,17 +831,21 @@ export const GalleryPage = ({ theme }) => {
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setShowAddModal(false)}
+                onClick={closeModal}
                 className="px-4 py-2 rounded-xl text-xs font-bold uppercase border border-slate-700 text-slate-300 hover:bg-slate-800"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                disabled={busyKey === 'create-album' || busyKey === 'modal-cover'}
+                disabled={busyKey === 'save-album' || busyKey === 'modal-cover'}
                 className="px-4 py-2 rounded-xl text-xs font-bold uppercase bg-amber-600 hover:bg-amber-500 text-white disabled:opacity-50"
               >
-                {busyKey === 'create-album' ? 'Saving...' : 'Save Album'}
+                {busyKey === 'save-album'
+                  ? 'Saving...'
+                  : editingAlbumId !== null
+                    ? `Update ${itemLabel}`
+                    : `Save ${itemLabel}`}
               </button>
             </div>
           </form>
