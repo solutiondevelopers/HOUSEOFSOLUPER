@@ -14,6 +14,19 @@ export const DEFAULT_CORE_COMPETENCIES = [
 
 export const TEAM_SECTION_VALUES = ['Jr.', 'Lead', 'Chief Lead', 'Past'];
 
+export const LEAD_ROLE_VALUES = [
+  'President',
+  'Technical Lead',
+  'Command Lead',
+  'Documentation Lead',
+  'Event Lead',
+  'Legal Lead',
+  'Research Lead',
+  'Accountability Lead',
+  'Finance Lead',
+  'Media Lead',
+];
+
 export function resolveTeamSectionUpdate(teamSection) {
   if (teamSection === 'Past') {
     return { status: 'Past' };
@@ -185,6 +198,7 @@ export const memberProfilePatchSchema = z
     bio: cleanTextSchema('Bio', 1, 2000, { allowNewlines: true }).optional(),
     location: cleanTextSchema('Location', 1, 120).optional(),
     teamSection: z.enum(TEAM_SECTION_VALUES).optional(),
+    leadRole: z.enum(LEAD_ROLE_VALUES).optional(),
     skills: z.array(skillSchema).max(25, 'At most 25 skills are allowed.').optional(),
     coreCompetencies: coreCompetenciesArraySchema.optional(),
     social: socialSchema.optional(),

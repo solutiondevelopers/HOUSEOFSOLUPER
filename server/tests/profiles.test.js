@@ -719,3 +719,48 @@ test('member can choose Team Section (Jr., Lead, Chief Lead, Past) via teamSecti
     assert.equal(publicBody.profile.roleGroup, expectedRoleGroup);
   }
 });
+
+test('Lead Solupers can select one of the 10 Lead roles via leadRole; non-Leads and invalid roles are rejected', async () => {
+  const aliceCookie = await loginAs(baseUrl, 'alice_member', 'AliceStrong!2026');
+
+  // Invalid leadRole rejected
+  const invalidRes = await fetch(`${baseUrl}/api/member/profile`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: aliceCookie },
+    body: JSON.stringify({ teamSection: 'Lead', leadRole: 'Supreme Boss' }),
+  });
+  assert.equal(invalidRes.status, 400);
+
+  // leadRole rejected when not in Lead section
+  const nonLeadRes = await fetch(`${baseUrl}/api/member/profile`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: aliceCookie },
+    body: JSON.stringify({ teamSection: 'Jr.', leadRole: 'Technical Lead' }),
+  });
+  assert.equal(nonLeadRes.status, 400);
+
+  // Valid leadRole updates profile.role for Lead Solupers
+  for (const role of [
+    'President',
+    'Technical Lead',
+    'Command Lead',
+    'Documentation Lead',
+    'Event Lead',
+    'Legal Lead',
+    'Research Lead',
+    'Accountability Lead',
+    'Finance Lead',
+    'Media Lead',
+  ]) {
+    const res = await fetch(`${baseUrl}/api/member/profile`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: aliceCookie },
+      body: JSON.stringify({ teamSection: 'Lead', leadRole: role }),
+    });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.profile.role, role);
+    assert.equal(body.profile.roleGroup, 'Lead');
+    assert.equal(body.profile.status, 'Active');
+  }
+});

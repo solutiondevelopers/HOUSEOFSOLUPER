@@ -38,6 +38,24 @@ const TEAM_SECTION_OPTIONS = [
   { value: 'Past', label: 'Past Solupers' },
 ];
 
+const LEAD_ROLE_OPTIONS = [
+  'President',
+  'Technical Lead',
+  'Command Lead',
+  'Documentation Lead',
+  'Event Lead',
+  'Legal Lead',
+  'Research Lead',
+  'Accountability Lead',
+  'Finance Lead',
+  'Media Lead',
+];
+
+function getInitialLeadRole(profile) {
+  const currentRole = typeof profile?.role === 'string' ? profile.role.trim() : '';
+  return LEAD_ROLE_OPTIONS.includes(currentRole) ? currentRole : '';
+}
+
 function getTeamSectionFromProfile(profile) {
   if (profile?.status === 'Past') return 'Past';
   if (profile?.roleGroup === 'Chief Lead') return 'Chief Lead';
@@ -76,6 +94,7 @@ function mapProfileToForm(profile) {
     location: profile?.location || '',
     bio: profile?.bio || '',
     teamSection: getTeamSectionFromProfile(profile),
+    leadRole: getInitialLeadRole(profile),
     skills: Array.isArray(profile?.skills)
       ? profile.skills.map((s) => ({
           name: s?.name || '',
@@ -226,6 +245,11 @@ export default function MemberProfileEditor({
       const competenciesChanged = !arraysEqual(form.coreCompetencies, initialCompetencies);
       const initialTeamSection = getTeamSectionFromProfile(profile);
       const teamSectionChanged = form.teamSection !== initialTeamSection;
+      const initialLeadRole = getInitialLeadRole(profile);
+      const leadRoleChanged =
+        form.teamSection === 'Lead' &&
+        Boolean(form.leadRole) &&
+        form.leadRole !== initialLeadRole;
 
       const basePayload = {
         name: form.name.trim(),
@@ -251,15 +275,17 @@ export default function MemberProfileEditor({
         ...basePayload,
         ...(competenciesChanged ? { coreCompetencies: form.coreCompetencies } : {}),
         ...(teamSectionChanged ? { teamSection: form.teamSection } : {}),
+        ...(leadRoleChanged ? { leadRole: form.leadRole } : {}),
       };
 
       let res;
       let skippedCompetencies = false;
       let skippedTeamSection = false;
+      let skippedLeadRole = false;
       let updatedFromAdmin = null;
       const attemptPayload = { ...fullPayload };
 
-      for (let attempt = 0; attempt < 3; attempt += 1) {
+      for (let attempt = 0; attempt < 4; attempt += 1) {
         try {
           res = await updateMyProfile(attemptPayload);
           break;
@@ -281,21 +307,31 @@ export default function MemberProfileEditor({
             skippedTeamSection = true;
             continue;
           }
+          if (
+            Object.prototype.hasOwnProperty.call(attemptPayload, 'leadRole') &&
+            /Unrecognized key:\s*"leadRole"/i.test(msg)
+          ) {
+            delete attemptPayload.leadRole;
+            skippedLeadRole = true;
+            continue;
+          }
           throw innerErr;
         }
       }
 
       if (
-        skippedTeamSection &&
+        (skippedTeamSection || skippedLeadRole) &&
         (user?.role === 'ADMIN' || user?.role === 'SUPERADMIN') &&
         profile?.id
       ) {
-        const adminRes = await updateAdminProfile(
-          profile.id,
-          resolveTeamSectionPatch(form.teamSection),
-        );
+        const adminPatch = {
+          ...(skippedTeamSection ? resolveTeamSectionPatch(form.teamSection) : {}),
+          ...(skippedLeadRole && form.leadRole ? { role: form.leadRole } : {}),
+        };
+        const adminRes = await updateAdminProfile(profile.id, adminPatch);
         updatedFromAdmin = adminRes?.profile || null;
         skippedTeamSection = false;
+        skippedLeadRole = false;
       }
 
       const updated = updatedFromAdmin || res?.profile || null;
@@ -306,6 +342,7 @@ export default function MemberProfileEditor({
       const pendingNotes = [];
       if (skippedCompetencies) pendingNotes.push('Core Competencies');
       if (skippedTeamSection) pendingNotes.push('Team Section');
+      if (skippedLeadRole) pendingNotes.push('Lead Role');
 
       setSuccessMsg('Profile changes saved and published to the team pages.');
       if (pendingNotes.length > 0) {
@@ -555,7 +592,7 @@ export default function MemberProfileEditor({
       </div>
 
       {/* Core Public Fields */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
           <label
             htmlFor="edit-profile-name"
@@ -615,6 +652,33 @@ export default function MemberProfileEditor({
             Choose which tab your profile appears under in the Team section.
           </p>
         </div>
+
+        {form.teamSection === 'Lead' && (
+          <div>
+            <label
+              htmlFor="edit-profile-lead-role"
+              className={`block text-[11px] uppercase tracking-wider mb-1 ${mutedText}`}
+            >
+              Lead Role
+            </label>
+            <select
+              id="edit-profile-lead-role"
+              value={form.leadRole}
+              onChange={(e) => setForm({ ...form, leadRole: e.target.value })}
+              className={`w-full px-3 py-2 text-xs border focus:outline-none ${inputClass}`}
+            >
+              <option value="">Select Lead role...</option>
+              {LEAD_ROLE_OPTIONS.map((roleLabel) => (
+                <option key={roleLabel} value={roleLabel}>
+                  {roleLabel}
+                </option>
+              ))}
+            </select>
+            <p className={`text-[10px] mt-1 ${mutedText}`}>
+              Displayed as your Lead title on the Team page.
+            </p>
+          </div>
+        )}
       </div>
 
       <div>

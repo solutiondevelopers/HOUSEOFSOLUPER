@@ -123,7 +123,7 @@ export function createMemberProfileRouter({
 
     const existing = await prisma.soluperProfile.findUnique({
       where: { userId: req.user.id },
-      select: { id: true, social: true },
+      select: { id: true, social: true, status: true, roleGroup: true },
     });
 
     if (!existing) {
@@ -138,6 +138,16 @@ export function createMemberProfileRouter({
     if (parsed.data.location !== undefined) updates.location = parsed.data.location;
     if (parsed.data.teamSection !== undefined) {
       Object.assign(updates, resolveTeamSectionUpdate(parsed.data.teamSection));
+    }
+    if (parsed.data.leadRole !== undefined) {
+      const effectiveStatus = updates.status ?? existing.status;
+      const effectiveRoleGroup = updates.roleGroup ?? existing.roleGroup;
+      if (effectiveStatus !== 'Active' || effectiveRoleGroup !== 'Lead') {
+        return res.status(400).json({
+          error: 'Lead role can only be selected for Lead Solupers.',
+        });
+      }
+      updates.role = parsed.data.leadRole;
     }
     if (parsed.data.skills !== undefined) updates.skills = parsed.data.skills;
     if (parsed.data.personalAchievements !== undefined) {

@@ -155,7 +155,8 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
               : body.teamSection
                 ? { status: 'Active', roleGroup: body.teamSection }
                 : {};
-          storedProfile = { ...storedProfile, ...body, ...sectionUpdate };
+          const roleUpdate = body.leadRole ? { role: body.leadRole } : {};
+          storedProfile = { ...storedProfile, ...body, ...sectionUpdate, ...roleUpdate };
           return jsonResponse(200, { profile: storedProfile });
         },
         'GET /api/team': () => jsonResponse(200, { profiles: [storedProfile, ...SOLUPERS_DATA.slice(1)] }),
@@ -189,9 +190,14 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
       await user.click(screen.getByRole('button', { name: /add competency/i }));
       await user.click(screen.getByRole('button', { name: /remove core competency agile/i }));
 
-      // Change Team Section dropdown
+      // Change Team Section dropdown to Lead -> Lead Role dropdown appears with all 10 roles
       const teamSectionSelect = screen.getByLabelText(/team section/i);
+      await user.selectOptions(teamSectionSelect, 'Lead');
+      const leadRoleSelect = await screen.findByLabelText(/lead role/i);
+      await user.selectOptions(leadRoleSelect, 'Technical Lead');
+      // Switching to Chief Lead hides the Lead Role dropdown cleanly
       await user.selectOptions(teamSectionSelect, 'Chief Lead');
+      expect(screen.queryByLabelText(/lead role/i)).not.toBeInTheDocument();
 
       // Error message displays when backend rejects invalid link
       const githubInput = screen.getByLabelText(/github url/i);
