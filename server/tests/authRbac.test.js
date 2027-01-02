@@ -177,8 +177,11 @@ function createMockPrisma() {
         const entry = {
           id: crypto.randomUUID(),
           actorUserId: data.actorUserId ?? null,
+          actorRole: data.actorRole ?? null,
           action: data.action,
           targetUserId: data.targetUserId ?? null,
+          entityType: data.entityType ?? null,
+          entityId: data.entityId ?? null,
           metadata: data.metadata ?? null,
           createdAt: new Date(),
         };
@@ -941,4 +944,333 @@ test('withConnectionTimeouts appends default timeouts without overriding explici
   assert.equal(preserved.searchParams.get('connect_timeout'), '10');
   assert.equal(preserved.searchParams.get('pool_timeout'), '15');
   assert.equal(withConnectionTimeouts(''), '');
+});
+
+test('POST /api/member/password enforces MEMBER role, validates inputs, rotates sessions, and audits', async () => {
+  const unauthRes = await fetch(`${baseUrl}/api/member/password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      currentPassword: 'SomeOldPassword!1',
+      newPassword: 'SomeNewPassword!2',
+      confirmPassword: 'SomeNewPassword!2',
+    }),
+  });
+  assert.equal(unauthRes.status, 401);
+
+  const memberPass = 'MemberSelfPass!2026';
+  const adminPass = 'AdminKeepIntact!2026';
+  const otherMemberPass = 'OtherMemberPass!2026';
+  const newPass = 'BrandNewStrong!2027';
+
+  const member = await prisma.user.create({
+    data: {
+      username: 'self_pw_member',
+      displayName: 'Self Pw Member',
+      passwordHash: await hashPassword(memberPass),
+      role: 'MEMBER',
+      isActive: true,
+    },
+  });
+  const otherMember = await prisma.user.create({
+    data: {
+      username: 'other_pw_member',
+      displayName: 'Other Pw Member',
+      passwordHash: await hashPassword(otherMemberPass),
+      role: 'MEMBER',
+      isActive: true,
+    },
+  });
+  const admin = await prisma.user.create({
+    data: {
+      username: 'pw_check_admin',
+      displayName: 'Pw Check Admin',
+      passwordHash: await hashPassword(adminPass),
+      role: 'ADMIN',
+      isActive: true,
+    },
+  });
+
+  const adminLogin = await loginAs(baseUrl, admin.username, adminPass);
+  assert.equal(adminLogin.res.status, 200);
+  const { cookiePair: adminCookie } = extractCookiePair(adminLogin.res);
+  const adminBlockedRes = await fetch(`${baseUrl}/api/member/password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Cookie: adminCookie,
+    },
+    body: JSON.stringify({
+      currentPassword: adminPass,
+      newPassword: newPass,
+      confirmPassword: newPass,
+    }),
+  });
+  assert.equal(adminBlockedRes.status, 403);
+
+  const otherHashBefore = (await prisma.user.findUnique({ where: { id: otherMember.id } })).passwordHash;
+
+  const device1 = await loginAs(baseUrl, member.username, memberPass);
+  const device2 = await loginAs(baseUrl, member.username, memberPass);
+  assert.equal(device1.res.status, 200);
+  assert.equal(device2.res.status, 200);
+  const { cookiePair: device1Cookie } = extractCookiePair(device1.res);
+  const { cookiePair: device2Cookie } = extractCookiePair(device2.res);
+
+  // Reject tampered extra fields (e.g., userId/role)
+  const extraFieldRes = await fetch(`${baseUrl}/api/member/password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Cookie: device1Cookie,
+    },
+    body: JSON.stringify({
+      currentPassword: memberPass,
+      newPassword: newPass,
+      confirmPassword: newPass,
+      userId: otherMember.id,
+    }),
+  });
+  assert.equal(extraFieldRes.status, 400);
+
+  // Reject confirm mismatch
+  const mismatchRes = await fetch(`${baseUrl}/api/member/password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Cookie: device1Cookie,
+    },
+    body: JSON.stringify({
+      currentPassword: memberPass,
+      newPassword: newPass,
+      confirmPassword: 'DifferentPassword!9',
+    }),
+  });
+  assert.equal(mismatchRes.status, 400);
+
+  // Reject weak password
+  const weakRes = await fetch(`${baseUrl}/api/member/password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Cookie: device1Cookie,
+    },
+    body: JSON.stringify({
+      currentPassword: memberPass,
+      newPassword: 'short',
+      confirmPassword: 'short',
+    }),
+  });
+  assert.equal(weakRes.status, 400);
+
+  // Reject password containing username
+  const usernameInPwRes = await fetch(`${baseUrl}/api/member/password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Cookie: device1Cookie,
+    },
+    body: JSON.stringify({
+      currentPassword: memberPass,
+      newPassword: 'self_pw_member!2027',
+      confirmPassword: 'self_pw_member!2027',
+    }),
+  });
+  assert.equal(usernameInPwRes.status, 400);
+
+  // Reject unchanged password
+  const samePwRes = await fetch(`${baseUrl}/api/member/password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Cookie: device1Cookie,
+    },
+    body: JSON.stringify({
+      currentPassword: memberPass,
+      newPassword: memberPass,
+      confirmPassword: memberPass,
+    }),
+  });
+  assert.equal(samePwRes.status, 400);
+
+  // Reject wrong current password with HTTP 400 + INVALID_CURRENT_PASSWORD without killing session
+  const wrongCurrentRes = await fetch(`${baseUrl}/api/member/password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Cookie: device1Cookie,
+    },
+    body: JSON.stringify({
+      currentPassword: 'WrongCurrentPass!9',
+      newPassword: newPass,
+      confirmPassword: newPass,
+    }),
+  });
+  assert.equal(wrongCurrentRes.status, 400);
+  const wrongCurrentBody = await wrongCurrentRes.json();
+  assert.equal(wrongCurrentBody.code, 'INVALID_CURRENT_PASSWORD');
+
+  const stillLoggedIn = await fetch(`${baseUrl}/api/auth/me`, {
+    headers: { Cookie: device1Cookie },
+  });
+  assert.equal(stillLoggedIn.status, 200);
+
+  // Valid password change rotates session and revokes all prior active sessions
+  const okRes = await fetch(`${baseUrl}/api/member/password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Cookie: device1Cookie,
+    },
+    body: JSON.stringify({
+      currentPassword: memberPass,
+      newPassword: newPass,
+      confirmPassword: newPass,
+    }),
+  });
+  assert.equal(okRes.status, 200);
+  const okBody = await okRes.json();
+  assert.match(okBody.message, /password updated/i);
+  const { cookiePair: rotatedCookie, rawSetCookie } = extractCookiePair(okRes);
+  assert.match(rawSetCookie, /HttpOnly/i);
+  assert.match(rawSetCookie, /SameSite=Lax/i);
+  assert.notEqual(rotatedCookie, device1Cookie);
+
+  // Old cookies from both devices are immediately rejected
+  const oldDevice1Me = await fetch(`${baseUrl}/api/auth/me`, {
+    headers: { Cookie: device1Cookie },
+  });
+  assert.equal(oldDevice1Me.status, 401);
+
+  const oldDevice2Me = await fetch(`${baseUrl}/api/auth/me`, {
+    headers: { Cookie: device2Cookie },
+  });
+  assert.equal(oldDevice2Me.status, 401);
+
+  // New rotated cookie remains valid
+  const rotatedMe = await fetch(`${baseUrl}/api/auth/me`, {
+    headers: { Cookie: rotatedCookie },
+  });
+  assert.equal(rotatedMe.status, 200);
+  assert.equal((await rotatedMe.json()).user.id, member.id);
+
+  // Old password fails login, new password succeeds, and other member's hash is untouched
+  const oldLogin = await loginAs(baseUrl, member.username, memberPass);
+  assert.equal(oldLogin.res.status, 401);
+  const newLogin = await loginAs(baseUrl, member.username, newPass);
+  assert.equal(newLogin.res.status, 200);
+
+  const otherHashAfter = (await prisma.user.findUnique({ where: { id: otherMember.id } })).passwordHash;
+  assert.equal(otherHashAfter, otherHashBefore);
+
+  // Audit log records USER_PASSWORD_CHANGED with no password leakage
+  const auditEntry = prisma._state.auditLogs.find(
+    (entry) => entry.action === 'USER_PASSWORD_CHANGED' && entry.actorUserId === member.id,
+  );
+  assert.ok(auditEntry, 'Expected USER_PASSWORD_CHANGED audit log entry');
+  assert.equal(auditEntry.actorRole, 'MEMBER');
+  assert.equal(auditEntry.targetUserId, member.id);
+  assert.equal(auditEntry.entityType, 'USER');
+  assert.equal(auditEntry.entityId, member.id);
+  assert.equal(auditEntry.metadata.source, 'self_service');
+  assert.equal(auditEntry.metadata.previousSessionsRevoked, 2);
+  assert.equal(auditEntry.metadata.currentSessionRotated, true);
+  assert.equal(JSON.stringify(auditEntry).includes(memberPass), false);
+  assert.equal(JSON.stringify(auditEntry).includes(newPass), false);
+});
+
+test('POST /api/member/password rate limiter enforces 10 requests per 15 min per req.user.id', async () => {
+  const passA = 'RateLimitPassA!2026';
+  const passB = 'RateLimitPassB!2026';
+
+  const memberA = await prisma.user.create({
+    data: {
+      username: 'pw_ratelimit_a',
+      displayName: 'Pw RateLimit A',
+      passwordHash: await hashPassword(passA),
+      role: 'MEMBER',
+      isActive: true,
+    },
+  });
+  const memberB = await prisma.user.create({
+    data: {
+      username: 'pw_ratelimit_b',
+      displayName: 'Pw RateLimit B',
+      passwordHash: await hashPassword(passB),
+      role: 'MEMBER',
+      isActive: true,
+    },
+  });
+
+  const loginA = await loginAs(baseUrl, memberA.username, passA);
+  const loginB = await loginAs(baseUrl, memberB.username, passB);
+  assert.equal(loginA.res.status, 200);
+  assert.equal(loginB.res.status, 200);
+  const { cookiePair: cookieA } = extractCookiePair(loginA.res);
+  const { cookiePair: cookieB } = extractCookiePair(loginB.res);
+
+  // First 10 authenticated requests for memberA are allowed through (returning 400 for wrong current password)
+  for (let i = 0; i < 10; i += 1) {
+    const res = await fetch(`${baseUrl}/api/member/password`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: cookieA,
+      },
+      body: JSON.stringify({
+        currentPassword: 'WrongCurrentPass!9',
+        newPassword: 'AnotherStrong!2027',
+        confirmPassword: 'AnotherStrong!2027',
+      }),
+    });
+    assert.equal(res.status, 400);
+    const body = await res.json();
+    assert.equal(body.code, 'INVALID_CURRENT_PASSWORD');
+  }
+
+  // 11th request for memberA within 15 minutes is rate-limited with HTTP 429
+  const limitedRes = await fetch(`${baseUrl}/api/member/password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Cookie: cookieA,
+    },
+    body: JSON.stringify({
+      currentPassword: 'WrongCurrentPass!9',
+      newPassword: 'AnotherStrong!2027',
+      confirmPassword: 'AnotherStrong!2027',
+    }),
+  });
+  assert.equal(limitedRes.status, 429);
+  assert.ok(limitedRes.headers.get('ratelimit'), 'Expected draft-8 RateLimit header');
+  const limitedBody = await limitedRes.json();
+  assert.match(limitedBody.error, /too many password change attempts/i);
+
+  // A different authenticated MEMBER from the same IP is unaffected (keyed by req.user.id)
+  const memberBRes = await fetch(`${baseUrl}/api/member/password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Cookie: cookieB,
+    },
+    body: JSON.stringify({
+      currentPassword: 'WrongCurrentPass!9',
+      newPassword: 'AnotherStrong!2027',
+      confirmPassword: 'AnotherStrong!2027',
+    }),
+  });
+  assert.equal(memberBRes.status, 400);
+  assert.equal((await memberBRes.json()).code, 'INVALID_CURRENT_PASSWORD');
+
+  // Unauthenticated requests are still rejected with 401 before hitting the limiter
+  const unauthRes = await fetch(`${baseUrl}/api/member/password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      currentPassword: 'WrongCurrentPass!9',
+      newPassword: 'AnotherStrong!2027',
+      confirmPassword: 'AnotherStrong!2027',
+    }),
+  });
+  assert.equal(unauthRes.status, 401);
 });

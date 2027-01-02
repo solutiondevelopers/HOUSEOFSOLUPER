@@ -34,3 +34,24 @@ export function createLoginRateLimiters({
 
   return [byIp, byUsername];
 }
+
+/**
+ * Create a per-user rate limiter for self-service password changes.
+ * Must run after `requireAuth` so `req.user.id` is authoritative.
+ */
+export function createPasswordChangeRateLimiter({
+  max = 10,
+  windowMs = 15 * 60 * 1000,
+} = {}) {
+  return rateLimit({
+    windowMs,
+    max,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    keyGenerator: (req) => {
+      if (req.user?.id) return `user:${req.user.id}`;
+      return `ip:${ipKeyGenerator(req.ip || '127.0.0.1')}`;
+    },
+    message: { error: 'Too many password change attempts. Please try again later.' },
+  });
+}

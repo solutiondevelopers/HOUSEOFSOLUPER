@@ -62,6 +62,17 @@ export async function fetchMemberDashboard() {
   return requestJson('/api/member/dashboard', { method: 'GET' }, 'Failed to load member dashboard.');
 }
 
+export async function changeMyPassword({ currentPassword, newPassword, confirmPassword }) {
+  return requestJson(
+    '/api/member/password',
+    {
+      method: 'POST',
+      body: JSON.stringify({ currentPassword, newPassword, confirmPassword }),
+    },
+    'Failed to update password.',
+  );
+}
+
 export async function fetchAdminDashboard() {
   return requestJson('/api/admin/dashboard', { method: 'GET' }, 'Failed to load admin dashboard.');
 }

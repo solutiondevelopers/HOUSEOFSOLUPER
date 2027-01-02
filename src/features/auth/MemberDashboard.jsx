@@ -5,6 +5,7 @@ import { fetchMemberDashboard } from '../../api/auth';
 import { useAuth } from '../../context/authState';
 import MemberProfileEditor from './MemberProfileEditor';
 import MemberPostsPanel from './MemberPostsPanel';
+import MemberSecurityPanel from './MemberSecurityPanel';
 
 export default function MemberDashboard({ theme = 'dark' }) {
   const { user, logout, refreshSession } = useAuth();
@@ -207,6 +208,12 @@ export default function MemberDashboard({ theme = 'dark' }) {
                 </div>
               )}
             </div>
+
+            <MemberSecurityPanel
+              theme={theme}
+              username={dashboard?.profile?.username || user?.username || ''}
+              onSessionExpired={refreshSession}
+            />
           </>
         )}
       </div>
