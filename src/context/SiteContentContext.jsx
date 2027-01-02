@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { fetchPublicPosts, fetchPublicSiteContent } from '../api/cms';
 import { EVENTS_DATA } from '../features/events/data/eventsData';
 import { GALLERY_DATA } from '../features/gallery/data/galleryData';
+import { LEADERSHIP_TIMELINE } from '../features/legacy/data/leadershipTimelineData';
 import {
   FOUNDERS_NOTES,
   INITIATIVES_DATA,
@@ -66,6 +67,9 @@ function buildDefaultSiteContent() {
           ? { videos: item.videos.map((v) => ({ ...v })) }
           : {}),
       })),
+    },
+    legacyEras: {
+      items: LEADERSHIP_TIMELINE.map((item, idx) => ({ id: idx + 1, ...item })),
     },
   };
 }

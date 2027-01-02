@@ -560,4 +560,39 @@ test('ADMIN/SUPERADMIN can update club events, achievements, and surveys; MEMBER
   assert.equal(publicJson.sections.events.data.items[0].title, 'Club Hackathon');
   assert.equal(publicJson.sections.clubAchievements.data.items[0].title, 'SIH Winners');
   assert.equal(publicJson.sections.clubSurveys.data.items[0].title, 'SIH Winners');
+
+  // Legacy Map Eras: MEMBER blocked (403), ADMIN allowed (200)
+  const eraPayload = {
+    data: {
+      items: [
+        {
+          id: 'era-4',
+          year: 'Era IV President (Jan 2027 - June 2027)',
+          leader: 'Aarav & Meera',
+          role: 'President',
+          desc: 'Leading the next chapter of Solution Developers.',
+        },
+      ],
+    },
+    summary: 'Added Era IV',
+  };
+  const memberEraRes = await fetch(`${baseUrl}/api/admin/site-content/legacyEras`, {
+    method: 'PUT',
+    headers: { Cookie: memberCookie, 'Content-Type': 'application/json' },
+    body: JSON.stringify(eraPayload),
+  });
+  assert.equal(memberEraRes.status, 403);
+
+  const adminEraRes = await fetch(`${baseUrl}/api/admin/site-content/legacyEras`, {
+    method: 'PUT',
+    headers: { Cookie: adminCookie, 'Content-Type': 'application/json' },
+    body: JSON.stringify(eraPayload),
+  });
+  assert.equal(adminEraRes.status, 200);
+
+  const publicAfterEra = await (await fetch(`${baseUrl}/api/site/content`)).json();
+  assert.equal(
+    publicAfterEra.sections.legacyEras.data.items[0].year,
+    'Era IV President (Jan 2027 - June 2027)',
+  );
 });

@@ -497,4 +497,48 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
     await screen.findByRole('button', { name: /add survey photo album/i });
     expect(screen.getAllByRole('button', { name: /change photo/i }).length).toBeGreaterThan(0);
   });
+
+  it('shows Add New Era on /legacy strictly to ADMIN/SUPERADMIN and saves new era to top of Presidential Map', async () => {
+    const memberFetch = createProfileFetchRouter({
+      'GET /api/auth/me': () => jsonResponse(200, { user: memberUser, redirectTo: '/member' }),
+      'GET /api/site/content': () => jsonResponse(200, { sections: {} }),
+      'GET /api/posts': () => jsonResponse(200, { posts: [] }),
+    });
+
+    const { unmount } = renderAt('/legacy', memberFetch);
+    await screen.findByRole('heading', { name: /presidential map/i, level: 3 }, { timeout: 4000 });
+    expect(screen.queryByRole('button', { name: /add new era/i })).not.toBeInTheDocument();
+    unmount();
+
+    let savedSections = {};
+    const adminFetch = createProfileFetchRouter({
+      'GET /api/auth/me': () => jsonResponse(200, { user: adminUser, redirectTo: '/admin' }),
+      'GET /api/site/content': () => jsonResponse(200, { sections: savedSections }),
+      'GET /api/posts': () => jsonResponse(200, { posts: [] }),
+      'PUT /api/admin/site-content/legacyEras': async (_url, init) => {
+        const body = JSON.parse(init.body);
+        savedSections = {
+          legacyEras: {
+            sectionKey: 'legacyEras',
+            title: 'Presidential Map Eras',
+            data: body.data,
+          },
+        };
+        return jsonResponse(200, { section: savedSections.legacyEras });
+      },
+    });
+
+    const user = userEvent.setup();
+    renderAt('/legacy', adminFetch);
+    const addBtn = await screen.findByRole('button', { name: /add new era/i }, { timeout: 4000 });
+    await user.click(addBtn);
+
+    await user.type(screen.getByLabelText(/era title & period/i), 'Era IV President (Jan 2027 - June 2027)');
+    await user.type(screen.getByLabelText(/leader name/i), 'Aarav & Meera');
+    await user.type(screen.getByLabelText(/description/i), 'Leading the next chapter of Solupers.');
+    await user.click(screen.getByRole('button', { name: /save era/i }));
+
+    await screen.findByText('Era IV President (Jan 2027 - June 2027)');
+    await screen.findByText('Aarav & Meera');
+  });
 });

@@ -16,6 +16,7 @@ export const SITE_SECTION_META = {
   events: { title: 'Events Protocol' },
   clubAchievements: { title: 'Club Achievements Gallery' },
   clubSurveys: { title: 'Club Surveys Gallery' },
+  legacyEras: { title: 'Presidential Map Eras' },
 };
 
 export const SITE_SECTION_KEYS = Object.keys(SITE_SECTION_META);
@@ -196,6 +197,22 @@ const gallerySectionDataSchema = z
   })
   .strict();
 
+const legacyEraSchema = z
+  .object({
+    id: z.union([z.number().int().positive(), safeText('Era ID', 1, 64)]).optional(),
+    year: safeText('Era period', 1, 120),
+    leader: safeText('Leader name(s)', 1, 160),
+    role: safeText('Role', 1, 100),
+    desc: safeText('Description', 1, 1000, { allowNewlines: true }),
+  })
+  .strict();
+
+const legacyErasDataSchema = z
+  .object({
+    items: z.array(legacyEraSchema).min(1, 'At least one era is required.').max(50),
+  })
+  .strict();
+
 const SECTION_DATA_SCHEMAS = {
   hero: heroDataSchema,
   notices: noticesDataSchema,
@@ -205,6 +222,7 @@ const SECTION_DATA_SCHEMAS = {
   events: eventsDataSchema,
   clubAchievements: gallerySectionDataSchema,
   clubSurveys: gallerySectionDataSchema,
+  legacyEras: legacyErasDataSchema,
 };
 
 export function validateSectionUpdate(sectionKey, body) {
