@@ -1,5 +1,18 @@
-import React, { useState } from 'react';
-import { X, ChevronLeft, ChevronRight, Calendar, MapPin, Play, ExternalLink, ArrowLeft } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import {
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Calendar,
+  MapPin,
+  Play,
+  ExternalLink,
+  ArrowLeft,
+  ImagePlus,
+  Loader2,
+  Star,
+  Trash2,
+} from 'lucide-react';
 
 const toThumbUrl = (url) => {
   if (typeof url === 'string' && url.includes('drive.google.com/thumbnail')) {
@@ -8,12 +21,22 @@ const toThumbUrl = (url) => {
   return url;
 };
 
-export const Lightbox = ({ album, isOpen, onClose }) => {
+export const Lightbox = ({
+  album,
+  isOpen,
+  onClose,
+  canEdit = false,
+  onAddPhoto,
+  onSetCover,
+  onDeletePhoto,
+  uploading = false,
+}) => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [prevAlbum, setPrevAlbum] = useState(album);
+  const [prevAlbumId, setPrevAlbumId] = useState(album?.id);
+  const addPhotoInputRef = useRef(null);
 
-  if (album !== prevAlbum) {
-    setPrevAlbum(album);
+  if (album?.id !== prevAlbumId) {
+    setPrevAlbumId(album?.id);
     setCurrentIndex(0);
   }
 
@@ -32,7 +55,8 @@ export const Lightbox = ({ album, isOpen, onClose }) => {
     })),
   ];
 
-  const currentItem = mediaItems[currentIndex];
+  const safeIndex = mediaItems.length > 0 ? Math.min(currentIndex, mediaItems.length - 1) : 0;
+  const currentItem = mediaItems[safeIndex];
 
   const maxVisibleThumbs = 14;
   let thumbStart = 0;
@@ -199,6 +223,66 @@ export const Lightbox = ({ album, isOpen, onClose }) => {
             </a>
           )}
         </div>
+
+        {/* Admin / Superadmin Photo Controls */}
+        {canEdit && (
+          <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
+            <input
+              ref={addPhotoInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              aria-label={`Add photo to ${album.title}`}
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (!file || !onAddPhoto) return;
+                const newLength = await onAddPhoto(album, file);
+                if (typeof newLength === 'number' && newLength > 0) {
+                  setCurrentIndex(newLength - 1);
+                }
+              }}
+              className="sr-only"
+            />
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={() => addPhotoInputRef.current?.click()}
+              className="px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-600 hover:bg-amber-500 text-white inline-flex items-center gap-1.5 disabled:opacity-50"
+            >
+              {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5" />}
+              <span>{uploading ? 'Uploading...' : 'Add Photo'}</span>
+            </button>
+
+            {currentItem?.type === 'image' && (
+              <>
+                <button
+                  type="button"
+                  disabled={uploading || album.cover === currentItem.url}
+                  onClick={() => onSetCover && onSetCover(album, currentItem.url)}
+                  className="px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border border-amber-500/50 text-amber-400 hover:bg-amber-500/15 inline-flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  <Star className="w-3.5 h-3.5" />
+                  <span>{album.cover === currentItem.url ? 'Current Cover' : 'Set as Cover'}</span>
+                </button>
+                {photoCount > 1 && (
+                  <button
+                    type="button"
+                    disabled={uploading}
+                    onClick={async () => {
+                      if (!onDeletePhoto) return;
+                      await onDeletePhoto(album, safeIndex);
+                      setCurrentIndex((prev) => Math.max(0, prev - 1));
+                    }}
+                    className="px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border border-red-500/50 text-red-400 hover:bg-red-500/15 inline-flex items-center gap-1.5 disabled:opacity-50"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete Photo</span>
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

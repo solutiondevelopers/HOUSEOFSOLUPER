@@ -477,3 +477,87 @@ test('MEMBER drafts/shares/soft-deletes blog post; SUPERADMIN sees deleted post 
   const publicPosts4 = await (await fetch(`${baseUrl}/api/posts?section=blogs`)).json();
   assert.equal(publicPosts4.posts.length, 0);
 });
+
+test('ADMIN/SUPERADMIN can update club events, achievements, and surveys; MEMBER is blocked with 403', async () => {
+  const eventsPayload = {
+    data: {
+      items: [
+        {
+          id: 1,
+          title: 'Club Hackathon',
+          date: 'August 15, 2026',
+          time: '10:00 AM',
+          location: 'Campus',
+          desc: 'Annual build sprint',
+          tag: 'Hackathon',
+          image: 'https://houseofsolupers.com/api/site/media/cmed_evt_01',
+          status: 'Registration Open',
+        },
+      ],
+    },
+    summary: 'Updated event photo',
+  };
+
+  const albumPayload = {
+    data: {
+      items: [
+        {
+          id: 'club-ach-1',
+          title: 'SIH Winners',
+          desc: 'Club victory',
+          date: '2026',
+          location: 'Pune',
+          badge: 'Winner',
+          badgeType: 'winner',
+          cover: '/api/site/media/cmed_ach_01',
+          photos: ['/api/site/media/cmed_ach_01'],
+          sizeClass: 'md:col-span-1 lg:col-span-2',
+          icon: 'trophy',
+        },
+      ],
+    },
+  };
+
+  // MEMBER blocked on all 3 club sections
+  for (const [key, body] of [
+    ['events', eventsPayload],
+    ['clubAchievements', albumPayload],
+    ['clubSurveys', albumPayload],
+  ]) {
+    const res = await fetch(`${baseUrl}/api/admin/site-content/${key}`, {
+      method: 'PUT',
+      headers: { Cookie: memberCookie, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    assert.equal(res.status, 403);
+  }
+
+  // ADMIN succeeds on events and clubAchievements
+  const evtRes = await fetch(`${baseUrl}/api/admin/site-content/events`, {
+    method: 'PUT',
+    headers: { Cookie: adminCookie, 'Content-Type': 'application/json' },
+    body: JSON.stringify(eventsPayload),
+  });
+  assert.equal(evtRes.status, 200);
+
+  const achRes = await fetch(`${baseUrl}/api/admin/site-content/clubAchievements`, {
+    method: 'PUT',
+    headers: { Cookie: adminCookie, 'Content-Type': 'application/json' },
+    body: JSON.stringify(albumPayload),
+  });
+  assert.equal(achRes.status, 200);
+
+  // SUPERADMIN succeeds on clubSurveys
+  const survRes = await fetch(`${baseUrl}/api/admin/site-content/clubSurveys`, {
+    method: 'PUT',
+    headers: { Cookie: superCookie, 'Content-Type': 'application/json' },
+    body: JSON.stringify(albumPayload),
+  });
+  assert.equal(survRes.status, 200);
+
+  // Public content endpoint exposes all 3 updated sections
+  const publicJson = await (await fetch(`${baseUrl}/api/site/content`)).json();
+  assert.equal(publicJson.sections.events.data.items[0].title, 'Club Hackathon');
+  assert.equal(publicJson.sections.clubAchievements.data.items[0].title, 'SIH Winners');
+  assert.equal(publicJson.sections.clubSurveys.data.items[0].title, 'SIH Winners');
+});

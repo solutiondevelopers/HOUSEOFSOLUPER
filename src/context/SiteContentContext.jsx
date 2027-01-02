@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { fetchPublicPosts, fetchPublicSiteContent } from '../api/cms';
+import { EVENTS_DATA } from '../features/events/data/eventsData';
+import { GALLERY_DATA } from '../features/gallery/data/galleryData';
 import {
   FOUNDERS_NOTES,
   INITIATIVES_DATA,
@@ -42,6 +44,27 @@ function buildDefaultSiteContent() {
         desc: card.desc,
         image: card.image,
         iconName: card.icon?.displayName || card.icon?.name || 'Globe',
+      })),
+    },
+    events: {
+      items: EVENTS_DATA.map((item) => ({ ...item })),
+    },
+    clubAchievements: {
+      items: GALLERY_DATA.achievements.map((item) => ({
+        ...item,
+        photos: Array.isArray(item.photos) ? [...item.photos] : [],
+        ...(Array.isArray(item.videos)
+          ? { videos: item.videos.map((v) => ({ ...v })) }
+          : {}),
+      })),
+    },
+    clubSurveys: {
+      items: GALLERY_DATA.surveys.map((item) => ({
+        ...item,
+        photos: Array.isArray(item.photos) ? [...item.photos] : [],
+        ...(Array.isArray(item.videos)
+          ? { videos: item.videos.map((v) => ({ ...v })) }
+          : {}),
       })),
     },
   };

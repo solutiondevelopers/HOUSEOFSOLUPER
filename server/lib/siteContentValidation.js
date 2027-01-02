@@ -13,6 +13,9 @@ export const SITE_SECTION_META = {
   notes: { title: "Solupers' Notes & Center Ring Sticker" },
   initiatives: { title: 'Active Initiatives' },
   mission: { title: 'Our Mission Cards' },
+  events: { title: 'Events Protocol' },
+  clubAchievements: { title: 'Club Achievements Gallery' },
+  clubSurveys: { title: 'Club Surveys Gallery' },
 };
 
 export const SITE_SECTION_KEYS = Object.keys(SITE_SECTION_META);
@@ -135,12 +138,73 @@ const missionDataSchema = z
   })
   .strict();
 
+const eventItemSchema = z
+  .object({
+    id: z.union([z.number().int().positive(), safeText('Event ID', 1, 64)]),
+    title: safeText('Event title', 1, 140),
+    date: safeText('Event date', 1, 80),
+    time: safeText('Event time', 1, 80),
+    location: safeText('Event location', 1, 140),
+    desc: safeText('Event description', 1, 1000, { allowNewlines: true }),
+    tag: safeText('Event tag', 1, 40),
+    image: imageRefSchema,
+    status: safeText('Event status', 1, 60),
+  })
+  .strict();
+
+const eventsDataSchema = z
+  .object({
+    items: z.array(eventItemSchema).max(50),
+  })
+  .strict();
+
+const galleryVideoSchema = z
+  .object({
+    title: safeText('Video title', 0, 160).optional(),
+    embedUrl: imageRefSchema,
+    thumbnail: imageRefSchema,
+  })
+  .strict();
+
+const galleryAlbumSchema = z
+  .object({
+    id: z.union([z.number().int().positive(), safeText('Album ID', 1, 80)]),
+    title: safeText('Album title', 1, 160),
+    desc: safeText('Album description', 0, 600, { allowNewlines: true }).optional().default(''),
+    date: safeText('Album date', 0, 60).optional().default(''),
+    location: safeText('Album location', 0, 140).optional().default(''),
+    badge: safeText('Album badge', 0, 80).optional().default(''),
+    badgeType: safeText('Badge type', 0, 32).optional(),
+    cover: imageRefSchema,
+    photos: z.array(imageRefSchema).min(1, 'At least one photo is required.').max(150),
+    videos: z.array(galleryVideoSchema).max(30).optional(),
+    sizeClass: safeText('Size class', 0, 120).optional(),
+    icon: safeText('Icon name', 0, 40).optional(),
+    driveFolderUrl: z
+      .string()
+      .transform((v) => v.trim())
+      .refine((v) => !v || isValidHttpOrHttpsUrl(v), {
+        message: 'Drive folder URL must use http:// or https://.',
+      })
+      .optional(),
+  })
+  .strict();
+
+const gallerySectionDataSchema = z
+  .object({
+    items: z.array(galleryAlbumSchema).max(50),
+  })
+  .strict();
+
 const SECTION_DATA_SCHEMAS = {
   hero: heroDataSchema,
   notices: noticesDataSchema,
   notes: notesDataSchema,
   initiatives: initiativesDataSchema,
   mission: missionDataSchema,
+  events: eventsDataSchema,
+  clubAchievements: gallerySectionDataSchema,
+  clubSurveys: gallerySectionDataSchema,
 };
 
 export function validateSectionUpdate(sectionKey, body) {

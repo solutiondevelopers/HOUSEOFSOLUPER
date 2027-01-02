@@ -457,4 +457,44 @@ describe('Self-Service Member Profile Editing & Public Team API', () => {
       ).toBeTruthy();
     }
   });
+
+  it('shows club Events, Achievements, and Surveys image controls strictly to ADMIN/SUPERADMIN and hides them from MEMBER', async () => {
+    const memberFetch = createProfileFetchRouter({
+      'GET /api/auth/me': () => jsonResponse(200, { user: memberUser, redirectTo: '/member' }),
+      'GET /api/site/content': () => jsonResponse(200, { sections: {} }),
+      'GET /api/posts': () => jsonResponse(200, { posts: [] }),
+    });
+
+    const { unmount: unmountMemberEvents } = renderAt('/events', memberFetch);
+    await screen.findByText(/events protocol/i, {}, { timeout: 4000 });
+    expect(screen.queryByRole('button', { name: /add event photo/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /change photo/i })).not.toBeInTheDocument();
+    unmountMemberEvents();
+
+    const { unmount: unmountMemberGallery } = renderAt('/gallery', memberFetch);
+    await screen.findByText(/digital museum/i, {}, { timeout: 4000 });
+    expect(screen.queryByRole('button', { name: /add club achievement photo/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /change photo/i })).not.toBeInTheDocument();
+    unmountMemberGallery();
+
+    const adminFetch = createProfileFetchRouter({
+      'GET /api/auth/me': () => jsonResponse(200, { user: adminUser, redirectTo: '/admin' }),
+      'GET /api/site/content': () => jsonResponse(200, { sections: {} }),
+      'GET /api/posts': () => jsonResponse(200, { posts: [] }),
+    });
+
+    const { unmount: unmountAdminEvents } = renderAt('/events', adminFetch);
+    await screen.findByRole('button', { name: /add event photo/i }, { timeout: 4000 });
+    expect(screen.getAllByRole('button', { name: /change photo/i }).length).toBeGreaterThan(0);
+    unmountAdminEvents();
+
+    const user = userEvent.setup();
+    renderAt('/gallery', adminFetch);
+    await screen.findByRole('button', { name: /add club achievement photo/i }, { timeout: 4000 });
+    expect(screen.getAllByRole('button', { name: /change photo/i }).length).toBeGreaterThan(0);
+
+    await user.click(screen.getByRole('button', { name: /^surveys$/i }));
+    await screen.findByRole('button', { name: /add survey photo album/i });
+    expect(screen.getAllByRole('button', { name: /change photo/i }).length).toBeGreaterThan(0);
+  });
 });
